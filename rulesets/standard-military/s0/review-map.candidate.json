@@ -658,29 +658,28 @@
       "status": "fixed_deviation",
       "note": "The sequential discard loop previously kept requesting the next target card even when the first discard movement event had triggered immediate terminal closure. Each iteration now rechecks terminal closure and both participants' living state before reading cards or asking another choice; a terminal event during the first of two discards leaves only the completed discard in the typed outcome and opens no further decision or event.",
       "remaining": [
-        "贯石斧's parallel cost guard is recorded separately in review.guanshi-axe-cost-sequence; its WIP caller still needs explicit partial-cost outcome support.",
-        "Full formal weapon timing windows and multi-version wording checks remain outside this narrow candidate slice."
+        "Shared same-timing weapon priority and the complete ten-stage damage model remain under timing:damage-windows; this card fix does not freeze those shared interpretations."
       ]
     },
     {
       "id": "review.guanshi-axe-cost-sequence",
       "obligation": "card-rule:贯石斧",
-      "constraint": "贯石斧's optional forced-damage effect discards two own cards sequentially after an Evade; if settlement closes or either participant dies during the first cost-discard movement event, no second choice is requested and no forced damage is applied; already-discarded cards remain factual.",
-      "source_locator": "bahamut-2018.3-16 sn=123 貫石斧；sn=118 O 即時終局與死者不再參與結算",
+      "constraint": "贯石斧's optional forced-damage effect pays a simultaneous two-card cost from the attacker's hand/equipment, excluding the Axe itself, after an Evade while the target is alive; one atomic card movement produces no intermediate trigger window between the two cards. If the payment event causes terminal closure or removes either participant, the paid cards/recovery remain factual but no forced damage is applied.",
+      "source_locator": "bahamut-2018.3-16 sn=123 貫石斧；sn=110 用到裝備牌的技能不能操作該裝備牌；sn=113「依次」定義與陸遜連營例證；sn=118 O 即時終局與死者不再參與結算",
       "implementation": [
         "sgs.rules.standard_military.play:ClosedPlayRules._resolve_guan_shi_axe"
       ],
       "evidence_tests": [
         "tests/test_standard_military_guan_shi_axe_rules.py::test_guan_shi_axe_accepts_after_physical_evade_and_deals_damage",
         "tests/test_standard_military_guan_shi_axe_rules.py::test_guan_shi_axe_cost_can_discard_silver_lion_and_recover_attacker",
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_cannot_discard_itself_as_its_own_cost",
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_cost_is_one_simultaneous_two_card_move",
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_cost_event_death_stops_forced_damage",
         "tests/test_rule_guan_shi_axe_terminal.py::test_guan_shi_axe_stops_cost_after_terminal_in_first_discard"
       ],
       "status": "fixed_deviation",
-      "note": "The two-card cost loop previously continued to the second choice after the first cost-discard movement event had triggered immediate terminal closure, then reached the damage call after closure and raised a RuleViolation. Each iteration now checks settlement closure and both participants' living state before reading cards or asking a choice; a terminal event during the first cost returns no forced-damage result, so the caller builds its already-evaded outcome and applies no later damage or decision.",
-      "remaining": [
-        "The concurrent basic-card WIP caller still reconstructs an EVADED BasicUseOutcome when the cost helper aborts, so the partially paid cost/recovery is visible in state and trace but not summarized in that outcome; the caller needs an explicit aborted-cost result when the WIP resolves.",
-        "Formal 贯石斧 timing and weapon-source priority remain candidate and unverified."
-      ]
+      "note": "Two earlier deviations were found by re-reading the selected baseline. First, the old loop made two separate choices and discard movements even though sn=113 defines operations without '依次' as one simultaneous batch and explicitly gives 陆逊/连营/贯石斧 as a case where no intermediate trigger can occur. Production now selects exactly two cards through one Subset choice and moves them in one atomic batch. Second, production allowed paying with the Axe itself even though sn=110 forbids operating the equipment card whose skill is being used; it is now excluded from both availability and choices. A cost-event terminal or nonterminal participant death stops the forced damage while preserving the completed batch and typed payment facts.",
+      "remaining": []
     },
     {
       "id": "review.multi-material-response-records",
@@ -1009,8 +1008,7 @@
       "status": "fixed_deviation",
       "note": "The old production Slash path called _resolve_qilin_bow_mount_discard only after _deal_production_damage returned and declined once the target was dead; a 1-health target with a mount therefore got no decision and the mount moved only through death cleanup. The independent 2018 sn=118 H timing table (and the earlier GLTJK 3.0 damage page as a bounded cross-check) places 麒麟弓 at 造成伤害时❷ before target-side windows and HP deduction. Production now offers the decision in the primary damage profile's pre-HP hook, returns the captured result to the existing Slash caller, and records lethal accept/decline before damage.after. Duel damage and chain follow-up damage do not prompt. The shared ten-stage model and same-timing priority are still not frozen.",
       "remaining": [
-        "Complete the shared official damage-stage model, same-timing priority, terminal/death behavior inside the cross-cache decision, and remove the temporary compatibility return after all Slash callers share the typed milestone directly.",
-        "Continue independent cross-checks for the other equipment windows (古锭刀, 寒冰剑, 青釭剑, 白银狮子, 藤甲); this fix establishes only 麒麟弓's timing correction."
+        "Shared same-timing weapon/skill priority and the complete ten-stage damage model remain under timing:damage-windows; this card evidence addresses the 麒麟弓 stage and its reachable production interactions without freezing that larger model."
       ]
     },
     {

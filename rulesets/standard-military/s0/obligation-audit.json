@@ -1645,6 +1645,147 @@
         "古锭刀's handless-target modifier is at 造成伤害时❶, before 麒麟弓/寒冰剑 at ❷ and before target-side armor stages; placing 麒麟弓 after HP deduction or collapsing ❶/❷ into 伤害后 changes the observable options."
       ]
     },
+    "interp.armor-response-invalidation-and-fire-mastery": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123【八卦陣】【仁王盾】【藤甲】；sn=117 使用流程與「對當前目標使用結算開始時」；sn=118 H（受到傷害時❷）",
+          "claim": "八卦阵's optional trigger occurs when its equipped owner needs to use/play Evade: an accepted judgment replaces a red result with a material-less virtual Evade and otherwise continues to the ordinary response. 仁王盾 and 藤甲 are locked target invalidations at the start of a Slash or listed area trick's settlement against their owner, before any Evade/Nullify window; 藤甲 additionally adds 1 to incoming fire damage at 受到伤害时❷."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=114「無效」與「取消」定義",
+          "claim": "An ineffective card does not generate the four target timings (settlement start, before effect, at effect, after effect) for that target and is a different outcome from a card that is canceled after entering those timings; therefore armor invalidation must be decided before response/Nullify offers and must not be labeled generic cancellation."
+        }
+      ],
+      "exceptions": [
+        "八卦阵 is exercised for the current shared Evade-request windows; judgment-modifying skills and other future response providers are separate obligations. While a Bagua judgment is executing in this slice no supported rule can operate that equipped Bagua, and the shared equipment-operation restriction is independently covered by interp.equipment-cost-batching-self-exclusion-and-zones.",
+        "仁王盾 tests the logical card's resolved black color, including a black normal Slash changed to fire by 朱雀羽扇; an unresolved mixed-color converted Slash is rejected before commitment when a target has the shield.",
+        "藤甲's damage increment applies to any incoming fire damage on its equipped owner, not to outgoing damage and not to chain damage dealt to a different owner; its area-trick invalidation is limited to 南蛮入侵 and 万箭齐发, not 仁王盾's normal area-trick case."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123【八卦陣】张角-田丰例证與【青釭劍】多目标防具失效例证",
+          "result": "corroborates",
+          "detail": "The worked examples show the distinction between the judgment flow and the subsequent virtual-Evade flow, and show that armor skill invalidation can suppress 八卦阵 for a Slash target while leaving its armor card in place. They also place effect invalidation at the target's settlement start, matching sn=114's rule that an ineffective target generates none of the four timings."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=114「無效」「取消」；sn=117 對當前目標生效前；sn=123【藤甲】【仁王盾】；sn=118 H",
+          "result": "corroborates",
+          "detail": "Read the armor entries with the target-settlement phases and damage timing table: Slash/area-trick invalidation belongs before Evade and before any Nullify window and leaves no generic canceled result, while the fire increment is a later receiving-damage modifier rather than part of the invalidation decision."
+        }
+      ],
+      "conformance_checks": [
+        "Independent production scenarios with real armor cards and shared Slash/Evade/area-trick/damage paths verify 八卦阵 red/black/decline and physical-Evade fallback, armor retention, card conservation and judgment disposal; 仁王盾 black/red Slash plus black fire conversion; 藤甲 normal/fire/thunder Slash, direct fire damage and both area tricks before any Nullify/response; and counterfactual mutations. Existing production tests add direct capability ordering, Qinggang disabling armor, and chained fire damage to another armor owner."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A 八卦阵 target who accepts a red judgment evades without spending a hand 闪 and keeps the armor; a 八卦阵 target who declines or obtains black keeps the same armor and proceeds to an ordinary hand 闪 or damage.",
+        "A black normal Slash changed to fire by an attacker's 朱雀羽扇 is still invalidated by the target's 仁王盾 before any Evade request; the same fire conversion against 藤甲 bypasses normal-Slash invalidation and adds one fire damage.",
+        "A 藤甲 target of 南蛮入侵 or 万箭齐发 receives invalidated status with no response/Nullify choice and no damage, while a red Slash against 仁王盾 is not invalidated and proceeds through normal Evade/damage."
+      ]
+    },
+    "interp.equipment-cost-batching-self-exclusion-and-zones": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110 裝備技能使用限制及貫石斧自身例證；sn=113「依次」定義與陆逊/连营例证",
+          "claim": "When a card's equipment skill is being used, that same equipment card cannot be operated. An operation containing “依次” repeats a one-card operation separately, whereas a multi-card operation without it is one simultaneous operation with no intermediate trigger window; the source explicitly contrasts 寒冰剑's sequential discards with 贯石斧's two-card discard and prohibits using 连营 after discarding one card to pay the other."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113「<角色>的…牌」及寒冰剑/判定区例证；sn=123【寒冰劍】【貫石斧】【白銀獅子】",
+          "claim": "A zone-independent card restriction on a character means cards in that character's hand and equipment zones and excludes the judgment zone; 寒冰剑 therefore may discard from hand/equipment but not judgment cards. 白银狮子's damage cap and loss recovery are registered equipment capabilities, with recovery occurring after the actual equipment loss."
+        }
+      ],
+      "exceptions": [
+        "The closed slice represents 白银狮子's temporary loss trigger as a registered post-loss capability rather than a separately inspectable named marker; no other rule in this slice queries a 憩 marker, and observed recovery occurs after the actual loss (after any loss-triggered skill ordering supported by the shared event flow).",
+        "贯石斧 excludes its own physical card from both eligibility and choices. A valid cost is one simultaneous batch of two distinct hand/equipment cards; if that batch produces a terminal or nonterminal participant removal, no forced damage is applied and completed movement remains factual.",
+        "Same-timing ordering among different equipment effects is not fixed by this interpretation; that belongs to the shared damage/target timing obligations."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113 陆逊不能先弃最后一张手牌发动连营再以另一张发动贯石斧；寒冰剑与判定区牌例证；孙尚香主公杀忠臣与枭姬例证",
+          "result": "corroborates",
+          "detail": "The explicit 陆逊/贯石斧 example rules out a second intermediate trigger between the Axe's two cost cards, while “依次” examples require separate one-card settlements for 寒冰剑. The zone example excludes judgment-area cards from a character-qualified card clause, and the 枭姬 example shows that a simultaneous batch can still expose per-departed-equipment triggers after the batch rather than between cards."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「角色的區域」「裝備技能」；sn=113「依次」及「失去裝備區裡的牌」；sn=123【白銀獅子】注72",
+          "result": "corroborates",
+          "detail": "Cross-reading the zone definition, loss definition and Silver-Lion note shows that the card leaves equipment before recovery, and that the invisible marker delays recovery so other loss-triggered effects can resolve in the after-loss window. The closed production capability ordering preserves the observable recovery point without claiming a separate public marker protocol."
+        }
+      ],
+      "conformance_checks": [
+        "Production evidence uses real equipment/slash/choice/move paths: 贯石斧 must select both cards in one Subset decision and produces one two-card cards_moved event, cannot include itself, keeps Silver-Lion recovery and stops forced damage on terminal/nonterminal participant departure; 寒冰剑 produces separate one-card move events, excludes judgment-zone cards and still discards only eligible hand/equipment cards. Counterfactual observations reject sequential Axe batching, retained or wrong card movements, ignored recovery and leaked choices."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "With only 陆逊's last hand card plus an equipped 贯石斧, 连营 cannot fire between the Axe's two cost cards because the Axe itself cannot be paid and no second card exists; with two other cards the two leave in one batch and 连营 sees the completed simultaneous loss.",
+        "A target with one hand card and one judgment-zone card is eligible for 寒冰剑's prevention, but only the hand card is selectable/discarded and the judgment-zone card stays; two eligible cards instead produce two separate single-card discard events.",
+        "A wounded attacker with 贯石斧, 白银狮子 and one hand card can pay with the armor and hand card; the armor loss recovery occurs after the batch and the forced Slash damage then resolves, while discarding only the Axe and one hand card is unavailable."
+      ]
+    },
+    "interp.slash-target-weapon-effects-and-source-scope": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123【古錠刀】【寒冰劍】【青釭劍】【青龍偃月刀】【麒麟弓】【朱雀羽扇】；sn=118 H 傷害時點與管道例證；sn=117 使用/打出與目標結算流程",
+          "claim": "Printed weapon effects belong to their equipped owner and to that owner's Slash rather than a Duel exchange or non-primary chained damage. 古锭刀 adds 1 at 造成伤害时❶ for a handless victim; 寒冰剑 and 麒麟弓 act at ❷ before HP loss (prevention/discards and one target mount); 青釭剑 disables target armor from target designation until one of four listed termination milestones. 朱雀羽扇 changes a declared normal Slash to fire and can follow a skill's view-as declaration; 青龙偃月刀 offers a distance-waived follow-up Slash on the evaded target after an Evade."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123 朱雀羽扇注70、青釭剑伤害入口/结束例证、青龙偃月刀目标限制说明；sn=117 回應牌自身使用流程",
+          "claim": "朱雀羽扇 may change a declared normal Slash after a view-as skill such as 武圣 has selected its physical materials. 青釭剑's target-armor disable ends at the listed four milestones, including invalidated Slash flow end, offset by Evade, prevention of damage caused by this Slash target effect, and determination of that damage's final value. 青龙偃月刀's follow-up Slash is limited to the Evade-cancelled target, but that target restriction ceases to participate in legality checks once the target-designation timing is reached."
+        }
+      ],
+      "exceptions": [
+        "This interpretation fixes each printed weapon's own observable effect and the baseline damage stage; full ten-stage damage ordering, same-timing weapon priority and same-timing effects granted by other sources remain under timing:damage-windows and shared modifier obligations.",
+        "The closed slice equips at most one weapon, so incompatible combinations such as 青釭剑 plus 古锭刀 or 寒冰剑 plus 麒麟弓 are not executed. 朱雀羽扇 conversion is verified on the single-target and forced Slash paths available with a weapon; extra-target Slash composition with another weapon-granting effect remains a target-list/multi-target obligation.",
+        "青龙偃月刀's restriction is confined to its internal follow-up request and ceases once the target designation exists; no target-transfer skill (for example 流离) is implemented in this slice, so that general retarget subsystem is a separate reference-pool obligation rather than a claim made here.",
+        "青釭剑's named 铮 marker is represented by a typed armor-disable RuleEffect correlated with the specific target Slash effect; its observable invalidation lasts until the four listed milestones and is removed independently of whether the sword remains equipped."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118「管道」古锭刀/麒麟弓例证；sn=123 朱雀羽扇注70、青釭剑例证与青龙偃月刀例证",
+          "result": "corroborates",
+          "detail": "The channel worked examples state that 古锭刀 and 麒麟弓 do not trigger on chained follow-up damage, while 寒冰剑/麒麟弓 sit at damage-causing❷ before HP loss. The 朱雀羽扇 footnote independently shows conversion after 武圣, and the Qinggang examples tie armor invalidation to the target's Slash flow and its four terminal milestones rather than to keeping the sword equipped forever."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 目標生效前與回應牌流程；sn=118 H/J 傷害流程；sn=123 六種武器條目",
+          "result": "corroborates",
+          "detail": "Cross-reading the response flow, damage stages and weapon clauses separates target designation, Evade cancellation, damage-causing❶/❷, final damage value and post-damage windows: this explains why Qinggang can end on an Evade before 贯石斧, why 麒麟弓 can still act on lethal damage, and why 古锭刀/麒麟弓 exclude Duel or chain damage with a different source-effect identity."
+        }
+      ],
+      "conformance_checks": [
+        "Independent oracle-backed production scenarios verify 古锭刀 handless normal/fire bonus vs held-card and Duel/chain negatives; 寒冰剑 prevention, sequential discards and Duel negative; 贯石斧 forced damage/cost/self-payment; 青釭剑 black/red/armor results and armor restoration after Evade; 青龙偃月刀 decline/accept/no-second-Slash/non-evaded/recursive cases; 麒麟弓 single/dual mount/decline/lethal-before-HP and Duel/chain negatives; 朱雀羽扇 accept/decline/vine/fire-thunder and post-武圣 conversion. Existing production tests add range, Borrow-Sword attribution, Qinggang ending/finalization and armor ordering."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A handless Duel target still takes only 1 normal damage from a 古锭刀 owner, and chained fire damage to another handless target does not receive another 古锭刀 increment; a primary handless Slash target does.",
+        "A lethal Slash target with a mount and 麒麟弓 must see the optional mount discard decision before HP reaches zero, whereas Duel damage and chained follow-up damage never offer 麒麟弓.",
+        "A Qinggang Slash against 仁王盾/藤甲/八卦阵 ignores those armors during that target effect, but once the Slash is evaded the disable ends even if 贯石斧 later restores damage; discarding the sword mid-effect does not restore armor early, and losing it before a later Slash does not keep armor disabled.",
+        "A normal Slash created via 武圣 then sees 朱雀羽扇's fire-conversion offer; declining retains normal Slash and 藤甲 invalidation, while accepting turns it into fire and bypasses that normal-Slash invalidation.",
+        "An evaded Slash with 青龙偃月刀 offers a distance-waived follow-up Slash on that same target; declining or lacking another Slash ends the chain, while an Evade on the follow-up can recursively offer another."
+      ]
+    },
     "interp.once-per-game-trigger-grant": {
       "status": "confirmed",
       "basis": [
@@ -3496,40 +3637,493 @@
       ],
       "oracle": "A test-local FangtianObservation oracle derived from the all-hand +2 target-cap and multi-target order clauses checks real production action spaces and executions: attack range 4, seven single/pair/triple tuples with only Slash in hand, three singles after an extra hand card, three-target maximum and fourteen tuples across five players, ordinary range-one singles without the weapon, one shared CardUse/use count across three ordered effects, one consumed Slash limit, reverse-order pre-commit rejection, material conservation and invariants; counterfactual extra-hand, use-count and order-rejection mutations are rejected."
     },
-    "card-rule:麒麟弓": {
-      "interpretation_refs": ["interp.equipment-damage-trigger-stages"],
+    "card-rule:八卦阵": {
+      "interpretation_refs": [
+        "interp.armor-response-invalidation-and-fire-mastery"
+      ],
       "baseline": {
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=123【麒麟弓】（界限突破/3V3/國-標）；sn=118 H 傷害事件（造成傷害時❷）；另對照 GLTJK 3.0 傷害流程與裝備頁",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【八卦陣】（界限突破/1V1/3V3/國-標）；sn=117 對當前目標生效前與回應牌使用流程；sn=112 專題二牌堆不足；sn=114 無效／取消",
         "conditions": [
-          "麒麟弓的装备技能在拥有者因执行其使用的【杀】效果而对一名角色造成伤害时❷触发；它不是伤害后或死亡清理触发器。",
-          "目标在扣减体力及进入濒死/死亡流程前仍存活且其装备区有坐骑牌时，拥有者可选择弃置其中一张；若无坐骑、已离开装备区、该伤害不是此【杀】主目标的牌效伤害（例如连环后续或【决斗】中的打出）或无有效麒麟弓，则不触发。",
-          "实际弃置的坐骑是实体牌移动，随本【杀】效果保留归因；即使该次伤害随后致命，也不得以“目标已死亡”为由省略该时机。"
+          "When the equipped owner needs to use or play 【闪】❶ (including the shared Evade requests of Slash and 万箭齐发), the owner may choose to judge; declining performs no judgment and continues to other response options.",
+          "If one judgment card can be supplied by the deck or by the shared refill of a nonempty discard pile, the optional judgment is offered; if both piles are empty, no offer is made. A red judgment (heart/diamond) produces a material-less virtual 【闪】 attributed to 八卦阵 without consuming hand cards or moving the armor; a black judgment does not evade and leaves hand/armor untouched for an ordinary 闪 or damage fallback.",
+          "The judgment card is revealed and settled through the shared judgment flow, and 八卦阵 remains in the equipment zone after the attempt. During its own judgment flow the owner cannot operate that same 八卦阵 card; after the judgment, the virtual Evade is a normal response use of 【闪】."
         ],
         "exceptions": [
-          "The selected historical text refines 2018 timing into 造成伤害时❶/❷; the earlier GLTJK 3.0 page corroborates that 麒麟弓 belongs to 造成伤害时 before target-side 受到伤害时 and HP deduction, but does not replace the selected 2018 text.",
-          "This card obligation does not freeze the complete ten-stage damage model or same-timing weapon/skill ordering; those remain under timing:damage-windows."
+          "Other future response providers and judgment-modification windows are separate obligations; in this closed slice no supported rule operates the making 八卦阵 card during its judgment, while the virtual Evade uses the ordinary response/use flow.",
+          "Only the printed armor skill's optional judgment and conversion are in scope; it is not an invoked general skill and does not create a source-skill invocation. Other-mode labels or modified evasive equipment are not merged."
         ],
         "notes": [
-          "The candidate target deck contains one physical 麒麟弓 card; this obligation binds the card-name effect without freezing the global deck.",
-          "The former production path asked only after HP deduction/dying and therefore lost the lethal-target opportunity; fixed before-HP evidence and counterfactual cases are recorded in review.card.qilin-bow-timing."
+          "The target deck contains two physical 八卦阵 cards; this obligation binds the printed card-name effect without freezing the global deck.",
+          "Independent production evidence checks real red/black/decline paths, judgment disposal and armor retention, ordinary physical Evade fallback, mixed card/effect closure and counterfactual mutations; existing production tests add 万箭齐发 and refill/depletion edges."
         ]
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.capabilities:BaguaResponseOffer",
+          "sgs.rules.standard_military.capabilities:BaguaCapability",
+          "sgs.rules.standard_military.capabilities:equipment_response_offers",
+          "sgs.rules.standard_military.play:ClosedPlayRules._request_evade",
+          "sgs.rules.domain.judgment:perform_judgment_result"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_armor_evidence.py::test_bagua_judgment_and_fallback_match_source_oracle",
+        "tests/test_s0_reference_armor_evidence.py::test_bagua_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_armor_rules.py::test_bagua_red_judgment_evades_slash_without_consuming_hand_or_armor",
+        "tests/test_standard_military_armor_rules.py::test_declining_bagua_does_not_judge_and_uses_physical_evade_request",
+        "tests/test_standard_military_armor_rules.py::test_bagua_recycles_nonempty_discard_when_draw_pile_is_empty",
+        "tests/test_standard_military_armor_rules.py::test_bagua_is_not_offered_when_draw_and_discard_piles_are_both_empty",
+        "tests/test_standard_military_armor_rules.py::test_archery_evade_request_offers_bagua_red_judgment_virtual_evade"
+      ],
+      "oracle": "A test-local BaguaObservation oracle derived from sn=123/sn=117/sn=114 fixes decision order, judgment count/color/disposal, red material-less virtual Evade, armor retention, physical-fallback hand conservation, terminal closure and invariants; production runs and counterfactual mutation checks reject missing/wrong judgment, spent hand card, wrong virtual attribution, premature damage or leaked decisions."
+    },
+    "card-rule:仁王盾": {
+      "interpretation_refs": [
+        "interp.armor-response-invalidation-and-fire-mastery"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【仁王盾】（EX/1V1/3V3/國-標）；sn=114 無效；sn=117 使用結算開始時",
+        "conditions": [
+          "仁王盾 is a locked armor skill: when a black 【杀】 (normal, fire or thunder printed face, including a black normal Slash changed to fire by 朱雀羽扇) reaches its use-settlement start against its equipped owner, that Slash is ineffective against that target.",
+          "An ineffective target generates none of the four target settlement timings, so 仁王盾 invalidates the black Slash before any Evade request or Evade-based result; the physical Slash is still settled to discard, and the armor remains equipped.",
+          "A red Slash and non-Slash cards are not invalidated by 仁王盾; if a rule disables armor capabilities (such as 青釭剑 against a target), 仁王盾's invalidation does not apply for that target effect."
+        ],
+        "exceptions": [
+          "Only cards with a resolved black logical color are invalidated; a converted multi-material Slash whose effective color is unresolved is rejected before commitment when targeting an equipped 仁王盾 owner rather than guessed black/red.",
+          "The effect is target-armor scoped and applies only to 【杀】 against its owner; normal area tricks and other damage are not in its clause."
+        ],
+        "notes": [
+          "The target deck contains two physical 仁王盾 cards; this obligation binds the card-name effect.",
+          "Independent production evidence covers black normal, red normal and black thunder Slashes plus a black normal Slash converted to fire by 朱雀羽扇; existing tests cover borrowing and placement/order."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.capabilities:RenwangShieldCapability",
+          "sgs.rules.standard_military.capabilities:resolve_slash_invalidation",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_armor_evidence.py::test_renwang_black_slash_protection_matches_source_oracle",
+        "tests/test_s0_reference_armor_evidence.py::test_renwang_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_armor_evidence.py::test_renwang_invalidates_zhuque_converted_black_fire_slash",
+        "tests/test_standard_military_armor_effects_rules.py::test_renwang_shield_invalidates_black_physical_slash_before_any_evade_request",
+        "tests/test_standard_military_armor_effects_rules.py::test_renwang_shield_allows_red_physical_slash_to_deal_damage"
+      ],
+      "oracle": "An independent RenwangObservation oracle derived from black-Slash target invalidation checks status invalidated vs damaged, zero response decisions, armor and Slash conservation, health and closure across black/red and converted-black-fire production runs; counterfactual status, health, decision, card-move and closure mutations are rejected."
+    },
+    "card-rule:藤甲": {
+      "interpretation_refs": [
+        "interp.armor-response-invalidation-and-fire-mastery"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【藤甲】（軍爭/3V3/國-標）；sn=118 H（受到傷害時❷）；sn=114 無效；sn=117 對當前目標使用結算開始時",
+        "conditions": [
+          "藤甲① is locked: at the start of settlement for 南蛮入侵, 万箭齐发 or a normal 【杀】 against its equipped owner, that card is ineffective for that target. Inv efficacy is decided before any 无懈可击 or Evade/response window, generates no generic canceled outcome, consumes the used card once and leaves the armor equipped.",
+          "藤甲② is locked: whenever its owner would receive fire damage, the damage value increases by 1 at the incoming-damage modification step (受到伤害时❷, after the general before-window and before the final damage cap/HP deduction). It adds nothing to thunder, normal, outgoing or chain damage suffered by a different owner.",
+          "Fire and thunder 【杀】 faces are not normal Slashes for 藤甲①; they proceed to response/damage unless another rule invalidates them, while a normal Slash converted to fire by 朱雀羽扇 is fire (so it bypasses 藤甲① and qualifies for 藤甲② only if it reaches fire damage)."
+        ],
+        "exceptions": [
+          "The +1 is an incoming fire-damage modifier on the equipped owner, not a general buff to all damage from the owner and not a second fire bonus on a chain-propagated hit to another target with its own armor state.",
+          "Same-timing ordering between this armor and other damage modifiers is governed by the shared damage-window interpretation; the closed production order applies the general before-window, then final armor bonus/cap before HP loss."
+        ],
+        "notes": [
+          "The target deck contains two physical 藤甲 cards; this obligation binds the card-name effect.",
+          "Independent production evidence covers normal/fire/thunder Slashes, direct fire damage and both area tricks with real shared Nullify/Evade paths, and rejects counterfactual invalidation/bonus/distribution mutations."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.capabilities:VineArmorCapability",
+          "sgs.rules.standard_military.capabilities:resolve_slash_invalidation",
+          "sgs.rules.standard_military.capabilities:resolve_area_trick_invalidation",
+          "sgs.rules.standard_military.capabilities:resolve_incoming_damage_bonus",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage",
+          "sgs.rules.standard_military.tricks:resolve_area_response_trick"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_armor_evidence.py::test_vine_armor_slash_and_fire_effect_match_source_oracle",
+        "tests/test_s0_reference_armor_evidence.py::test_vine_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_armor_evidence.py::test_vine_armor_invalidates_area_tricks_before_responses_without_generic_effect",
+        "tests/test_s0_reference_armor_evidence.py::test_vine_area_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_armor_evidence.py::test_vine_fire_bonus_applies_to_direct_fire_damage",
+        "tests/test_standard_military_armor_effects_rules.py::test_vine_armor_invalidates_before_any_nullification_window",
+        "tests/test_standard_military_armor_effects_rules.py::test_vine_armor_invalidates_savage_assault_without_opening_response"
+      ],
+      "oracle": "Independent VineObservation oracles derived from the target invalidation and incoming fire clauses check real normal/fire/thunder Slash, area-trick no-response/no-Nullify, direct fire bonus and status/health/card/closure facts; counterfactual valid/invalid, canceled, fire-bonus, material and invariants mutations are rejected."
+    },
+    "card-rule:白银狮子": {
+      "interpretation_refs": [
+        "interp.equipment-cost-batching-self-exclusion-and-zones",
+        "interp.equipment-damage-trigger-stages"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【白銀獅子】（軍爭/3V3/國-標）；sn=118 H（受到傷害時❸）；sn=123 注72；sn=114 失去",
+        "conditions": [
+          "白银狮子① is locked: when its equipped owner would receive damage, if the damage value after earlier modifiers is greater than 1, it is changed to 1 at 受到傷害時❸ before HP loss/dying. If armor capabilities are disabled for that damage (for example by 青釭剑), the cap does not run.",
+          "白银狮子② gives a delayed loss carrier before the card leaves equipment and recovers 1 health after it has left the equipment zone. In production the registered loss capability runs only when a physical Silver Lion actually departs its owner's equipment zone (replace, discard, dismantle, snatch, weapon-effect cost), once per loss, and only for a living wounded owner; a full-health owner gains no effective recovery and a dead owner is not healed.",
+          "Card movement and recovery preserve material facts: the armor is in discard/other destination when recovery is evaluated, the source skill context is not changed into a direct heal, and terminal closure after the movement stops the recovery. Loss-triggered effects occurring at the after-loss timing can resolve before the registered recovery, matching the historical 枭姬/Silver-Lion ordering."
+        ],
+        "exceptions": [
+          "The marker-based delay is represented by a registered post-loss capability because no supported skill in this slice queries the 憩 marker itself; the observable after-loss recovery and ordering are enforced, not literal marker storage.",
+          "The cap is an incoming-damage adjustment at its own stage and does not replace prevention, damage source/nature, chain propagation or the separate character death/victory contract."
+        ],
+        "notes": [
+          "The target deck contains two physical 白银狮子 cards; this obligation binds the card-name effect.",
+          "Independent production evidence covers wine+Guding cap (3→1), full-health discard no-op, wounded discard recovery 1, equipment/armor zones and counterfactual mutations; existing production tests cover chain cap, Qinggang disabling, replacement, Dismantle/Snatch and equipment-loss ordering."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.capabilities:CappedRecoverOnLossCapability",
+          "sgs.rules.standard_military.capabilities:resolve_incoming_damage",
+          "sgs.rules.standard_military.capabilities:resolve_equipment_loss",
+          "sgs.rules.standard_military.play:_move_cards_with_loss_outcomes",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage",
+          "sgs.rules.standard_military.play:ClosedPlayRules._move_cards"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_armor_evidence.py::test_silver_lion_cap_and_loss_recovery_match_source_oracle",
+        "tests/test_s0_reference_armor_evidence.py::test_silver_lion_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_silver_lion_rules.py::test_silver_lion_caps_wine_and_gudingdao_slash_damage_to_one",
+        "tests/test_standard_military_silver_lion_rules.py::test_silver_lion_caps_chained_fire_follow_up_damage_to_one",
+        "tests/test_standard_military_silver_lion_rules.py::test_qinggang_sword_ignores_silver_lion_damage_cap",
+        "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_recovers_wounded_owner",
+        "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_at_full_health_does_not_recover",
+        "tests/test_standard_military_silver_lion_rules.py::test_dismantle_of_equipped_silver_lion_recovers_wounded_owner",
+        "tests/test_standard_military_silver_lion_rules.py::test_snatch_of_equipped_silver_lion_recovers_wounded_owner",
+        "tests/test_rule_equipment_revalidation.py::test_terminal_victory_during_replaced_armor_move_reports_aborted"
+      ],
+      "oracle": "A test-local SilverLionObservation oracle derived from the cap and delimited loss-recovery clauses checks requested vs finalized damage, health, armor retention/destination, area choice and closure across wine+Guding and Dismantle runs; counterfactual cap, recovery, movement and invariants mutations are rejected."
+    },
+    "card-rule:古锭刀": {
+      "interpretation_refs": [
+        "interp.equipment-damage-trigger-stages",
+        "interp.slash-target-weapon-effects-and-source-scope"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【古錠刀】（軍爭/3V3）；sn=118 H（造成傷害時❶）、管道例證",
+        "conditions": [
+          "古锭刀 is a locked attack-range-2 weapon. When its owner causes damage to a character by executing the owner's 【杀】 effect, at 造成傷害時❶, if that character has no hand cards, the damage value increases by 1.",
+          "The bonus is determined for the Slash's primary target effect only: it applies to normal, fire or thunder Slash faces from its owner, stacks with committed Wine's base +1 and later armor bonuses/caps, but does not apply to Duel, Borrow-Sword Slash played by another character, or damage from a chained follow-up to another target.",
+          "The target's hand state is read during the Slash damage event; a target retaining a hand card gets no bonus, while a handless target gets actual +1 damage. The weapon remains equipped and no decision is produced by this locked modifier."
+        ],
+        "exceptions": [
+          "This card fixes its own damage-causing❶ increment; exact ordering among all generic damage modifiers, simultaneous weapon triggers and same-name weapon stacking remains a shared modifier obligation.",
+          "Ability disabling or armor-ignore effects that suppress this weapon are outside the printed card clause; normal equipment slot/replacement legality applies."
+        ],
+        "notes": [
+          "The target deck contains one physical 古锭刀 card; this obligation binds the card-name effect.",
+          "Independent production evidence checks handless normal/fire bonus, held-card negative, Duel and chained-damage negatives, material/decision/closure facts and counterfactual mutations; existing tests cover range and Wine composition."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.geometry:equipped_production_weapon",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.basic:SlashUsePlan",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_weapon_evidence.py::test_gudingdao_slash_only_handless_bonus_matches_source_oracle",
+        "tests/test_s0_reference_weapon_evidence.py::test_gudingdao_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_weapon_evidence.py::test_gudingdao_does_not_boost_duel_or_chain_follow_up_damage",
+        "tests/test_standard_military_weapon_rules.py::test_gudingdao_extends_range_to_two_and_adds_one_damage_against_handless_target",
+        "tests/test_s0_reference_armor_evidence.py::test_silver_lion_cap_and_loss_recovery_match_source_oracle"
+      ],
+      "oracle": "A GudingObservation oracle derived from the no-hand 造成伤害时❶ clause checks real normal/fire Slash runs for typed nature, requested/dealt damage, health, hand count, material conservation, no decisions and closure; counterfactual status/damage/nature/health/material/decision/closure mutations are rejected, and separate Duel/chained production negatives check source scope."
+    },
+    "card-rule:寒冰剑": {
+      "interpretation_refs": [
+        "interp.equipment-cost-batching-self-exclusion-and-zones",
+        "interp.equipment-damage-trigger-stages",
+        "interp.slash-target-weapon-effects-and-source-scope"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【寒冰劍】（EX/1V1/3V3/國-標）及注69；sn=113 區域無關牌條件與「依次」；sn=118 O",
+        "conditions": [
+          "寒冰剑 is an attack-range-2 optional weapon. At 造成傷害時❷, when its owner's executing a 【杀】 effect would deal damage to a character with cards, the owner may prevent that entire damage and then sequentially discard up to two cards from that target's hand/equipment zones.",
+          "For this card clause, “has cards” means hand and equipment cards (sn=113); judgment-zone cards are neither eligibility nor valid choices. If only one eligible card remains, the owner discards that one; if the target has none, no confirmation or damage prevention is offered.",
+          "寒冰剑's “依次” is two separate one-card operations: each accepted discard moves one selected card before the next choice and may produce a separate after-move/loss trigger; stopping when a participant or the settlement closes or no eligible card remains is truthful. Declining the first confirmation preserves hand/equipment and lets normal Slash damage proceed; damage prevention means no fire/normal/chain follow-up arises from that prevented damage."
+        ],
+        "exceptions": [
+          "The effect belongs to the primary Slash target effect of the equipped owner; it does not trigger for Duel Slash plays, Borrow-Sword Slash damage caused by someone else, or chained follow-up damage, and it is not offered after an already successful Evade or armor invalidation.",
+          "If a discarded card is 白银狮子, the resulting equipment-loss recovery is governed by that card's capability and the shared loss timing, not by a special 寒冰剑 branch."
+        ],
+        "notes": [
+          "The target deck contains one physical 寒冰剑 card; this obligation binds the card-name effect.",
+          "Independent production evidence checks prevention, sequential one-card move events, accept/decline, one-card and no-card edge, hand+equipment vs judgment-zone exclusion, physical Evade non-offer, typed outcome/closure and counterfactual mutations; existing tests cover Silver Lion recovery, chain prevention and terminal interruption."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.play:ClosedPlayRules._resolve_hanbing_sword_prevention",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.geometry:equipped_production_weapon",
+          "sgs.rules.standard_military.play:_move_cards_with_loss_outcomes"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_weapon_evidence.py::test_hanbing_sword_prevention_and_sequential_discards_match_source_oracle",
+        "tests/test_s0_reference_weapon_evidence.py::test_hanbing_sword_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_weapon_evidence.py::test_hanbing_sword_does_not_offer_on_duel_damage",
+        "tests/test_s0_reference_weapon_evidence.py::test_hanbing_sword_counts_only_target_hand_and_equipment_cards",
+        "tests/test_s0_reference_weapon_evidence.py::test_hanbing_sword_sequential_discards_are_two_separate_moves",
+        "tests/test_standard_military_hanbing_sword_rules.py::test_hanbing_sword_can_choose_equipment_then_hand_and_triggers_silver_lion_recovery",
+        "tests/test_standard_military_hanbing_sword_rules.py::test_hanbing_sword_prevention_stops_chained_damage_and_keeps_chain_marks",
+        "tests/test_rule_hanbing_sword_terminal.py::test_hanbing_sword_stops_second_choice_after_terminal_in_first_discard"
+      ],
+      "oracle": "A HanbingObservation oracle derived from the optional prevention, sequential two-card discard and zone-excluding clauses checks real production runs for prevented/damaged status, health, discarded cards/order/count, decision actors, closure and invariants; counterfactual outcome, health, prevented_by, hand conservation, discard order/count, decision and closure mutations are rejected, while trace assertions require separate move events."
+    },
+    "card-rule:贯石斧": {
+      "interpretation_refs": [
+        "interp.equipment-cost-batching-self-exclusion-and-zones",
+        "interp.slash-target-weapon-effects-and-source-scope"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【貫石斧】（界限突破/1V1/3V3/國-標）；sn=110 裝備技能自身不可操作例證；sn=113「依次」與陆逊/连营例证；sn=118 O",
+        "conditions": [
+          "贯石斧 is an attack-range-3 optional weapon. When its owner's 【杀】 is offset by an Evade used by a target character and that target is alive, the owner may discard two cards from their own hand/equipment zones to make that target's two effect timings still occur rather than be omitted solely because of that Evade.",
+          "The cost's two cards are chosen and moved as one simultaneous operation (there is no “依次”): both leave in one atomic batch, the Axe whose skill is being used cannot be one of them, and no intermediate event window exists between them. If the payment batch produces terminal closure or removes either participant, completed discard/recovery facts remain but no forced damage is applied.",
+          "If payment succeeds and both participants survive, the Evade is retained as factual response history, the Slash deals its ordinary typed damage to that target (with remaining applicable modifiers such as Wine/古锭刀/麒麟弓), and 青龙偃月刀 does not also branch from the same Evade. Declining or having fewer than two eligible own cards leaves the Evade result and cards unchanged."
+        ],
+        "exceptions": [
+          "This card fixes its own trigger, cost batch and forced-damage result; same-timing ordering with unrelated weapon/skill triggers is part of the shared damage/timing obligations.",
+          "A multi-target Slash may trigger per target only when that target independently evaded and remains alive; the current production Slash entry supports its multi-target plan but Fangtian's multi-target Slash is the only standard printed source and the cost itself is still per effect. Formal exhaustive all-multi-target weapon combinations remain shared timing work."
+        ],
+        "notes": [
+          "The target deck contains one physical 贯石斧 card; this obligation binds the card-name effect.",
+          "Independent production evidence checks accept/decline, insufficient cost, Silver-Lion recovery, self-payment exclusion, one simultaneous two-card move event, virtual 八卦阵 Evade, terminal and nonterminal cost-event death, Borrow-Sword attribution and counterfactual mutations."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.play:ClosedPlayRules._resolve_guan_shi_axe",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.geometry:equipped_production_weapon",
+          "sgs.rules.standard_military.geometry:equipped_production_weapon_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_forced_damage_and_cost_match_source_oracle",
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_cannot_discard_itself_as_its_own_cost",
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_cost_is_one_simultaneous_two_card_move",
+        "tests/test_s0_reference_weapon_evidence.py::test_guan_shi_axe_cost_event_death_stops_forced_damage",
+        "tests/test_standard_military_guan_shi_axe_rules.py::test_guan_shi_axe_cost_can_discard_silver_lion_and_recover_attacker",
+        "tests/test_standard_military_guan_shi_axe_rules.py::test_borrow_sword_forced_slash_uses_attacker_guan_shi_axe_after_evade",
+        "tests/test_rule_guan_shi_axe_terminal.py::test_guan_shi_axe_stops_cost_after_terminal_in_first_discard"
+      ],
+      "oracle": "An AxeObservation oracle derived from the optional Evade-after effect and simultaneous cost rules checks real production runs for forced damage/health, cost count/remaining cards, Evade retention, decision scope, closure and invariants; counterfactual status, health, forced_by, cost, Evade, damage, decision, closure and invariant mutations are rejected, plus explicit self-cost, atomic batch-event and participant-death production cases."
+    },
+    "card-rule:青釭剑": {
+      "interpretation_refs": [
+        "interp.slash-target-weapon-effects-and-source-scope",
+        "interp.armor-response-invalidation-and-fire-mastery"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【青釭劍】（界限突破/1V1/3V3/國-標）；sn=114 無效；sn=117 目標指定後與回應流程；sn=118 H",
+        "conditions": [
+          "青釭剑 is an attack-range-2 locked weapon. When a 【杀】 designates a target and the user is the owner, the owner's 青釭剑 effect makes that target's armor skills ineffective until one of the baseline's four termination milestones: the Slash use-flow for that target ends due to being ineffective, the Slash is offset by an Evade, the target's damage caused by this Slash's effect is prevented, or that damage's final value is determined.",
+          "While active for that target effect, the target's armor capabilities are disabled in the shared capability-validity query: 仁王盾/藤甲 do not invalidate it, 八卦阵 is not offered, 藤甲 does not add a fire bonus, and 白银狮子 does not cap damage. Removing or replacing 青釭剑 after designation does not end the effect early; losing it before a later Slash does not keep armor disabled.",
+          "On an Evade or final-value milestone the disable revokes before later outcomes that are no longer the discrete armor interaction protected by this printed effect; an intentionally invalid Slash target flow ends its armor disable, and chain follow-up damage to a different owner uses that other owner's own armor validity."
+        ],
+        "exceptions": [
+          "The printed 铮 marker is represented by a typed armor-disable RuleEffect correlated to the target Slash effect; no other baseline-supported skill checks a separate 铮 count in this closed slice.",
+          "Other skills that move targets, transfer damage or cause a new Slash effect belong to their own obligations and may create separate rule effects; this card obligation tests the target-effect lifetime and reachable armor interactions, not every full-expansion interaction."
+        ],
+        "notes": [
+          "The target deck contains one physical 青釭剑 card; this obligation binds the card-name effect.",
+          "Independent production evidence checks black/red armor results, Vine fire suppression, armor retention, Evade ending and later armor restoration; existing tests check Dismantle/Duel denial, range, Borrow-Sword attribution, chained other-owner Vine and final-value revocation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.capabilities:apply_qinggang_armor_disable",
+          "sgs.rules.standard_military.play:ClosedPlayRules._apply_slash_armor_disable",
+          "sgs.rules.standard_military.capabilities:resolve_slash_invalidation",
+          "sgs.rules.standard_military.capabilities:resolve_incoming_damage",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_weapon_evidence.py::test_qinggang_sword_armor_disable_matches_source_oracle",
+        "tests/test_s0_reference_weapon_evidence.py::test_qinggang_sword_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_weapon_evidence.py::test_qinggang_armor_disable_ends_when_slash_is_evaded",
+        "tests/test_standard_military_qinggang_rules.py::test_qinggang_sword_skips_primary_vine_fire_bonus_but_not_chained_other_vine",
+        "tests/test_standard_military_silver_lion_rules.py::test_qinggang_sword_ignores_silver_lion_damage_cap",
+        "tests/test_rule_armor_order.py::test_disabled_armor_stays_disabled_through_finalization_then_revokes"
+      ],
+      "oracle": "A QinggangObservation oracle derived from the target-armor disable and milestone clauses checks real production runs for damage/status/health/nature, armor retention, no armor-offer decisions, closure and invariants; counterfactual armor status/damage/health/retention/decision/closure mutations are rejected, and separate production runs verify end on Evade and turn/flow boundaries."
+    },
+    "card-rule:青龙偃月刀": {
+      "interpretation_refs": [
+        "interp.slash-target-weapon-effects-and-source-scope"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【青龍偃月刀】（界限突破/3V3）及目标限制例证；sn=117 使用/打出流程與目標清單",
+        "conditions": [
+          "青龙偃月刀 is an attack-range-3 optional weapon. After its owner's 【杀】 is offset by another character's 【闪】, the owner may use a follow-up 【杀】 on that same character without distance restriction.",
+          "The follow-up is a real Slash use with its own CardUse/CardEffect/resolve path, permissions waiving play-phase/distance/use-limit only as declared by this ability, and normal material/response/damage/armor/weapon composition. Declining, having no second Slash, or the first Slash not being Evade-offset offers no follow-up.",
+          "The printed restriction that only that target is legal ceases to constrain legality from the first-target timing; production's follow-up targets only the original target and attaches no post-designation target prohibition. A follow-up Slash that is itself Evade-offset can recurse through the same flow."
+        ],
+        "exceptions": [
+          "Generic target-transfer skills such as 流离 and other-limit/skill effects that add targets are separate reference-pool obligations not implemented in this slice; no target-transfer window exists in production, so the card-specific restriction never blocks a later target change.",
+          "Cross-weapon/same-timing ordering of the original Evade, Qinggang/weapon disabling and follow-up effects is governed by the shared target/use timing obligations."
+        ],
+        "notes": [
+          "The target deck contains one physical 青龙偃月刀 card; this obligation binds the card-name effect.",
+          "Independent production evidence covers accept/decline/no-card/non-evaded/recursive follow-up, real decision actors, material/damage/closure and counterfactual mutations; existing tests cover Borrow-Sword forced Slash composition."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.basic:_resolve_qinglong_blade_follow_up",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.geometry:equipped_production_weapon",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_weapon_evidence.py::test_qinglong_blade_follow_up_matches_source_oracle",
+        "tests/test_s0_reference_weapon_evidence.py::test_qinglong_blade_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_qinglong_blade_rules.py::test_qinglong_blade_accepts_and_deals_damage_with_a_second_hands_slash",
+        "tests/test_standard_military_qinglong_blade_rules.py::test_qinglong_blade_decline_keeps_second_slash_and_deals_no_damage",
+        "tests/test_standard_military_qinglong_blade_rules.py::test_qinglong_blade_is_not_offered_without_another_slash_in_hand",
+        "tests/test_standard_military_qinglong_blade_rules.py::test_qinglong_blade_follow_up_can_itself_trigger_after_a_second_evade",
+        "tests/test_standard_military_qinglong_blade_rules.py::test_borrow_sword_forced_slash_can_trigger_qinglong_blade_follow_up"
+      ],
+      "oracle": "A QinglongObservation oracle derived from the Evade-after follow-up clause checks real production runs for the ordered status chain, final nature/damage, health, hand material counts, weapon retention, decisions, closure and invariants; counterfactual chain/status, final damage, health, hand counts, decisions, weapon, closure and invariant mutations are rejected."
+    },
+    "card-rule:朱雀羽扇": {
+      "interpretation_refs": [
+        "interp.slash-target-weapon-effects-and-source-scope"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【朱雀羽扇】（軍爭/3V3/國-標）及注70；sn=117 聲明使用/目標流程",
+        "conditions": [
+          "朱雀羽扇 is an attack-range-4 optional weapon. After its owner declares a normal 【杀】, the owner may change that Slash to a fire Slash; it is not offered for an already fire or thunder Slash, and declining retains the normal Slash.",
+          "The conversion changes the Slash's effective fire nature for its settlement (so 藤甲's normal-Slash invalidation is bypassed and its fire +1 can apply) while preserving physical material color and source attribution. A skill-provided converted normal Slash, such as 关羽's 武圣, can still receive the 朱雀羽扇 offer (footnote 70).",
+          "The decision belongs to the equipped owner and creates no separate card movement; accepting records 朱雀羽扇 attribution in the Slash outcome and all later response/damage/outcome facts use fire nature."
+        ],
+        "exceptions": [
+          "The chosen 2018 界限突破/3V3 朱雀羽扇 clause is used; the different interpretation that changes physical Slash selection is excluded by footnote 70.",
+          "Declaration-time ordering relative to other simultaneous declaration/target-trigger skills is part of shared timing obligations; the current weapon-exclusive production Slash paths exercise single-target/forced uses without a second equipped weapon's multi-target declaration."
+        ],
+        "notes": [
+          "The target deck contains one physical 朱雀羽扇 card; this obligation binds the card-name effect.",
+          "Independent production evidence covers accept/decline, Vine normal-vs-fire behavior, fire/thunder non-offers, post-武圣 conversion and counterfactual mutations; existing tests cover Borrow-Sword and elemental propagation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.basic:SlashCardRule",
+          "sgs.rules.standard_military.geometry:equipped_production_weapon",
+          "sgs.rules.domain.cardplay:CommitCard"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_weapon_evidence.py::test_zhuque_fan_nature_change_matches_source_oracle",
+        "tests/test_s0_reference_weapon_evidence.py::test_zhuque_fan_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_weapon_evidence.py::test_zhuque_fan_applies_after_wusheng_conversion",
+        "tests/test_standard_military_zhuque_fan_rules.py::test_zhuque_fan_turns_normal_slash_to_fire_against_vine_armor",
+        "tests/test_standard_military_zhuque_fan_rules.py::test_zhuque_fan_decline_keeps_normal_slash_and_vine_invalidation",
+        "tests/test_standard_military_zhuque_fan_rules.py::test_zhuque_fan_does_not_prompt_on_elemental_slashes",
+        "tests/test_standard_military_zhuque_fan_rules.py::test_borrow_sword_forced_slash_uses_attacker_zhuque_fan"
+      ],
+      "oracle": "A ZhuqueObservation oracle derived from the after-declaration normal-Slash conversion clause checks real production runs for outcome nature/damage/health, attribution, armor retention, confirm scope, closure and invariants; counterfactual status, nature, damage, health, attribution, armor, decision, closure and invariant mutations are rejected."
+    },
+    "card-rule:麒麟弓": {
+      "interpretation_refs": [
+        "interp.equipment-damage-trigger-stages",
+        "interp.slash-target-weapon-effects-and-source-scope"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【麒麟弓】（界限突破/3V3/國-標）；sn=118 H 傷害事件（造成傷害時❷）與管道；另對照 GLTJK 3.0 傷害流程與裝備頁",
+        "conditions": [
+          "麒麟弓 is an attack-range-5 optional weapon. When its owner causes damage to a character by executing the owner's 【杀】 effect, at 造成伤害時❷ before HP deduction, the owner may discard one mount card in that target's equipment zone.",
+          "For the primary Slash target effect the opportunity is offered while the target is still alive and has a mount; a lethal Slash must still offer it before HP loss/dying, and the target's actual chosen offensive or defensive mount is moved to discard. A Duel damage instance, chained follow-up damage to another role, already-Evaded/ineffective Slash, absent mount, or no valid 麒麟弓 does not offer it.",
+          "The discarded mount is a real physical card movement attributed to the Slash effect; declining, the target having no mount, or the final damage being zero/prevented leaves mounts unchanged. The weapon remains equipped and no damage is created solely by the discard."
+        ],
+        "exceptions": [
+          "The selected 2018 entry's 造成伤害時❷ stage is used; the earlier GLTJK 3.0 page corroborates the before-HP damage-causing timing but does not replace the selected text.",
+          "Same-timing priority against other weapon/skill modifiers and the complete ten-stage damage model remain under timing:damage-windows; this obligation fixes the printed 麒麟弓 effect and its reachable production interactions."
+        ],
+        "notes": [
+          "The target deck contains one physical 麒麟弓 card; this obligation binds the card-name effect without freezing the global deck.",
+          "The former production path asked only after HP deduction/dying and therefore lost the lethal-target opportunity; fixed before-HP evidence and counterfactual cases are recorded in review.card.qilin-bow-timing and the independent production oracle."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.play:resolve_standard_military_damage",
           "sgs.rules.standard_military.play:_offer_qilin_bow_mount_discard",
           "sgs.rules.standard_military.play:ClosedPlayRules._resolve_qilin_bow_mount_discard",
-          "sgs.rules.standard_military.basic:_resolve_slash_effect"
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.geometry:equipped_production_weapon"
         ],
-        "remaining": [
-          "Complete the shared official damage-stage model and same-timing priority, then re-audit the compatibility caller after basic.py WIP integration."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_reference_weapon_evidence.py::test_qilin_bow_optional_mount_discard_matches_source_oracle",
+        "tests/test_s0_reference_weapon_evidence.py::test_qilin_bow_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_weapon_evidence.py::test_qilin_bow_does_not_trigger_on_duel_or_chain_damage",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_slash_offers_before_health_deduction_and_discards_mount",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_decline_is_an_effect_choice_not_a_missing_opportunity",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lets_owner_choose_between_two_target_mounts",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_does_not_trigger_on_duel_damage",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_does_not_trigger_for_chained_follow_up_damage"
+      ],
+      "oracle": "A QilinObservation oracle derived from the Slash-effect damage-causing❷ mount-discard clause checks real production single/dual mount, decline, no-mount, Duel/chained and lethal-before-HP cases for status, health/alive, actual damage, remaining/shown mounts, discard destination, decision count/order before damage.after, closure and invariants; counterfactual status, health, alive, damage, mount discard, decision and closure mutations are rejected."
     },
     "mode:eight-player:role-roster": {
       "interpretation_refs": ["interp.identity-mode"],

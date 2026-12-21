@@ -41,7 +41,7 @@ class AxeResponder:
 
     def __init__(self, *, accept: bool, choices: tuple[int, ...] = ()) -> None:
         self.accept = accept
-        self.choices = list(choices)
+        self.choices = list(choices) if choices else None
         self.asked: list[tuple[PlayerId, str]] = []
         self.views: list[ChoiceView] = []
 
@@ -49,15 +49,21 @@ class AxeResponder:
         self, observation: Observation, request: DecisionRequest, view: ChoiceView
     ) -> Selection:
         reason = request.context.reason
-        assert observation.observer == P1 and view.kind == "options"
+        assert observation.observer == P1
         self.asked.append((observation.observer, reason))
         self.views.append(view)
         if reason == AXE_REASON:
+            assert view.kind == "options"
             assert [option.label for option in view.options] == ["发动贯石斧", "不发动"]
             return pick(view.options[0 if self.accept else 1].handle)
         assert reason == AXE_CHOICE_REASON
-        index = self.choices.pop(0) if self.choices else 0
-        return pick(view.options[index].handle)
+        assert view.kind == "subset"
+        indexes = self.choices if self.choices is not None else [0, 1]
+        assert len(indexes) == 2 and len(set(indexes)) == 2
+        return Selection(
+            "list",
+            items=tuple(pick(view.options[index].handle) for index in indexes),
+        )
 
 
 def _runtime(
@@ -111,13 +117,13 @@ def test_guan_shi_axe_accepts_after_physical_evade_and_deals_damage() -> None:
     assert outcome.discarded_cards == (peach, wine)
     assert state.players[P2].health == 3
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (evade, peach, wine, slash)
-    assert responder.asked == [(P1, AXE_REASON), (P1, AXE_CHOICE_REASON), (P1, AXE_CHOICE_REASON)]
+    assert responder.asked == [(P1, AXE_REASON), (P1, AXE_CHOICE_REASON)]
     first_choice = responder.views[1]
-    assert [option.label.startswith("手牌：") for option in first_choice.options[:2]] == [
+    assert first_choice.kind == "subset"
+    assert [option.label.startswith("手牌：") for option in first_choice.options] == [
         True,
         True,
     ]
-    assert first_choice.options[2].label.startswith("装备区：")
 
 
 def test_guan_shi_axe_decline_keeps_evade_and_cards() -> None:
@@ -161,7 +167,7 @@ def test_guan_shi_axe_does_not_ask_with_fewer_than_two_own_cards() -> None:
 
 
 def test_guan_shi_axe_cost_can_discard_silver_lion_and_recover_attacker() -> None:
-    responder = AxeResponder(accept=True, choices=(2, 0))
+    responder = AxeResponder(accept=True, choices=(1, 0))
     runtime, rules, _recorder, ids = _runtime({1: (SLASH, PEACH), 2: (EVADE,)}, responder=responder)
     state = runtime.state
     slash, peach = ids[1]
@@ -180,7 +186,11 @@ def test_guan_shi_axe_cost_can_discard_silver_lion_and_recover_attacker() -> Non
     assert state.players[P1].health == 3
     assert state.hand(P1) == ()
     assert len(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1))) == 1
-    assert responder.views[1].options[2].label == f"装备区：{describe(state.cards[lion])}"
+    assert responder.views[1].kind == "subset"
+    assert [option.label for option in responder.views[1].options] == [
+        f"手牌：{describe(state.cards[peach])}",
+        f"装备区：{describe(state.cards[lion])}",
+    ]
 
 
 def test_guan_shi_axe_forces_damage_after_red_bagua_virtual_evade() -> None:
@@ -221,7 +231,7 @@ def test_borrow_sword_forced_slash_uses_attacker_guan_shi_axe_after_evade() -> N
     responder.slash_script.append((P2, slash))
     responder.evade_script.append((P3, evade))
     responder.guan_shi_axe_answers.append(True)
-    responder.guan_shi_axe_choice_indexes.extend((0, 0))
+    responder.guan_shi_axe_choice_indexes.extend((0, 1))
     enter_play(runtime, 1, 1)
 
     outcome = drive(runtime, rules.use_borrow_sword(P1, borrow, P2, P3))
@@ -237,4 +247,4 @@ def test_borrow_sword_forced_slash_uses_attacker_guan_shi_axe_after_evade() -> N
     assert state.players[P3].health == 3
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (evade, peach, wine, slash, borrow)
     assert (P2, AXE_REASON) in responder.asked
-    assert responder.asked.count((P2, AXE_CHOICE_REASON)) == 2
+    assert responder.asked.count((P2, AXE_CHOICE_REASON)) == 1

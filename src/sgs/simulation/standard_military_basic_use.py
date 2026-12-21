@@ -21,8 +21,8 @@ implements only a narrow, fail-closed subset:
   青釭剑 makes its wearer's Slash ignore target armor, 寒冰剑 offers its
   wearer an optional prevention of incoming Slash damage to sequentially
   discard up to two target hand/equipment cards, 贯石斧 offers its wearer an
-  optional discard of two own cards to force damage after the Slash is
-  evaded, 麒麟弓 offers an optional discard of one target mount after positive
+  optional simultaneous discard of two own cards to force damage after the
+  Slash is evaded, 麒麟弓 offers an optional discard of one target mount after positive
   damage, and 朱雀羽扇 offers to change a normal Slash's nature to fire before
   armor checks. Other
   armor effects, skills, chained elemental transmission, other weapon effects
@@ -114,7 +114,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from sgs.contracts.choice import ChoiceOption, Optional, Options
+from sgs.contracts.choice import ChoiceOption, Optional, Options, Subset
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import Observation, PlayerView, VisibleCard
 from sgs.engine.decisions import ChanceOracle, DecisionOracle
@@ -1449,10 +1449,14 @@ class BasicUsePrototype:
             return None
         if not self.state.players[target].alive:
             return None
-        own_cards = len(self.state.hand(user)) + len(
-            self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))
+        equipped = tuple(
+            card
+            for card in self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))
+            if self.state.cards[card].name != "贯石斧"
         )
-        if own_cards < 2:
+        held = tuple(self.state.hand(user))
+        discardable = held + equipped
+        if len(discardable) < 2:
             return None
         if not await self.context.confirm(
             user,
@@ -1462,36 +1466,30 @@ class BasicUsePrototype:
             decline_label="不发动",
         ):
             return None
-        discarded: list[CardId] = []
-        for index in range(2):
-            held = tuple(self.state.hand(user))
-            equipped = tuple(self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user)))
-            options: tuple[ChoiceOption[CardId], ...] = tuple(
-                ChoiceOption(f"手牌：{describe(self.state.cards[card])}", card) for card in held
-            ) + tuple(
-                ChoiceOption(f"装备区：{describe(self.state.cards[card])}", card)
-                for card in equipped
-            )
-            chosen = await self.context.choose(
-                user,
-                Options(f"请选择要弃置的第{index + 1}张牌", options),
-                reason="standard_military.prototype/guan_shi_axe_choice",
-            )
-            if (chosen in held and chosen in self.state.hand(user)) or (
-                chosen in equipped
-                and chosen in self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))
-            ):
-                pass
-            else:
-                raise UseRejected("Guan Shi Axe choice no longer selects a card held by the user")
-            await self.runtime.move_cards(
-                (chosen,),
-                ZoneRef(ZoneKind.DISCARD),
-                reason="basic-use prototype: 贯石斧 discards cost card",
-                actor=user,
-            )
-            discarded.append(chosen)
-        return tuple(discarded)
+        options: tuple[ChoiceOption[CardId], ...] = tuple(
+            ChoiceOption(f"手牌：{describe(self.state.cards[card])}", card) for card in held
+        ) + tuple(
+            ChoiceOption(f"装备区：{describe(self.state.cards[card])}", card) for card in equipped
+        )
+        prompt = "请选择要弃置的两张牌"
+        chosen = await self.context.choose(
+            user,
+            Subset(prompt, Options(prompt, options), minimum=2, maximum=2),
+            reason="standard_military.prototype/guan_shi_axe_choice",
+        )
+        if (
+            len(chosen) != 2
+            or len(set(chosen)) != 2
+            or any(card not in discardable for card in chosen)
+        ):
+            raise UseRejected("Guan Shi Axe choice no longer selects two cards held by the user")
+        await self.runtime.move_cards(
+            chosen,
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: 贯石斧 discards cost cards",
+            actor=user,
+        )
+        return chosen
 
     async def _choose_target_area_card(
         self, user: PlayerId, target: PlayerId, *, prompt: str, reason: str

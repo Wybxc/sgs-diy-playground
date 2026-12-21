@@ -663,12 +663,16 @@ def test_prototype_guan_shi_axe_forces_damage_after_physical_evade() -> None:
             inner = choice.children[0]
             assert inner.kind == "options"
             return Selection("some", items=(pick(inner.options[0].handle),))
-        assert choice.kind == "options"
         if reason == "standard_military.prototype/guan_shi_axe":
+            assert choice.kind == "options"
             assert [option.label for option in choice.options] == ["发动贯石斧", "不发动"]
             return pick(choice.options[0].handle)
         assert reason == "standard_military.prototype/guan_shi_axe_choice"
-        return pick(choice.options[0].handle)
+        assert choice.kind == "subset"
+        return Selection(
+            "list",
+            items=(pick(choice.options[0].handle), pick(choice.options[1].handle)),
+        )
 
     table = _table(answer)
     _give(table, P1, axe, slash, peach, wine)
@@ -688,6 +692,5 @@ def test_prototype_guan_shi_axe_forces_damage_after_physical_evade() -> None:
     assert seen == [
         "standard_military.prototype/evade",
         "standard_military.prototype/guan_shi_axe",
-        "standard_military.prototype/guan_shi_axe_choice",
         "standard_military.prototype/guan_shi_axe_choice",
     ]

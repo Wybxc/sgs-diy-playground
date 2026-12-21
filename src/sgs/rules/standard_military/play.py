@@ -20,7 +20,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from typing import Any, ClassVar
 
-from sgs.contracts.choice import Options
+from sgs.contracts.choice import Options, Subset
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import CardMove, GameState, Placement, ZoneKind, ZoneRef
@@ -1173,15 +1173,18 @@ class ClosedPlayRules:
         attacker: PlayerId,
         target: PlayerId,
         weapon: EquippedWeapon | None,
-    ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
+    ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None, bool] | None:
         """Offer 贯石斧's optional forced damage after this Slash was evaded.
 
         Returns ``None`` unless the weapon has this effect, the target is still
-        alive, the attacker has at least two cards across hand and equipment,
-        and the attacker accepts. Accepting lets the attacker choose two own
-        cards sequentially (hand labels are public to their owner) and moves
-        each to discard; discarding an equipped 白银狮子 still triggers loss
-        recovery for a wounded attacker.
+        alive, the attacker has at least two discardable cards across hand and
+        equipment (excluding the Axe whose skill is being used), and the
+        attacker accepts. Accepting selects both cards at once and moves the
+        pair in one atomic batch: ``sn=113`` defines the absence of “依次” as
+        one simultaneous operation, so losing 连营 on the first card cannot
+        open an intermediate window before the Axe cost completes. Discarding
+        an equipped 白银狮子 still triggers loss recovery for a wounded
+        attacker after the batch.
         """
 
         if weapon is None or not weapon.forces_damage_after_evade:
@@ -1189,9 +1192,13 @@ class ClosedPlayRules:
         state = self._state
         if not state.players[target].alive:
             return None
-        own_cards = len(state.hand(attacker)) + len(
-            state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker))
+        weapon_card = equipped_production_weapon_card(state, attacker)
+        discardable_equipment = tuple(
+            card
+            for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker))
+            if card != weapon_card
         )
+        own_cards = len(state.hand(attacker)) + len(discardable_equipment)
         if own_cards < 2:
             return None
         accepted = await self.context.confirm(
@@ -1203,60 +1210,70 @@ class ClosedPlayRules:
         )
         if not accepted:
             return None
-        discarded: list[CardId] = []
-        recovery: RecoveryOutcome | None = None
-        for index in range(2):
-            if not state.players[attacker].alive or not state.players[target].alive:
-                return None
-            held = tuple(state.hand(attacker))
-            equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker)))
-            options = tuple(
-                select_card_option(
-                    f"手牌：{describe(state.cards[card])}",
-                    card,
-                    state=state,
-                    card=card,
-                    observer=attacker,
-                    visibility="own",
-                    intent="discard",
-                )
-                for card in held
-            ) + tuple(
-                select_card_option(
-                    f"装备区：{describe(state.cards[card])}",
-                    card,
-                    state=state,
-                    card=card,
-                    observer=attacker,
-                    visibility="own",
-                    intent="discard",
-                )
-                for card in equipped
+        if not state.players[attacker].alive or not state.players[target].alive:
+            return None
+        held = tuple(state.hand(attacker))
+        equipped = tuple(
+            card
+            for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker))
+            if card != weapon_card
+        )
+        discardable = held + equipped
+        if len(discardable) < 2:
+            return None
+        options = tuple(
+            select_card_option(
+                f"手牌：{describe(state.cards[card])}",
+                card,
+                state=state,
+                card=card,
+                observer=attacker,
+                visibility="own",
+                intent="discard",
             )
-            chosen: CardId = await self.context.choose(
-                attacker,
-                Options(f"请选择要弃置的第{index + 1}张牌", options),
-                reason="standard_military.weapon/guan_shi_axe_choice",
+            for card in held
+        ) + tuple(
+            select_card_option(
+                f"装备区：{describe(state.cards[card])}",
+                card,
+                state=state,
+                card=card,
+                observer=attacker,
+                visibility="own",
+                intent="discard",
             )
-            if not (
-                (chosen in held and chosen in state.hand(attacker))
-                or (
-                    chosen in equipped
-                    and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker))
-                )
-            ):
-                msg = "Guan Shi Axe choice no longer selects a card held by the attacker"
-                raise self.violation(msg)
-            recoveries = await self._move_cards(
-                (chosen,),
-                ZoneRef(ZoneKind.DISCARD),
-                reason="standard_military.weapon/Guan Shi Axe discards cost card",
-                actor=attacker,
-            )
-            discarded.append(chosen)
-            if recoveries:
-                recovery = recoveries[-1]
-        return tuple(discarded), recovery
+            for card in equipped
+        )
+        chosen: tuple[CardId, ...] = await self.context.choose(
+            attacker,
+            Subset(
+                "请选择要弃置的两张牌",
+                Options("请选择要弃置的两张牌", options),
+                minimum=2,
+                maximum=2,
+            ),
+            reason="standard_military.weapon/guan_shi_axe_choice",
+        )
+        if (
+            len(chosen) != 2
+            or len(set(chosen)) != 2
+            or any(card not in discardable for card in chosen)
+        ):
+            msg = "Guan Shi Axe choice no longer selects two cards held by the attacker"
+            raise self.violation(msg)
+        recoveries = await self._move_cards(
+            chosen,
+            ZoneRef(ZoneKind.DISCARD),
+            reason="standard_military.weapon/Guan Shi Axe discards cost card",
+            actor=attacker,
+        )
+        can_force_damage = bool(
+            state.players[attacker].alive
+            and state.players[attacker].health > 0
+            and state.players[target].alive
+            and state.players[target].health > 0
+        )
+        return chosen, (recoveries[-1] if recoveries else None), can_force_damage
 
     async def _resolve_qilin_bow_mount_discard(
         self,

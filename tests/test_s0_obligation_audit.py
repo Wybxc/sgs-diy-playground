@@ -51,6 +51,17 @@ READY_IDS = {
     "card-rule:方天画戟",
     "card-rule:雌雄双股剑",
     "card-rule:诸葛连弩",
+    "card-rule:八卦阵",
+    "card-rule:仁王盾",
+    "card-rule:藤甲",
+    "card-rule:白银狮子",
+    "card-rule:古锭刀",
+    "card-rule:寒冰剑",
+    "card-rule:贯石斧",
+    "card-rule:青釭剑",
+    "card-rule:青龙偃月刀",
+    "card-rule:麒麟弓",
+    "card-rule:朱雀羽扇",
     "card-rule:闪",
     "card-rule:桃",
     "card-rule:酒",
@@ -560,8 +571,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 45, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 45
+    assert report["summary"]["interpretation_records"] == {"confirmed": 48, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 48
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 9
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 

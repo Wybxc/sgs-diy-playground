@@ -541,7 +541,30 @@ async def _resolve_slash_effect(
         )
         forced = await rules._resolve_guan_shi_axe(user, target, weapon)
         if forced is not None:
-            discarded_cards, recovery = forced
+            discarded_cards, recovery, can_force_damage = forced
+            if not can_force_damage:
+                return BasicUseOutcome(
+                    BasicUseStatus.EVADED,
+                    user,
+                    (target,),
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    response=response,
+                    responses=tuple(responses),
+                    wine_bonus=wine_bonus,
+                    response_use=response_use,
+                    response_uses=tuple(response_uses),
+                    bagua=bagua,
+                    bagua_judgments=tuple(bagua_judgments),
+                    nature_changed_by=nature_changed_by,
+                    forced_by="贯石斧",
+                    discarded_cards=discarded_cards,
+                    recovery=recovery,
+                    evaded=evaded,
+                    cixiong_swords=cixiong,
+                    evade_requirement=evade_requirement,
+                )
             weapon_bonus = 0
             if weapon is not None and weapon.empty_hand_slash_bonus and not state.hand(target):
                 weapon_bonus = weapon.empty_hand_slash_bonus

@@ -107,9 +107,17 @@ class BorrowResponder:
             accepted = self.guan_shi_axe_answers.pop(0)
             return pick(choice.options[0 if accepted else 1].handle)
         if reason == GUAN_SHI_AXE_CHOICE_REASON:
-            assert choice.kind == "options"
-            index = self.guan_shi_axe_choice_indexes.pop(0)
-            return pick(choice.options[index].handle)
+            assert choice.kind == "subset"
+            first = self.guan_shi_axe_choice_indexes.pop(0)
+            second = self.guan_shi_axe_choice_indexes.pop(0)
+            assert first != second
+            return Selection(
+                "list",
+                items=(
+                    pick(choice.options[first].handle),
+                    pick(choice.options[second].handle),
+                ),
+            )
         if reason == NULLIFY_REASON:
             script = self.nullify_script
             prefix, names = "使用", frozenset({NULLIFY})

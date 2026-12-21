@@ -1,4 +1,4 @@
-"""贯石斧 stops its two-card cost loop when the first discard ends settlement."""
+"""贯石斧 pays both cards atomically, then terminal settlement stops damage."""
 
 from __future__ import annotations
 
@@ -42,13 +42,17 @@ class _AxePolicy:
         if reason == "standard_military.basic/dying_rescue":
             assert view.kind == "optional"
             return Selection("none")
-        assert view.kind == "options"
         if reason == AXE_REASON:
+            assert view.kind == "options"
             assert [option.label for option in view.options] == ["发动贯石斧", "不发动"]
             return pick(view.options[0].handle)
         assert reason == AXE_CHOICE_REASON
+        assert view.kind == "subset"
         self.choices += 1
-        return pick(view.options[0].handle)
+        return Selection(
+            "list",
+            items=(pick(view.options[0].handle), pick(view.options[1].handle)),
+        )
 
 
 def _equip_from_deck(state: GameState, name: str) -> CardId:
@@ -86,8 +90,9 @@ def test_guan_shi_axe_stops_cost_after_terminal_in_first_discard() -> None:
     assert policy.choices == 1
     assert not state.players[P1].alive
     assert state.players[P2].health == 4
-    assert state.hand(P1) == (second,)
+    assert state.hand(P1) == ()
     assert first in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert second in state.cards_in(ZoneRef(ZoneKind.DISCARD))
     assert evade in state.cards_in(ZoneRef(ZoneKind.DISCARD))
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (slash,)
     assert identity_victory(runtime) == Victory(
