@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -17,9 +18,13 @@ from sgs.experiment import (
     evaluate_admission,
     evaluate_s0_workspace,
     load_candidate_catalog,
+    load_frozen_catalog,
     load_ledger,
 )
 from sgs.experiment.admission import (
+    FROZEN_CATALOG_FILENAME,
+    FROZEN_CATALOG_SCHEMA,
+    FROZEN_LEDGER_FILENAME,
     FROZEN_STATUS,
     LEDGER_SCHEMA,
     REPORT_SCHEMA,
@@ -335,6 +340,122 @@ def test_workspace_evaluator_uses_candidate_ledger_and_exposes_counts() -> None:
     assert report.covered == 0
     assert "card-rule:杀" in report.missing
     assert "skill:std-general-09:武圣" in report.missing
+
+
+def _write_frozen_snapshot(tmp_path: Path) -> tuple[Path, dict[str, object]]:
+    s0 = tmp_path / "s0"
+    shutil.copytree(S0 / "manifest", s0 / "manifest")
+    candidate = load_candidate_catalog(s0 / "manifest")
+    frozen_doc = {
+        "schema": FROZEN_CATALOG_SCHEMA,
+        "status": FROZEN_STATUS,
+        "ruleset": candidate.name,
+        "version": "s0-frozen-test",
+        "candidate_digest": candidate.digest,
+        "resolutions": {
+            gap.id: {
+                "resolution": f"resolved {gap.id}",
+                "sources": list(gap.sources),
+            }
+            for gap in candidate.scope_gaps
+        },
+        "requirements": [
+            {
+                "id": item.id,
+                "kind": item.kind,
+                "title": item.title,
+                "sources": list(item.sources),
+            }
+            for item in candidate.requirements
+        ],
+    }
+    (s0 / "manifest" / FROZEN_CATALOG_FILENAME).write_text(
+        json.dumps(frozen_doc, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    frozen = load_frozen_catalog(s0 / "manifest")
+    ledger_doc = {
+        "schema": LEDGER_SCHEMA,
+        "ruleset": frozen.name,
+        "catalog_digest": frozen.digest,
+        "entries": [
+            {
+                "requirement": item.id,
+                "implementation": f"implementation:{item.id}",
+                "tests": [f"tests/test_frozen_catalog.py::test_{index}"],
+            }
+            for index, item in enumerate(frozen.requirements)
+        ],
+    }
+    (s0 / FROZEN_LEDGER_FILENAME).write_text(
+        json.dumps(ledger_doc, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return s0, frozen_doc
+
+
+def test_frozen_workspace_requires_exact_candidate_scope_and_admits_complete_ledger(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    s0, frozen_doc = _write_frozen_snapshot(tmp_path)
+    candidate = load_candidate_catalog(s0 / "manifest")
+
+    frozen = load_frozen_catalog(s0 / "manifest")
+    assert frozen.status == FROZEN_STATUS
+    assert frozen.requirements == candidate.requirements
+    assert frozen.scope_gaps == ()
+
+    report = evaluate_s0_workspace(s0)
+    assert report.admitted and report.status == "admitted"
+    assert report.required == report.covered == 130
+    assert report.issues == ()
+    assert main(["--s0-dir", str(s0)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "admitted" and payload["covered"] == 130
+
+    ledger_path = s0 / FROZEN_LEDGER_FILENAME
+    ledger_doc = json.loads(ledger_path.read_text(encoding="utf-8"))
+    ledger_doc["entries"] = ledger_doc["entries"][:-1]
+    ledger_path.write_text(json.dumps(ledger_doc, ensure_ascii=False), encoding="utf-8")
+    incomplete = evaluate_s0_workspace(s0)
+    assert not incomplete.admitted
+    assert codes(incomplete) == ["MISSING_COVERAGE"]
+    assert incomplete.missing == (candidate.requirements[-1].id,)
+
+    # Mutating frozen scope without a matching ledger digest is rejected.
+    frozen_doc["version"] = "s0-frozen-changed"
+    (s0 / "manifest" / FROZEN_CATALOG_FILENAME).write_text(
+        json.dumps(frozen_doc, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    assert "LEDGER_STALE" in codes(evaluate_s0_workspace(s0))
+
+
+def test_frozen_catalog_cannot_drop_requirements_or_scope_gap_resolutions(
+    tmp_path: Path,
+) -> None:
+    s0, frozen_doc = _write_frozen_snapshot(tmp_path)
+    frozen_path = s0 / "manifest" / FROZEN_CATALOG_FILENAME
+
+    missing_resolution = json.loads(json.dumps(frozen_doc))
+    resolutions = missing_resolution["resolutions"]
+    assert isinstance(resolutions, dict)
+    resolutions.pop(next(iter(resolutions)))
+    frozen_path.write_text(json.dumps(missing_resolution, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(AdmissionInputError, match="resolve every declared scope gap"):
+        load_frozen_catalog(s0 / "manifest")
+
+    dropped_requirement = json.loads(json.dumps(frozen_doc))
+    requirements = dropped_requirement["requirements"]
+    assert isinstance(requirements, list)
+    requirements.pop()
+    frozen_path.write_text(json.dumps(dropped_requirement, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(AdmissionInputError, match="exactly match the current candidate"):
+        load_frozen_catalog(s0 / "manifest")
+
+    frozen_path.unlink()
+    with pytest.raises(AdmissionInputError, match=r"both requirements\.frozen\.json"):
+        evaluate_s0_workspace(s0)
 
 
 def test_admission_module_does_not_import_runtime_or_fixture_implementations() -> None:

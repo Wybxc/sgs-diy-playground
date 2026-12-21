@@ -31,6 +31,9 @@ SETTLEMENT_SCHEMA = "sgs.s0.settlement-contract.candidate/1"
 SCOPE_GAPS_SCHEMA = "sgs.s0.scope-gaps.candidate/1"
 CANDIDATE_STATUS = "candidate-not-locked"
 FROZEN_STATUS = "frozen"
+FROZEN_CATALOG_SCHEMA = "sgs.s0.frozen-catalog/1"
+FROZEN_CATALOG_FILENAME = "requirements.frozen.json"
+FROZEN_LEDGER_FILENAME = "coverage.frozen.json"
 
 # Formal runs need all of these; candidate manifests currently supply only the
 # first three. Mode/timing contracts remain separate S0 work.
@@ -385,6 +388,102 @@ def load_candidate_catalog(
     )
 
 
+def load_frozen_catalog(manifest_dir: Path) -> RequirementCatalog:
+    """Load a strict frozen catalog derived from the current candidate scope.
+
+    A frozen catalog cannot silently shrink the 130 candidate requirements or
+    drop a known scope gap. It must match the current candidate requirement
+    identities, kinds, titles and sources exactly and record a non-empty
+    resolution with sources for every declared scope gap. The candidate source
+    manifests remain the derivation baseline; freezing is an explicit review
+    act represented by this separate file, not a status edit on candidates.
+    """
+
+    candidate = load_candidate_catalog(manifest_dir)
+    path = manifest_dir / FROZEN_CATALOG_FILENAME
+    raw = _read_object(path)
+    if raw.get("schema") != FROZEN_CATALOG_SCHEMA or raw.get("status") != FROZEN_STATUS:
+        msg = f"{path} is not a compatible frozen catalog"
+        raise AdmissionInputError(msg)
+    ruleset = raw.get("ruleset")
+    version = raw.get("version")
+    candidate_digest = raw.get("candidate_digest")
+    resolutions = raw.get("resolutions")
+    raw_requirements = raw.get("requirements")
+    if (
+        ruleset != candidate.name
+        or not isinstance(version, str)
+        or not version.strip()
+        or candidate_digest != candidate.digest
+        or not isinstance(resolutions, dict)
+        or not isinstance(raw_requirements, list)
+    ):
+        msg = (
+            "frozen catalog needs matching ruleset, version, candidate digest, "
+            "resolutions and requirements"
+        )
+        raise AdmissionInputError(msg)
+    parsed: list[Requirement] = []
+    for raw_requirement in raw_requirements:
+        if (
+            not isinstance(raw_requirement, dict)
+            or not isinstance(raw_requirement.get("id"), str)
+            or not raw_requirement["id"].strip()
+            or not isinstance(raw_requirement.get("kind"), str)
+            or not raw_requirement["kind"].strip()
+            or not isinstance(raw_requirement.get("title"), str)
+            or not raw_requirement["title"].strip()
+            or not isinstance(raw_requirement.get("sources"), list)
+            or not raw_requirement["sources"]
+            or any(
+                not isinstance(source, str) or not source.strip()
+                for source in raw_requirement["sources"]
+            )
+        ):
+            msg = "each frozen requirement needs id, kind, title and non-empty source strings"
+            raise AdmissionInputError(msg)
+        parsed.append(
+            Requirement(
+                raw_requirement["id"],
+                raw_requirement["kind"],
+                raw_requirement["title"],
+                tuple(raw_requirement["sources"]),
+            )
+        )
+    if tuple(parsed) != candidate.requirements:
+        msg = (
+            "frozen requirements must exactly match the current candidate requirement "
+            "identities, kinds, titles and sources"
+        )
+        raise AdmissionInputError(msg)
+    expected_gaps = {gap.id for gap in candidate.scope_gaps}
+    if set(resolutions) != expected_gaps:
+        msg = "frozen catalog must resolve every declared scope gap without adding or omitting ids"
+        raise AdmissionInputError(msg)
+    for gap_id, raw_resolution in resolutions.items():
+        if (
+            not isinstance(raw_resolution, dict)
+            or not isinstance(raw_resolution.get("resolution"), str)
+            or not raw_resolution["resolution"].strip()
+            or not isinstance(raw_resolution.get("sources"), list)
+            or not raw_resolution["sources"]
+            or any(
+                not isinstance(source, str) or not source.strip()
+                for source in raw_resolution["sources"]
+            )
+        ):
+            msg = f"frozen scope-gap resolution {gap_id} needs text and non-empty sources"
+            raise AdmissionInputError(msg)
+    return RequirementCatalog(
+        name=candidate.name,
+        version=version,
+        status=FROZEN_STATUS,
+        requirements=candidate.requirements,
+        facets=candidate.facets,
+        scope_gaps=(),
+    )
+
+
 def load_ledger(path: Path) -> CoverageLedger:
     raw = _read_object(path)
     if raw.get("schema") != LEDGER_SCHEMA:
@@ -530,10 +629,26 @@ def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> A
 
 
 def evaluate_s0_workspace(s0_dir: Path, ledger_path: Path | None = None) -> AdmissionReport:
-    """Evaluate a checked-in S0 workspace against its candidate ledger."""
+    """Evaluate a checked-in S0 workspace in candidate or frozen mode.
 
-    catalog = load_candidate_catalog(s0_dir / "manifest")
-    ledger = load_ledger(ledger_path or s0_dir / "coverage.candidate.json")
+    A workspace becomes frozen only when both the strict frozen catalog and
+    frozen coverage ledger are present together. Having neither keeps the
+    candidate workspace explicitly blocked; having only one is an invalid
+    incomplete snapshot rather than an implicit upgrade.
+    """
+
+    manifest_dir = s0_dir / "manifest"
+    frozen_catalog_path = manifest_dir / FROZEN_CATALOG_FILENAME
+    frozen_ledger_path = s0_dir / FROZEN_LEDGER_FILENAME
+    if frozen_catalog_path.exists() != frozen_ledger_path.exists():
+        msg = "a frozen snapshot needs both requirements.frozen.json and coverage.frozen.json"
+        raise AdmissionInputError(msg)
+    if frozen_catalog_path.exists():
+        catalog = load_frozen_catalog(manifest_dir)
+        ledger = load_ledger(ledger_path or frozen_ledger_path)
+    else:
+        catalog = load_candidate_catalog(manifest_dir)
+        ledger = load_ledger(ledger_path or s0_dir / "coverage.candidate.json")
     return evaluate_admission(catalog, ledger)
 
 

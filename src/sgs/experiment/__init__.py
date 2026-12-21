@@ -13,6 +13,7 @@ from .admission import (
     evaluate_admission,
     evaluate_s0_workspace,
     load_candidate_catalog,
+    load_frozen_catalog,
     load_ledger,
 )
 
@@ -29,5 +30,6 @@ __all__ = [
     "evaluate_admission",
     "evaluate_s0_workspace",
     "load_candidate_catalog",
+    "load_frozen_catalog",
     "load_ledger",
 ]
