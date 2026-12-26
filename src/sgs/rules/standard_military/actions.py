@@ -178,7 +178,7 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
     """Describe one play action with stable, structured, JSON-native semantics.
 
     Play options are offered to the acting player and contain only that
-    player's own materials. Their visible faces and locations may therefore be
+    player's authorized materials. Their visible faces and locations may therefore be
     included to let policies reason without parsing localized option labels.
     The view contains no executable closure and no rule-side predicate.
     """
@@ -227,7 +227,8 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
         name=action.name,
         operation="use" if action.operation.value == "use" else "play",
         materials=tuple(
-            material_view(state, card, observer=action.user) for card in action.materials
+            material_view(state, card, observer=action.user, context=rules.context)
+            for card in action.materials
         ),
         targets=tuple(int(target) for target in action.targets),
         selections=tuple(int(selection) for selection in action.selections),

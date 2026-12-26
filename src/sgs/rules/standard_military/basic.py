@@ -1007,7 +1007,7 @@ class SlashCardRule:
         if not targets:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
+        for card in rules.context.use_or_play_cards(player):
             face = state.cards[card].name
             if face not in SLASH_FACES:
                 continue
@@ -1125,7 +1125,7 @@ class SlashCardRule:
                     if card not in state.cards:
                         msg = f"unknown physical card {card!r}"
                         raise rules.violation(msg)
-                    if card not in state.hand(user):
+                    if card not in rules.context.use_or_play_cards(user):
                         msg = "the physical card is not in the user's hand"
                         raise rules.violation(msg)
                     if state.cards[card].name != request.name:
@@ -1315,7 +1315,7 @@ class WineCardRule:
         if actor is None or not actor.alive or actor.health <= 0:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
+        for card in rules.context.use_or_play_cards(player):
             if state.cards[card].name != WINE:
                 continue
             requests.append(
@@ -1418,7 +1418,7 @@ class PeachCardRule:
         if actor is None or not actor.alive or actor.health <= 0:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
+        for card in rules.context.use_or_play_cards(player):
             if state.cards[card].name != PEACH:
                 continue
             requests.append(

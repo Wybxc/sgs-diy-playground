@@ -177,6 +177,7 @@ class CardMove:
     to_general: GeneralPlacement | None = None
     loss_marks: tuple[LossMark, ...] = ()
     from_container: CardId | None = None
+    from_container_holder: PlayerId | None = None
     to_container: CardId | None = None
     exchange: bool = False
 
@@ -442,6 +443,11 @@ class GameState:
                 from_general=self.general_placements.get(card),
                 to_general=group.general,
                 from_container=self.containers.get(card),
+                from_container_holder=(
+                    self.locations[self.containers[card]].owner
+                    if card in self.containers and self.containers[card] in self.equipment_instances
+                    else None
+                ),
                 to_container=group.container,
                 exchange=group.exchange,
             )

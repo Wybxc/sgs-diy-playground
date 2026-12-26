@@ -2074,6 +2074,11 @@ def move_payload(move: CardMove) -> dict[str, Any]:
         "from_index": move.from_index,
         "to_index": move.to_index,
         **({"from_container": move.from_container} if move.from_container is not None else {}),
+        **(
+            {"from_container_holder": move.from_container_holder}
+            if move.from_container_holder is not None
+            else {}
+        ),
         **({"to_container": move.to_container} if move.to_container is not None else {}),
         **({"exchange": True} if move.exchange else {}),
         **({"from_general": move.from_general.snapshot()} if move.from_general else {}),

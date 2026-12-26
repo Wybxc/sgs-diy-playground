@@ -2422,6 +2422,8 @@ class IronChainRecastRule:
     def plan_recast(self, rules: ClosedPlayRules, request: RecastRequest) -> IronChainRecastPlan:
         rules._require_supported_table()
         rules._require_play_card(request.user, request.card, frozenset((request.name,)))
+        if request.card not in rules._state.hand(request.user):
+            raise rules.violation("recast requires a physical hand card")
         return IronChainRecastPlan(rules, request)
 
 

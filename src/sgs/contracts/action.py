@@ -234,7 +234,7 @@ class CardFaceView:
 
 @dataclass(frozen=True, slots=True)
 class MaterialView:
-    """One acting-player-owned material correlated with the player's vision."""
+    """One material the actor can see and legally supply for this action."""
 
     id: int
     name: str

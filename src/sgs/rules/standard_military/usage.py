@@ -115,7 +115,8 @@ def logical_use_offers(
     """Collect matching physical hand cards and proactive view-as offers.
 
     Offers preserve deterministic ordering: physical hand cards first in hand
-    order, then provider offers in rule-source order. Legality, target
+    order, then authorized storage in placement order, then provider offers
+    in rule-source order. Legality, target
     constraints and commit-time offer revalidation remain with the selected
     card-use rule and the shared ``CommitCard`` kernel.
     """
@@ -123,7 +124,7 @@ def logical_use_offers(
     state = rules._state
     offers: list[LogicalUseOffer] = [
         LogicalUseOffer(state.cards[card].name, (card,))
-        for card in state.hand(player)
+        for card in rules.context.use_or_play_cards(player)
         if state.cards[card].name in names
     ]
     triggers = rules.runtime.triggers

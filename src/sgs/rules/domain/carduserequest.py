@@ -15,7 +15,13 @@ from enum import StrEnum
 
 from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
 
-from .cardplay import CardOperation, CommittedCard, ViewAsContext, ViewAsOrigin
+from .cardplay import (
+    CardOperation,
+    CommittedCard,
+    ViewAsContext,
+    ViewAsOrigin,
+    material_supplied_by,
+)
 from .carduse import CardEffect, CardUse
 from .ruleeffects import DisableCapabilities, ResponseRuleModifier, RuleModifier
 
@@ -224,7 +230,7 @@ class UseCardRequest:
                 msg = "card-use commitment moves do not match its logical materials"
                 raise ValueError(msg)
             material_owner = self.user if logical.provided_by is None else logical.provided_by
-            if any(move.from_zone.owner != material_owner for move in self.committed.moves):
+            if any(not material_supplied_by(move, material_owner) for move in self.committed.moves):
                 msg = (
                     "card-use user must own every committed material"
                     if logical.provided_by is None

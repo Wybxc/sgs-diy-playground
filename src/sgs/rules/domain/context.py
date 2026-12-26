@@ -412,6 +412,22 @@ class RuleContext(_DomainQueryView):
 
     # -- read-only queries ----------------------------------------------
 
+    def storage_materials(self, player: PlayerId) -> tuple[CardId, ...]:
+        """Current rights for fixed-size use or play, never ownership or costs."""
+
+        from .context_profiles import current_profiles
+
+        self._query_guard()
+        profile = current_profiles(self._engine)
+        if profile is None or profile.storage_materials is None:
+            return ()
+        return profile.storage_materials(self._engine, player)
+
+    def use_or_play_cards(self, player: PlayerId) -> tuple[CardId, ...]:
+        """Physical use/play pool in stable order. All-hand checks use hand()."""
+
+        return self.hand(player) + self.storage_materials(player)
+
     @property
     def card_uses(self) -> CardUseLedger:
         """Return this runtime's domain card-use and pending-effect ledger."""

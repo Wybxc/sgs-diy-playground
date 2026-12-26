@@ -378,7 +378,7 @@ def _offers(ctx: RuleContext, request: CardRequest) -> tuple[_Offer, ...]:
     state = ctx._engine.state
     offers = [
         _Offer(state.cards[card].name, (card,))
-        for card in state.hand(request.player)
+        for card in ctx.use_or_play_cards(request.player)
         if state.cards[card].name in request.names
     ]
     triggers = ctx._engine.triggers
@@ -397,7 +397,7 @@ def _label(state: GameState, request: CardRequest, offer: _Offer) -> str:
 
 
 def _offer_view(
-    state: GameState,
+    ctx: RuleContext,
     request: CardRequest,
     offer: _Offer,
     *,
@@ -411,7 +411,8 @@ def _offer_view(
         operation="use" if request.operation is CardOperation.USE else "play",
         material_count=len(offer.materials),
         materials=tuple(
-            material_view(state, card, observer=request.player) for card in offer.materials
+            material_view(ctx._engine.state, card, observer=request.player, context=ctx)
+            for card in offer.materials
         ),
         virtual=offer.source_skill is not None or offer.source_equipment is not None,
         source_skill=None if offer.source_skill is None else str(offer.source_skill),
@@ -559,7 +560,7 @@ async def _ask_assistance_helpers(
                 _label(state, helper_request, offer),
                 offer,
                 action=_offer_view(
-                    state,
+                    ctx,
                     helper_request,
                     offer,
                     source_player=source_player,
@@ -750,7 +751,7 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
                 _label(state, request, offer),
                 offer,
                 action=_offer_view(
-                    state,
+                    ctx,
                     request,
                     offer,
                     source_player=source_player,

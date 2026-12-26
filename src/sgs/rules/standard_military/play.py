@@ -671,6 +671,8 @@ async def resolve_standard_military_card_use(
 def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
     """Explicitly install the closed production profile for one game session."""
 
+    from .warehouse import stored_cards
+
     session = ensure_session(
         runtime,
         ContextProfiles(
@@ -680,6 +682,7 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
             query_provider=StandardMilitaryQueryProvider(runtime),
             settlement_closed=identity_interrupted,
             card_use_resolver=resolve_standard_military_card_use,
+            storage_materials=stored_cards,
         ),
     )
     from .session_state import standard_military_state
@@ -1400,8 +1403,8 @@ class ClosedPlayRules:
         if isinstance(card, bool) or not isinstance(card, int) or card not in state.cards:
             msg = f"unknown physical card {card!r}"
             raise self.violation(msg)
-        if card not in state.hand(user):
-            msg = "the physical card is not in the user's hand"
+        if card not in self.context.use_or_play_cards(user):
+            msg = "the physical card is not in the user's hand or accessible storage"
             raise self.violation(msg)
         name = state.cards[card].name
         if name not in allowed:

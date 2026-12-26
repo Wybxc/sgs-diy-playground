@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 from .context import RuleContext
 
 if TYPE_CHECKING:
+    from sgs.contracts.ids import CardId, PlayerId
     from sgs.engine.runtime import GameRuntime
 
     from .carduserequest import (
@@ -52,6 +53,7 @@ class ContextProfiles:
     query_provider: RuleQueryProvider | None = None
     settlement_closed: SettlementClosed | None = None
     card_use_resolver: CardUseResolver | None = None
+    storage_materials: Callable[[GameRuntime, PlayerId], tuple[CardId, ...]] | None = None
 
     def merged(self, newer: ContextProfiles) -> ContextProfiles:
         return ContextProfiles(
@@ -70,6 +72,9 @@ class ContextProfiles:
                 if newer.settlement_closed is not None
                 else self.settlement_closed
             ),
+            storage_materials=newer.storage_materials
+            if newer.storage_materials is not None
+            else self.storage_materials,
             card_use_resolver=(
                 newer.card_use_resolver
                 if newer.card_use_resolver is not None

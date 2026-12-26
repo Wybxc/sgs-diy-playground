@@ -228,7 +228,7 @@ class EquipCardRule:
         if actor is None or not actor.alive or actor.health <= 0:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
+        for card in rules.context.use_or_play_cards(player):
             name = state.cards[card].name
             if name not in PRODUCTION_EQUIPMENT_KINDS:
                 continue

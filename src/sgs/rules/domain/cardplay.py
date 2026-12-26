@@ -292,6 +292,23 @@ class CommittedCard:
     )
 
 
+def material_supplied_by(move: CardMove, operator: PlayerId) -> bool:
+    """Verify origin after settlement, even if a container also left play.
+
+    The live permission was checked by CommitCard before mutation. The
+    movement record captures the previous holder while the card is still
+    equipped, without attributing ownership of the warehouse to that player.
+    """
+
+    if move.from_zone.kind is ZoneKind.WAREHOUSE:
+        return (
+            move.from_zone.owner is None
+            and move.from_container is not None
+            and move.from_container_holder == operator
+        )
+    return move.from_zone.kind in _OWNED_MATERIAL_ZONES and move.from_zone.owner == operator
+
+
 def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None:
     engine = ctx._engine
     state = engine.state
@@ -318,8 +335,8 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None
                 f"not declared logical card {action.name!r}"
             )
             raise RuleViolation(msg)
-        if material not in state.hand(action.player):
-            msg = "a physical card commitment requires the card in its player's hand"
+        if material not in ctx.use_or_play_cards(action.player):
+            msg = "a physical card commitment requires the card in its player's hand or storage"
             raise RuleViolation(msg)
         return None
 
@@ -408,7 +425,7 @@ class CommitCard(Action["CommittedCard"]):
 
     All structural checks happen at construction. Availability and execution
     re-read the live state, the skill grant and the provider's exact offer.
-    A physical commitment consumes one card from the actor's hand. A converted
+    A physical commitment consumes a hand card or an authorized stored card. A converted
     commitment needs a matching grant and materials owned in hand/equipment;
     the same offer must be produced by the provider for this operation. A
     failed check does not move any material, write state or emit an event.

@@ -444,7 +444,7 @@ class DelayedTrickCardRule:
         if actor is None or not actor.alive or actor.health <= 0:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
+        for card in rules.context.use_or_play_cards(player):
             name = state.cards[card].name
             spec = DELAYED_TRICK_SPECS.get(name)
             if spec is None:

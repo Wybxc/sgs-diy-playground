@@ -10,12 +10,16 @@ card face and physical id entirely.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from sgs.contracts.action import CardFaceView, MaterialView, SelectCardActionView
 from sgs.contracts.choice import ChoiceOption
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import GameState, ZoneKind
+
+if TYPE_CHECKING:
+    from .context import RuleContext
+
 
 type CardVisibility = Literal["own", "public", "hidden"]
 type CardIntent = Literal["select", "discard", "reveal", "gain", "choose"]
@@ -26,15 +30,24 @@ _PUBLIC_VISIBLE_ZONES = frozenset(
 )
 
 
-def material_view(state: GameState, card: CardId, *, observer: PlayerId) -> MaterialView:
-    """Describe one observer-owned play/commit material after boundary checks."""
+def material_view(
+    state: GameState, card: CardId, *, observer: PlayerId, context: RuleContext | None = None
+) -> MaterialView:
+    """Describe one authorized play/commit material after boundary checks."""
 
     physical = state.cards.get(card)
     location = state.locations.get(card)
     if physical is None or location is None:
         msg = f"material card {card} is not present on the table"
         raise ValueError(msg)
-    if location.owner != observer or location.kind not in {ZoneKind.HAND, ZoneKind.EQUIPMENT}:
+    if location.kind is ZoneKind.WAREHOUSE:
+        if (
+            context is None
+            or context._engine.state is not state
+            or card not in context.storage_materials(observer)
+        ):
+            raise ValueError("stored material is not visible to the observing player")
+    elif location.owner != observer or location.kind not in {ZoneKind.HAND, ZoneKind.EQUIPMENT}:
         msg = "a projected material must belong to the observing player's hand or equipment zone"
         raise ValueError(msg)
     return MaterialView(

@@ -41,6 +41,7 @@ from .cardplay import (
     CommittedCard,
     LogicalCard,
     ViewAsContext,
+    material_supplied_by,
 )
 from .errors import RuleViolation
 
@@ -406,7 +407,7 @@ class CardUseLedger:
         if tuple(move.card for move in committed.moves) != action.materials:
             msg = "committed card moves do not match the declared materials"
             raise RuleViolation(msg)
-        if any(move.from_zone.owner != operator for move in committed.moves):
+        if any(not material_supplied_by(move, operator) for move in committed.moves):
             msg = "committed card materials must originate from the committing player"
             raise RuleViolation(msg)
         if any(move.to_zone != ZoneRef(ZoneKind.PROCESSING) for move in committed.moves):
