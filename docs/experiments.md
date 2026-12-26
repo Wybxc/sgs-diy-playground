@@ -34,6 +34,18 @@ uv run python -m sgs.simulation.development_cli --help
 
 重放必须使用相同的规则扩展、策略包与策略应用方式。策略来源和配置进入版本指纹；规则或轨迹 schema 不兼容时，不应把旧轨迹当作当前版本的有效重放证据。
 
+### 使用参考池私下选将
+
+```sh
+uv run sgs-dev run --seed 1228201 --extension generals --draft --policy belief --max-phases 384 --max-actions 1000 --trace-dir /tmp/private-draft --summary /tmp/private-draft/summary.json
+uv run sgs-dev analyze /tmp/private-draft --json-out /tmp/private-report.json --markdown-out /tmp/private-report.md
+uv run sgs-dev replay /tmp/private-draft/standard-military-development-1228201.trace.json --extension generals
+```
+
+`--draft` 使用规则包本身的八人身份选将，和八个固定 `--general` 互斥。主公先从五项选，公开所选武将。其余七席各自拿到三个候选，全部选完才一起分配。每人只知道自己的非公开身份和自己的候选。未选中的主公候选可能回到后续分配。开局前需要已加载的合规池。已经固定座位和选将后才确定策略的 `recommended` 映射不可用于私选，加载策略贡献时显式用 `--strategy-policy belief` 或 `cognitive`。无作者策略时 `--policy belief` 为各席使用独立的身份信念、威胁和资源估值。默认同分首项带来[位置偏差](../experiments/results/reference_draft/README.md)。
+
+离线全知分析的 `drafts` 与批量摘要的 `runs[].draft` 从当次选择的句柄追到稳定 ID，再对照归档池里的定义和实际分配差分。开局时分配的技能可能在之后失去，不能通过终局的技能反推最初选了谁。选将预算中断、字段缺失或分配不符时标明不可用，武将分组使用 `unknown-draft`。固定阵容和早期没有选将的轨迹沿用原有读法。完整归档含其他席位的候选和身份，不得传给运行中的策略。
+
 ### 从轨迹检查决策与比较
 
 ```sh

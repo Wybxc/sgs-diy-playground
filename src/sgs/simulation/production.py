@@ -32,6 +32,7 @@ from sgs.rules.standard_military.loop import GameLoopResult, run_game
 from sgs.rules.standard_military.observation import build_production_observation
 from sgs.rules.standard_military.play import ModifierConflict, install_standard_military_session
 from sgs.rules.standard_military.session_state import standard_military_state
+from sgs.strategy.policies.belief import BeliefStructuredPolicy
 from sgs.strategy.policies.structured import StructuredDevelopmentPolicy
 from sgs.strategy.policies.uniform import UniformPolicy
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
@@ -49,7 +50,7 @@ type RunStatus = Literal[
     "simulation-error",
 ]
 type PolicyFactory = Callable[[str, PlayerId, int], Policy]
-type BuiltinPolicy = Literal["uniform", "structured"]
+type BuiltinPolicy = Literal["uniform", "structured", "belief"]
 DEFAULT_MAX_EFFECTS = 50_000
 
 
@@ -65,6 +66,7 @@ class DevelopmentConfig:
     roles: Mapping[PlayerId, Role] | None = None
     policy: BuiltinPolicy = "uniform"
     generals: tuple[str, ...] | None = None
+    select_generals: bool = False
 
     def __post_init__(self) -> None:
         for label, value in (
@@ -79,8 +81,12 @@ class DevelopmentConfig:
             raise ValueError("phase, action and effect budgets must be positive")
         if not isinstance(self.game_id, str) or not self.game_id.strip():
             raise ValueError("game_id must be a non-empty string")
-        if self.policy not in {"uniform", "structured"}:
-            raise ValueError("policy must be 'uniform' or 'structured'")
+        if type(self.select_generals) is not bool:
+            raise ValueError("select_generals must be a bool")
+        if self.select_generals and self.generals is not None:
+            raise ValueError("private draft and fixed general assignments are mutually exclusive")
+        if self.policy not in {"uniform", "structured", "belief"}:
+            raise ValueError("policy must be 'uniform', 'structured' or 'belief'")
         if self.generals is not None:
             if not isinstance(self.generals, tuple) or len(self.generals) != 8:
                 raise ValueError("generals must be null or a tuple of eight general references")
@@ -92,6 +98,7 @@ class DevelopmentConfig:
             "mode": "development-not-admitted",
             "ruleset": "standard-military",
             "candidate_baseline": BASELINE,
+            **({"select_generals": True} if self.select_generals else {}),
             "seats": 8,
             "max_phases": self.max_phases,
             "max_actions": self.max_actions,
@@ -164,8 +171,8 @@ class DevelopmentConfig:
                 else:
                     raise ValueError("generals must be a list of strings or null")
             raw_policy = scenario.get("policy", "uniform")
-            if raw_policy not in {"uniform", "structured"}:
-                raise ValueError("policy must be 'uniform' or 'structured'")
+            if raw_policy not in {"uniform", "structured", "belief"}:
+                raise ValueError("policy must be 'uniform', 'structured' or 'belief'")
             return cls(
                 seed=document.seed,
                 game_id=document.game_id,
@@ -175,6 +182,7 @@ class DevelopmentConfig:
                 roles=roles,
                 policy=cast(BuiltinPolicy, raw_policy),
                 generals=generals,
+                select_generals=scenario.get("select_generals", False),
             )
         except (KeyError, TypeError, ValueError) as error:
             raise ReplayMismatch(f"invalid development scenario: {error}") from error
@@ -203,7 +211,15 @@ def structured_policy_factory(game_id: str, player: PlayerId, seed: int) -> Poli
     return StructuredDevelopmentPolicy()
 
 
+def belief_policy_factory(game_id: str, player: PlayerId, seed: int) -> Policy:
+    """Isolate public evidence and identity beliefs for each seat, with no author plugins."""
+    del game_id, player, seed
+    return BeliefStructuredPolicy()
+
+
 def _builtin_policy_factory(policy: BuiltinPolicy) -> PolicyFactory:
+    if policy == "belief":
+        return belief_policy_factory
     if policy == "structured":
         return structured_policy_factory
     return uniform_policy_factory
@@ -237,6 +253,18 @@ def _scenario_for(
     scenario["provenance"] = deepcopy(implementation_provenance())
     scenario["card_catalog"] = card_catalog(cards)
     scenario["skill_catalog"] = {str(skill.id): skill.display_name for skill in bundle.skills}
+    if config.select_generals:
+        scenario["draft_pool"] = [
+            {
+                "id": g.id,
+                "name": g.name,
+                "faction": g.faction,
+                "gender": g.gender,
+                "max_health": g.max_health,
+                "skills": list(g.initial_skills),
+            }
+            for g in bundle.generals
+        ]
     if generals is not None:
         scenario["generals"] = [general.name for general in generals]
         scenario["general_ids"] = [general.id for general in generals]
@@ -244,7 +272,12 @@ def _scenario_for(
 
 
 def _recorded_scenario_matches(recorded: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
-    comparable = {key: value for key, value in recorded.items() if key != "content"}
+    if expected.get("select_generals") is True:
+        return recorded == expected
+    # Early fixed-assignment archives have only a placeholder or no content block.
+    comparable = dict(recorded)
+    if "content" not in comparable or comparable["content"] == "empty-general-package":
+        comparable["content"] = expected["content"]
     comparable.setdefault("max_effects", DEFAULT_MAX_EFFECTS)
     if "general_ids" not in comparable:
         comparable["general_ids"] = expected.get("general_ids")
@@ -340,7 +373,7 @@ def _draw_value(draw: GameDraw | None) -> dict[str, Any] | None:
 
 
 async def _execute(runtime: GameRuntime, config: DevelopmentConfig) -> GameLoopResult:
-    await setup_identity_game(runtime, roles=config.roles)
+    await setup_identity_game(runtime, roles=config.roles, select_generals=config.select_generals)
     return await run_game(
         runtime,
         max_phases=config.max_phases,
@@ -367,6 +400,8 @@ def run_development_game(
     if content is not None and not isinstance(content, ContentBundle):
         raise TypeError("content must be a ContentBundle or None")
     bundle = ContentRegistry().resolve() if content is None else content
+    if config.select_generals and not bundle.generals:
+        raise ValueError("private draft requires a general pool, e.g. --extension generals")
     if replay is not None and replay.schema_version != SCHEMA_VERSION:
         raise ReplayMismatch(
             f"unsupported trace schema version {replay.schema_version}; expected {SCHEMA_VERSION}"
@@ -389,6 +424,7 @@ def run_development_game(
     general_defs = _resolve_generals(config, bundle)
     cards = build_target_deck()
     scenario = _scenario_for(config, general_defs, cards, bundle)
+    scenario["content"] = _content_manifest(bundle)
     if replay is not None and (
         replay.game_id != config.game_id
         or replay.seed != config.seed
@@ -500,7 +536,6 @@ def run_development_game(
         error_message = f"{type(error).__name__}: {error}"
         outcome = {"status": status, "error": error_message}
 
-    scenario["content"] = _content_manifest(bundle)
     trace = TraceDocument(
         game_id=config.game_id,
         rules_version=runtime.rules_version,
@@ -545,6 +580,7 @@ __all__ = [
     "DevelopmentRun",
     "PolicyFactory",
     "RunStatus",
+    "belief_policy_factory",
     "run_development_batch",
     "run_development_game",
     "structured_policy_factory",

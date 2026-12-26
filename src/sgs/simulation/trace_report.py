@@ -39,6 +39,7 @@ from .development_diagnostics import (
     _rule_effect_belongs_to_skill,
     analyze_trace,
 )
+from .draft_evidence import draft_evidence
 
 TRACE_REPORT_SCHEMA = "sgs.trace-report/1"
 _SUCCESS_STATUSES = frozenset({"development-terminal", "capped"})
@@ -309,6 +310,9 @@ def _player_names(document: TraceDocument) -> dict[int, str]:
 def _player_general_ids(document: TraceDocument) -> dict[int, str]:
     """Prefer the public stable general id, falling back for legacy traces."""
 
+    if document.scenario.get("select_generals") is True:
+        ids = draft_evidence(document)["general_ids"]
+        return {i: name for i, name in enumerate(ids or ["unknown-draft"] * 8, 1)}
     names = _player_names(document)
     general_ids = dict(names)
     assigned_ids = document.scenario.get("general_ids")
@@ -1744,9 +1748,14 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         general_groups[
             json.dumps(scenario.get("generals"), ensure_ascii=False, sort_keys=True)
         ].append(document.game_id)
-        general_id_groups[
-            json.dumps(scenario.get("general_ids"), ensure_ascii=False, sort_keys=True)
-        ].append(document.game_id)
+        assigned = (
+            draft_evidence(document)["general_ids"]
+            if scenario.get("select_generals") is True
+            else scenario.get("general_ids")
+        )
+        general_id_groups[json.dumps(assigned, ensure_ascii=False, sort_keys=True)].append(
+            document.game_id
+        )
         role_groups[json.dumps(scenario.get("roles"), ensure_ascii=False, sort_keys=True)].append(
             document.game_id
         )
@@ -1931,6 +1940,9 @@ def analyze_traces(
                 if status in _FAILED_STATUSES or status == "unknown-record"
             ),
         },
+        "drafts": [
+            draft_evidence(doc) for doc in docs if doc.scenario.get("select_generals") is True
+        ],
         "win_rates": _win_rate_metrics(docs),
         "survival": _survival_metrics(docs),
         "termination": _termination_metrics(docs),
@@ -2009,6 +2021,25 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         "- 范围：资源、目标、响应与技能漏斗聚合正常终局和 capped 轨迹；"
         "失败轨迹单列排除，capped 终局指标仍按删失处理。"
     )
+    drafts = report.get("drafts", [])
+    if drafts:
+        complete = [row for row in drafts if row["status"] == "observed"]
+        first = sum(row["first_options"] for row in complete)
+        lines.extend(
+            [
+                "",
+                "## 私下选将",
+                "",
+                f"已核对 {len(complete)}/{len(drafts)} 局的选项、决定与分配。"
+                f"其中 {first}/{len(complete) * 8} 席选择菜单首项。"
+                "主公先选，其他角色私选结束后一起公开。首项频率用于检查位置偏好，"
+                "无法单独解释策略动机。逐席决定号和分配位置见 JSON 的 `drafts`。",
+                "",
+            ]
+        )
+        for draft in drafts:
+            if draft["status"] != "observed":
+                lines.append(f"- 种子 {draft['seed']} 的选将未核实，{draft['reason']}")
     capped_runs = report["termination"]["capped_runs"]
     if not capped_runs:
         lines.append("- 本批轨迹没有 capped 对局。")

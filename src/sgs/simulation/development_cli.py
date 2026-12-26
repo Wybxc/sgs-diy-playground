@@ -39,11 +39,13 @@ from sgs.trace.serde import document_from_json, document_to_json
 
 from .assistance_evidence import defensive_assistance_report, render_assistance
 from .development_diagnostics import SkillMode
+from .draft_evidence import draft_evidence
 from .policy_experiment import summarize_policy_telemetry
 from .production import (
     DEFAULT_MAX_EFFECTS,
     DevelopmentConfig,
     PolicyFactory,
+    belief_policy_factory,
     run_development_batch,
     run_development_game,
     structured_policy_factory,
@@ -102,12 +104,17 @@ def _strategy_policy_factory(
     generals: tuple[str, ...] | None,
     fallback_policy: str,
     application: str,
+    select_generals: bool = False,
 ) -> tuple[StrategyBundle | None, PolicyFactory | None]:
     if not strategies:
         if application != "recommended":
             msg = "--strategy-policy requires at least one --strategy package"
             raise ValueError(msg)
-        return None, None
+        return None, belief_policy_factory if fallback_policy == "belief" else None
+    if select_generals and application == "recommended":
+        raise ValueError(
+            "recommended needs fixed seats, use --strategy-policy cognitive or belief with --draft"
+        )
     bundle = StrategyLoader().load_paths(strategies)
     if application == "cognitive":
         return bundle, lambda _game_id, _player, _seed: CognitiveStructuredPolicy(bundle)
@@ -117,9 +124,11 @@ def _strategy_policy_factory(
     if content is not None and generals is not None:
         for seat, name in enumerate(generals, start=1):
             general_ids[PlayerId(seat)] = content.general(name).id
-    fallback = (
-        structured_policy_factory if fallback_policy == "structured" else uniform_policy_factory
-    )
+    fallback = {
+        "uniform": uniform_policy_factory,
+        "structured": structured_policy_factory,
+        "belief": belief_policy_factory,
+    }[fallback_policy]
     factory = seat_policy_factory(
         bundle,
         general_ids_by_seat=general_ids,
@@ -196,7 +205,12 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--max-phases", type=int, default=200)
     run.add_argument("--max-actions", type=int, default=500)
     run.add_argument("--max-effects", type=int, default=DEFAULT_MAX_EFFECTS)
-    run.add_argument("--policy", choices=("uniform", "structured"), default="structured")
+    run.add_argument("--policy", choices=("uniform", "structured", "belief"), default="structured")
+    run.add_argument(
+        "--draft",
+        action="store_true",
+        help="use the identity setup's private general draft from the loaded pool",
+    )
     run.add_argument(
         "--general",
         dest="generals",
@@ -389,6 +403,7 @@ def _run_command(args: argparse.Namespace) -> int:
             generals=generals,
             fallback_policy=args.policy,
             application=args.strategy_policy,
+            select_generals=args.draft,
         )
         configs = tuple(
             DevelopmentConfig(
@@ -399,6 +414,7 @@ def _run_command(args: argparse.Namespace) -> int:
                 max_effects=args.max_effects,
                 policy=args.policy,
                 generals=generals,
+                select_generals=args.draft,
             )
             for seed in seeds
         )
@@ -427,6 +443,9 @@ def _run_command(args: argparse.Namespace) -> int:
                 trace_paths.append(str(path))
         else:
             trace_paths = [None] * len(runs)
+        drafts = (
+            {item.trace.game_id: draft_evidence(item.trace) for item in runs} if args.draft else {}
+        )
         run_summaries = [
             {
                 "game_id": item.trace.game_id,
@@ -436,7 +455,12 @@ def _run_command(args: argparse.Namespace) -> int:
                 "records": len(item.trace.records),
                 "decisions": len(item.trace.decisions),
                 "outcome": item.trace.outcome,
-                "general_ids": item.trace.scenario.get("general_ids"),
+                "general_ids": (
+                    drafts[item.trace.game_id]["general_ids"]
+                    if args.draft
+                    else item.trace.scenario.get("general_ids")
+                ),
+                **({"draft": drafts[item.trace.game_id]} if args.draft else {}),
                 "trace_path": trace_path,
                 "policy_telemetry": telemetry,
             }
@@ -459,6 +483,7 @@ def _run_command(args: argparse.Namespace) -> int:
                 "max_actions": args.max_actions,
                 "max_effects": args.max_effects,
                 "generals": None if args.generals is None else list(args.generals),
+                **({"select_generals": True} if args.draft else {}),
                 "seeds": seeds,
             },
             "counts": dict(sorted(counts.items())),
@@ -536,6 +561,7 @@ def _replay_command(args: argparse.Namespace) -> int:
             generals=config.generals,
             fallback_policy=config.policy,
             application=args.strategy_policy,
+            select_generals=config.select_generals,
         )
         result = run_development_game(
             config,

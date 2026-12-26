@@ -22,6 +22,7 @@ from sgs.contracts.trace import (
     apply_operations,
 )
 
+from .draft_evidence import draft_evidence
 from .trace_report import _player_roles
 
 
@@ -31,6 +32,11 @@ def identity_seats(
     """Read analyst-only labels. Never infer roles from actions or strategy estimates."""
     roles = _player_roles(document)
     generals = document.scenario.get("general_ids")
+    if document.scenario.get("select_generals") is True:
+        draft = draft_evidence(document)
+        if draft["status"] != "observed":
+            raise ValueError(f"unverified general draft: {draft['reason']}")
+        generals = draft["general_ids"]
     if (
         set(roles) != set(range(1, 9))
         or Counter(roles.values()) != {"lord": 1, "loyalist": 2, "rebel": 4, "renegade": 1}

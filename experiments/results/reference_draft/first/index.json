@@ -1,0 +1,5752 @@
+{
+  "mode": "development-not-admitted",
+  "config": {
+    "policy": "belief",
+    "max_phases": 384,
+    "max_actions": 1000,
+    "max_effects": 50000,
+    "generals": null,
+    "select_generals": true,
+    "seeds": [
+      1228201,
+      1228202,
+      1228203,
+      1228204,
+      1228205,
+      1228206,
+      1228207,
+      1228208,
+      1228209,
+      1228210,
+      1228211,
+      1228212,
+      1228213,
+      1228214,
+      1228215,
+      1228216,
+      1228217,
+      1228218,
+      1228219,
+      1228220,
+      1228221,
+      1228222,
+      1228223,
+      1228224,
+      1228225,
+      1228226,
+      1228227,
+      1228228,
+      1228229,
+      1228230,
+      1228231,
+      1228232
+    ]
+  },
+  "provenance": {
+    "schema": "sgs.implementation-provenance/1",
+    "engine_digest": "1a0bbebd40b74e557179a4910d659a64eeeafec48e485a4db2559efd3f8a8776",
+    "standard_rules_digest": "e7a2ee6e0beabba97b3772ec8d61fd2d6ba7ec4de8ea83a33718caa3402f319b",
+    "strategy_runtime_digest": "d18c83c00536e51b5f2ecafad33c33db8a350b4818ecfdca7b1ea65300026c06",
+    "target_deck_digest": "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf",
+    "target_manifest_digest": "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd",
+    "target_manifest_status": "structure-locked-effects-pending",
+    "schemas": {
+      "trace": 18,
+      "observation": "sgs.observation/5"
+    }
+  },
+  "content": {
+    "version": "sgs.fixture.standard-skills==generals-as-classes-v24#64a4a0bac755eec29f8a8ae09c1c9f74eeeda6683c40127a80fbe23be139b5f7",
+    "packages": [
+      {
+        "name": "sgs.fixture.standard-skills",
+        "version": "generals-as-classes-v24",
+        "digest": "64a4a0bac755eec29f8a8ae09c1c9f74eeeda6683c40127a80fbe23be139b5f7"
+      }
+    ]
+  },
+  "counts": {
+    "capped": 4,
+    "development-terminal": 28
+  },
+  "schema": "sgs.draft-observation/1",
+  "policies": {
+    "1": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
+    "2": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
+    "3": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
+    "4": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
+    "5": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
+    "6": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
+    "7": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
+    "8": "belief-structured@8+10@e3b0c44298fc1c14+resource:sgs.public-resources@5#b06d170a082d+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18"
+  },
+  "replayed_examples": [
+    "standard-military-development-1228201.trace.json.gz",
+    "standard-military-development-1228203.trace.json.gz",
+    "standard-military-development-1228207.trace.json.gz",
+    "standard-military-development-1228213.trace.json.gz",
+    "standard-military-development-1228224.trace.json.gz",
+    "standard-military-development-1228231.trace.json.gz"
+  ],
+  "runs": [
+    {
+      "seed": 1228201,
+      "game_id": "standard-military-development-1228201",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 166,
+        "turns_started": 29,
+        "actions_taken": 72,
+        "alive": [
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            3,
+            6,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.gan_ning",
+        "standard.zhao_yun",
+        "standard.sun_quan",
+        "standard.zhuge_liang",
+        "standard.diao_chan",
+        "standard.huang_yue_ying",
+        "standard.zhou_yu"
+      ],
+      "records": 2717,
+      "decisions": 199,
+      "draft": {
+        "game_id": "standard-military-development-1228201",
+        "seed": 1228201,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.zhao_yun",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.gan_ning",
+              "standard.lv_meng",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.gan_ning",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.zhen_ji",
+              "standard.sun_shang_xiang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.sun_quan",
+              "standard.lv_bu",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.hua_tuo",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.diao_chan",
+              "standard.zhang_liao",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.diao_chan",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.da_qiao",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.guan_yu",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.gan_ning",
+          "standard.zhao_yun",
+          "standard.sun_quan",
+          "standard.zhuge_liang",
+          "standard.diao_chan",
+          "standard.huang_yue_ying",
+          "standard.zhou_yu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "99f3d53ad44be9f17250228be4880b8d3ac2485d0f6b8a57a820da408b9877d0",
+      "trace_path": "standard-military-development-1228201.trace.json",
+      "unknown_kinds": {
+        "assist_response": 2
+      }
+    },
+    {
+      "seed": 1228202,
+      "game_id": "standard-military-development-1228202",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 80,
+        "turns_started": 14,
+        "actions_taken": 42,
+        "alive": [
+          2,
+          4,
+          5,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            4,
+            5,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.xia_hou_dun",
+        "standard.huang_gai",
+        "standard.guan_yu",
+        "standard.liu_bei",
+        "standard.si_ma_yi",
+        "standard.zhou_yu",
+        "standard.lv_meng"
+      ],
+      "records": 1616,
+      "decisions": 119,
+      "draft": {
+        "game_id": "standard-military-development-1228202",
+        "seed": 1228202,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.zhen_ji",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.zhuge_liang",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.huang_gai",
+              "standard.hua_tuo",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.guan_yu",
+              "standard.diao_chan",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.liu_bei",
+              "standard.da_qiao",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.ma_chao",
+              "standard.sun_quan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.sun_shang_xiang",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.lv_meng",
+              "standard.zhang_fei",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.xia_hou_dun",
+          "standard.huang_gai",
+          "standard.guan_yu",
+          "standard.liu_bei",
+          "standard.si_ma_yi",
+          "standard.zhou_yu",
+          "standard.lv_meng"
+        ],
+        "first_options": 8
+      },
+      "sha256": "60b43b4261cde31be67449258deaeb5964c3750039697ceea4de95e010eb39fc",
+      "trace_path": "standard-military-development-1228202.trace.json",
+      "unknown_kinds": {
+        "assist_response": 2
+      }
+    },
+    {
+      "seed": 1228203,
+      "game_id": "standard-military-development-1228203",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 146,
+        "turns_started": 25,
+        "actions_taken": 74,
+        "alive": [
+          2,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            4,
+            6,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.sun_quan",
+        "standard.si_ma_yi",
+        "standard.hua_tuo",
+        "standard.da_qiao",
+        "standard.xia_hou_dun",
+        "standard.lv_meng",
+        "standard.guan_yu"
+      ],
+      "records": 2867,
+      "decisions": 204,
+      "draft": {
+        "game_id": "standard-military-development-1228203",
+        "seed": 1228203,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.zhang_fei",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.sun_quan",
+              "standard.zhang_liao",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.xu_chu",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.huang_yue_ying",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.da_qiao",
+              "standard.guo_jia",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.da_qiao",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.sun_shang_xiang",
+              "standard.liu_bei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.lv_meng",
+              "standard.gan_ning",
+              "standard.diao_chan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.guan_yu",
+              "standard.huang_gai",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.sun_quan",
+          "standard.si_ma_yi",
+          "standard.hua_tuo",
+          "standard.da_qiao",
+          "standard.xia_hou_dun",
+          "standard.lv_meng",
+          "standard.guan_yu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "c9f31f5253d616f020f886dceea6e2b5974d2f32cc5a08ab77e3d3e27dd8860b",
+      "trace_path": "standard-military-development-1228203.trace.json",
+      "unknown_kinds": {
+        "assist_response": 4,
+        "store_card": 1,
+        "transfer_equipment": 1
+      }
+    },
+    {
+      "seed": 1228204,
+      "game_id": "standard-military-development-1228204",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 10,
+        "turns_started": 2,
+        "actions_taken": 16,
+        "alive": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            5,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.zhang_fei",
+        "standard.gan_ning",
+        "standard.lv_meng",
+        "standard.sun_shang_xiang",
+        "standard.sun_quan",
+        "standard.hua_tuo",
+        "standard.cao_cao"
+      ],
+      "records": 602,
+      "decisions": 44,
+      "draft": {
+        "game_id": "standard-military-development-1228204",
+        "seed": 1228204,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.lv_meng",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.zhuge_liang",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.gan_ning",
+              "standard.zhang_liao",
+              "standard.huang_gai"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.gan_ning",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.lv_meng",
+              "standard.lv_bu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.diao_chan",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.sun_quan",
+              "standard.guan_yu",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.da_qiao",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.cao_cao",
+              "standard.si_ma_yi",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.zhang_fei",
+          "standard.gan_ning",
+          "standard.lv_meng",
+          "standard.sun_shang_xiang",
+          "standard.sun_quan",
+          "standard.hua_tuo",
+          "standard.cao_cao"
+        ],
+        "first_options": 8
+      },
+      "sha256": "3d24f030011cda7c1656bb3944935b54b98b0620f4a7dfc04468c185e0937dcc",
+      "trace_path": "standard-military-development-1228204.trace.json",
+      "unknown_kinds": {
+        "assist_response": 1
+      }
+    },
+    {
+      "seed": 1228205,
+      "game_id": "standard-military-development-1228205",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 70,
+        "turns_started": 12,
+        "actions_taken": 42,
+        "alive": [
+          2,
+          3,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            5,
+            6,
+            7
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.xia_hou_dun",
+        "standard.zhang_fei",
+        "standard.huang_gai",
+        "standard.diao_chan",
+        "standard.si_ma_yi",
+        "standard.huang_yue_ying",
+        "standard.lv_bu"
+      ],
+      "records": 1550,
+      "decisions": 115,
+      "draft": {
+        "game_id": "standard-military-development-1228205",
+        "seed": 1228205,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.lv_bu",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.zhen_ji",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.ma_chao",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.huang_gai",
+              "standard.zhou_yu",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.diao_chan",
+              "standard.gan_ning",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.diao_chan",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.zhao_yun",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.hua_tuo",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.lv_bu",
+              "standard.sun_shang_xiang",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.xia_hou_dun",
+          "standard.zhang_fei",
+          "standard.huang_gai",
+          "standard.diao_chan",
+          "standard.si_ma_yi",
+          "standard.huang_yue_ying",
+          "standard.lv_bu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "2647b505f944c8f76dcf0f81d5d7594c64a1c330b85864913d85778266482725",
+      "trace_path": "standard-military-development-1228205.trace.json",
+      "unknown_kinds": {
+        "assist_response": 2
+      }
+    },
+    {
+      "seed": 1228206,
+      "game_id": "standard-military-development-1228206",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 171,
+        "turns_started": 29,
+        "actions_taken": 80,
+        "alive": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            3,
+            4,
+            5,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.xu_chu",
+        "standard.sun_quan",
+        "standard.huang_gai",
+        "standard.gan_ning",
+        "standard.lv_bu",
+        "standard.zhen_ji",
+        "standard.lu_xun"
+      ],
+      "records": 2960,
+      "decisions": 200,
+      "draft": {
+        "game_id": "standard-military-development-1228206",
+        "seed": 1228206,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.huang_yue_ying",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.xu_chu",
+              "standard.zhou_yu",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.huang_gai",
+              "standard.zhuge_liang",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.gan_ning",
+              "standard.guo_jia",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.gan_ning",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.lv_bu",
+              "standard.guan_yu",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.da_qiao",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.lu_xun",
+              "standard.sun_shang_xiang",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.xu_chu",
+          "standard.sun_quan",
+          "standard.huang_gai",
+          "standard.gan_ning",
+          "standard.lv_bu",
+          "standard.zhen_ji",
+          "standard.lu_xun"
+        ],
+        "first_options": 8
+      },
+      "sha256": "b0181b43c2b3cfec456551d1eebf022506909660004aa8759aa7a84050230695",
+      "trace_path": "standard-military-development-1228206.trace.json",
+      "unknown_kinds": {
+        "assist_response": 7,
+        "store_card": 1,
+        "transfer_equipment": 1
+      }
+    },
+    {
+      "seed": 1228207,
+      "game_id": "standard-military-development-1228207",
+      "status": "capped",
+      "outcome": {
+        "status": "capped",
+        "stop_reason": "max_phases",
+        "phases_played": 384,
+        "turns_started": 65,
+        "actions_taken": 160,
+        "alive": [
+          1,
+          7,
+          8
+        ],
+        "victory": null,
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.sun_shang_xiang",
+        "standard.hua_tuo",
+        "standard.zhou_yu",
+        "standard.zhang_fei",
+        "standard.si_ma_yi",
+        "standard.lv_bu",
+        "standard.guo_jia"
+      ],
+      "records": 6149,
+      "decisions": 401,
+      "draft": {
+        "game_id": "standard-military-development-1228207",
+        "seed": 1228207,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.ma_chao",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.zhuge_liang",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.guan_yu",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.lu_xun",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.liu_bei",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.xu_chu",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.lv_bu",
+              "standard.zhang_liao",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.guo_jia",
+              "standard.xia_hou_dun",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.sun_shang_xiang",
+          "standard.hua_tuo",
+          "standard.zhou_yu",
+          "standard.zhang_fei",
+          "standard.si_ma_yi",
+          "standard.lv_bu",
+          "standard.guo_jia"
+        ],
+        "first_options": 8
+      },
+      "sha256": "550cba4d1977a9edd0644ee9c6350ac8690db6a6c6feb1268a44e0430d9d84ec",
+      "trace_path": "standard-military-development-1228207.trace.json",
+      "unknown_kinds": {
+        "store_card": 1,
+        "transfer_equipment": 1
+      }
+    },
+    {
+      "seed": 1228208,
+      "game_id": "standard-military-development-1228208",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 221,
+        "turns_started": 38,
+        "actions_taken": 94,
+        "alive": [
+          1,
+          5
+        ],
+        "victory": {
+          "side": "lord_side",
+          "winners": [
+            1,
+            5,
+            6
+          ],
+          "reason": "all_rebels_and_renegades_dead"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.sun_quan",
+        "standard.diao_chan",
+        "standard.lu_xun",
+        "standard.zhang_liao",
+        "standard.zhuge_liang",
+        "standard.guo_jia",
+        "standard.hua_tuo"
+      ],
+      "records": 3515,
+      "decisions": 274,
+      "draft": {
+        "game_id": "standard-military-development-1228208",
+        "seed": 1228208,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.ma_chao",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.sun_quan",
+              "standard.huang_gai",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.diao_chan",
+              "standard.da_qiao",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.diao_chan",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.lu_xun",
+              "standard.xu_chu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhang_liao",
+              "standard.gan_ning",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_liao",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.guan_yu",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.guo_jia",
+              "standard.lv_meng",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.si_ma_yi",
+              "standard.liu_bei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.sun_quan",
+          "standard.diao_chan",
+          "standard.lu_xun",
+          "standard.zhang_liao",
+          "standard.zhuge_liang",
+          "standard.guo_jia",
+          "standard.hua_tuo"
+        ],
+        "first_options": 8
+      },
+      "sha256": "9b7db282eb3a3416fdc5ec317da29a4654bd73a77451305eee48097d1d71b643",
+      "trace_path": "standard-military-development-1228208.trace.json",
+      "unknown_kinds": {
+        "assist_response": 4
+      }
+    },
+    {
+      "seed": 1228209,
+      "game_id": "standard-military-development-1228209",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 268,
+        "turns_started": 46,
+        "actions_taken": 122,
+        "alive": [
+          1,
+          2,
+          4
+        ],
+        "victory": {
+          "side": "lord_side",
+          "winners": [
+            1,
+            2,
+            4
+          ],
+          "reason": "all_rebels_and_renegades_dead"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.huang_yue_ying",
+        "standard.xu_chu",
+        "standard.lu_xun",
+        "standard.xia_hou_dun",
+        "standard.zhang_fei",
+        "standard.hua_tuo",
+        "standard.si_ma_yi"
+      ],
+      "records": 4740,
+      "decisions": 338,
+      "draft": {
+        "game_id": "standard-military-development-1228209",
+        "seed": 1228209,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.zhang_fei",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.sun_shang_xiang",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.xu_chu",
+              "standard.da_qiao",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.lu_xun",
+              "standard.zhao_yun",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.huang_gai",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.lv_bu",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.guan_yu",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.liu_bei",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.huang_yue_ying",
+          "standard.xu_chu",
+          "standard.lu_xun",
+          "standard.xia_hou_dun",
+          "standard.zhang_fei",
+          "standard.hua_tuo",
+          "standard.si_ma_yi"
+        ],
+        "first_options": 8
+      },
+      "sha256": "c1eabd745bfbcdf3e033ff1c68244c8c92ff63221ee1c05e877ab76d44cb919c",
+      "trace_path": "standard-military-development-1228209.trace.json",
+      "unknown_kinds": {
+        "store_card": 1,
+        "transfer_equipment": 1
+      }
+    },
+    {
+      "seed": 1228210,
+      "game_id": "standard-military-development-1228210",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 116,
+        "turns_started": 20,
+        "actions_taken": 68,
+        "alive": [
+          1
+        ],
+        "victory": {
+          "side": "lord_side",
+          "winners": [
+            1,
+            4,
+            8
+          ],
+          "reason": "all_rebels_and_renegades_dead"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.xu_chu",
+        "standard.lv_meng",
+        "standard.ma_chao",
+        "standard.zhen_ji",
+        "standard.zhuge_liang",
+        "standard.xia_hou_dun",
+        "standard.sun_shang_xiang"
+      ],
+      "records": 2487,
+      "decisions": 147,
+      "draft": {
+        "game_id": "standard-military-development-1228210",
+        "seed": 1228210,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.zhang_liao",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.xu_chu",
+              "standard.huang_yue_ying",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.lv_meng",
+              "standard.lu_xun",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.ma_chao",
+              "standard.zhang_fei",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.ma_chao",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.zhang_liao",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.diao_chan",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.si_ma_yi",
+              "standard.liu_bei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.zhao_yun",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.xu_chu",
+          "standard.lv_meng",
+          "standard.ma_chao",
+          "standard.zhen_ji",
+          "standard.zhuge_liang",
+          "standard.xia_hou_dun",
+          "standard.sun_shang_xiang"
+        ],
+        "first_options": 8
+      },
+      "sha256": "830308ce540bf3980ab8ff05f1d3ea000b509d6878e1020de21cab6736b31061",
+      "trace_path": "standard-military-development-1228210.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228211,
+      "game_id": "standard-military-development-1228211",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 291,
+        "turns_started": 49,
+        "actions_taken": 137,
+        "alive": [
+          7
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            4,
+            6,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.xu_chu",
+        "standard.huang_gai",
+        "standard.sun_shang_xiang",
+        "standard.si_ma_yi",
+        "standard.liu_bei",
+        "standard.guo_jia",
+        "standard.zhang_fei"
+      ],
+      "records": 4652,
+      "decisions": 334,
+      "draft": {
+        "game_id": "standard-military-development-1228211",
+        "seed": 1228211,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.zhao_yun",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.xu_chu",
+              "standard.zhang_liao",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.huang_gai",
+              "standard.guan_yu",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.gan_ning",
+              "standard.sun_quan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.diao_chan",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.liu_bei",
+              "standard.zhao_yun",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.guo_jia",
+              "standard.lv_bu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.zhou_yu",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.xu_chu",
+          "standard.huang_gai",
+          "standard.sun_shang_xiang",
+          "standard.si_ma_yi",
+          "standard.liu_bei",
+          "standard.guo_jia",
+          "standard.zhang_fei"
+        ],
+        "first_options": 8
+      },
+      "sha256": "aadb05ca3f5d20c8fac276400e3d3739b9fe9f7bbfcd89a1a38a9726def99f45",
+      "trace_path": "standard-military-development-1228211.trace.json",
+      "unknown_kinds": {
+        "assist_response": 8,
+        "store_card": 6,
+        "transfer_equipment": 6
+      }
+    },
+    {
+      "seed": 1228212,
+      "game_id": "standard-military-development-1228212",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 218,
+        "turns_started": 37,
+        "actions_taken": 92,
+        "alive": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.sun_quan",
+        "standard.zhuge_liang",
+        "standard.guo_jia",
+        "standard.sun_shang_xiang",
+        "standard.gan_ning",
+        "standard.xu_chu",
+        "standard.xia_hou_dun"
+      ],
+      "records": 3216,
+      "decisions": 242,
+      "draft": {
+        "game_id": "standard-military-development-1228212",
+        "seed": 1228212,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.zhao_yun",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.sun_quan",
+              "standard.zhen_ji",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.lv_meng",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.guo_jia",
+              "standard.diao_chan",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.guan_yu",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.gan_ning",
+              "standard.zhang_liao",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.gan_ning",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.xu_chu",
+              "standard.lv_bu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.da_qiao",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.sun_quan",
+          "standard.zhuge_liang",
+          "standard.guo_jia",
+          "standard.sun_shang_xiang",
+          "standard.gan_ning",
+          "standard.xu_chu",
+          "standard.xia_hou_dun"
+        ],
+        "first_options": 8
+      },
+      "sha256": "f3d16c68be2da93ef52af2eead36db032ee4698c65e24f0c346b4b1482a4ae42",
+      "trace_path": "standard-military-development-1228212.trace.json",
+      "unknown_kinds": {
+        "assist_response": 3,
+        "store_card": 2,
+        "transfer_equipment": 2
+      }
+    },
+    {
+      "seed": 1228213,
+      "game_id": "standard-military-development-1228213",
+      "status": "capped",
+      "outcome": {
+        "status": "capped",
+        "stop_reason": "max_phases",
+        "phases_played": 384,
+        "turns_started": 65,
+        "actions_taken": 180,
+        "alive": [
+          1,
+          7
+        ],
+        "victory": null,
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.zhen_ji",
+        "standard.huang_yue_ying",
+        "standard.liu_bei",
+        "standard.xia_hou_dun",
+        "standard.huang_gai",
+        "standard.ma_chao",
+        "standard.hua_tuo"
+      ],
+      "records": 6474,
+      "decisions": 470,
+      "draft": {
+        "game_id": "standard-military-development-1228213",
+        "seed": 1228213,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.zhou_yu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.sun_shang_xiang",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.xu_chu",
+              "standard.diao_chan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.liu_bei",
+              "standard.lv_bu",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.zhang_fei",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.huang_gai",
+              "standard.da_qiao",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.ma_chao",
+              "standard.zhao_yun",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.ma_chao",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.si_ma_yi",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.zhen_ji",
+          "standard.huang_yue_ying",
+          "standard.liu_bei",
+          "standard.xia_hou_dun",
+          "standard.huang_gai",
+          "standard.ma_chao",
+          "standard.hua_tuo"
+        ],
+        "first_options": 8
+      },
+      "sha256": "3fd2c0e24193afc005f48c0afb50d36b2025a15adfd59d9b8efcb1db1859809e",
+      "trace_path": "standard-military-development-1228213.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228214,
+      "game_id": "standard-military-development-1228214",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 349,
+        "turns_started": 59,
+        "actions_taken": 154,
+        "alive": [
+          1,
+          3
+        ],
+        "victory": {
+          "side": "lord_side",
+          "winners": [
+            1,
+            3,
+            8
+          ],
+          "reason": "all_rebels_and_renegades_dead"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.liu_bei",
+        "standard.lu_xun",
+        "standard.zhou_yu",
+        "standard.xu_chu",
+        "standard.zhao_yun",
+        "standard.gan_ning",
+        "standard.zhang_fei"
+      ],
+      "records": 5546,
+      "decisions": 380,
+      "draft": {
+        "game_id": "standard-military-development-1228214",
+        "seed": 1228214,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.zhen_ji",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.liu_bei",
+              "standard.zhen_ji",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.lu_xun",
+              "standard.guo_jia",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.lv_bu",
+              "standard.sun_shang_xiang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.xu_chu",
+              "standard.huang_yue_ying",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.xia_hou_dun",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.gan_ning",
+              "standard.diao_chan",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.gan_ning",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.lv_meng",
+              "standard.huang_gai"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.liu_bei",
+          "standard.lu_xun",
+          "standard.zhou_yu",
+          "standard.xu_chu",
+          "standard.zhao_yun",
+          "standard.gan_ning",
+          "standard.zhang_fei"
+        ],
+        "first_options": 8
+      },
+      "sha256": "637dc63ba58d1dace9435debc897b3010123b8557cb0a84257bf9cda6611eeef",
+      "trace_path": "standard-military-development-1228214.trace.json",
+      "unknown_kinds": {
+        "store_card": 1,
+        "transfer_equipment": 1
+      }
+    },
+    {
+      "seed": 1228215,
+      "game_id": "standard-military-development-1228215",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 212,
+        "turns_started": 36,
+        "actions_taken": 108,
+        "alive": [
+          1,
+          2
+        ],
+        "victory": {
+          "side": "lord_side",
+          "winners": [
+            1,
+            2,
+            3
+          ],
+          "reason": "all_rebels_and_renegades_dead"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.zhao_yun",
+        "standard.da_qiao",
+        "standard.zhuge_liang",
+        "standard.lv_bu",
+        "standard.sun_quan",
+        "standard.guo_jia",
+        "standard.hua_tuo"
+      ],
+      "records": 3967,
+      "decisions": 262,
+      "draft": {
+        "game_id": "standard-military-development-1228215",
+        "seed": 1228215,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.sun_shang_xiang",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.ma_chao",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.da_qiao",
+              "standard.si_ma_yi",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.da_qiao",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.sun_shang_xiang",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.lv_bu",
+              "standard.zhou_yu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.sun_quan",
+              "standard.zhang_fei",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.guo_jia",
+              "standard.diao_chan",
+              "standard.huang_gai"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.liu_bei",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.zhao_yun",
+          "standard.da_qiao",
+          "standard.zhuge_liang",
+          "standard.lv_bu",
+          "standard.sun_quan",
+          "standard.guo_jia",
+          "standard.hua_tuo"
+        ],
+        "first_options": 8
+      },
+      "sha256": "4437213b4cd59cc9ccf0d555c7b1baa8e9c30d37f6f7204a503c9235108d1496",
+      "trace_path": "standard-military-development-1228215.trace.json",
+      "unknown_kinds": {
+        "assist_response": 3,
+        "store_card": 1,
+        "transfer_equipment": 1
+      }
+    },
+    {
+      "seed": 1228216,
+      "game_id": "standard-military-development-1228216",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 180,
+        "turns_started": 31,
+        "actions_taken": 95,
+        "alive": [
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            3,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.da_qiao",
+        "standard.guo_jia",
+        "standard.cao_cao",
+        "standard.sun_shang_xiang",
+        "standard.huang_yue_ying",
+        "standard.hua_tuo",
+        "standard.huang_gai"
+      ],
+      "records": 3252,
+      "decisions": 240,
+      "draft": {
+        "game_id": "standard-military-development-1228216",
+        "seed": 1228216,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.zhuge_liang",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.da_qiao",
+              "standard.zhen_ji",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.da_qiao",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.guo_jia",
+              "standard.guan_yu",
+              "standard.diao_chan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.cao_cao",
+              "standard.ma_chao",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.zhang_liao",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.sun_quan",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.zhao_yun",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.huang_gai",
+              "standard.xu_chu",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.da_qiao",
+          "standard.guo_jia",
+          "standard.cao_cao",
+          "standard.sun_shang_xiang",
+          "standard.huang_yue_ying",
+          "standard.hua_tuo",
+          "standard.huang_gai"
+        ],
+        "first_options": 8
+      },
+      "sha256": "ea562a03864bee27cbcfebcce4cc55711fac54f5a6e392c60a04dca85af48aa3",
+      "trace_path": "standard-military-development-1228216.trace.json",
+      "unknown_kinds": {
+        "assist_response": 3
+      }
+    },
+    {
+      "seed": 1228217,
+      "game_id": "standard-military-development-1228217",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 163,
+        "turns_started": 28,
+        "actions_taken": 87,
+        "alive": [
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            3,
+            5,
+            6,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.sun_quan",
+        "standard.zhang_fei",
+        "standard.si_ma_yi",
+        "standard.diao_chan",
+        "standard.guo_jia",
+        "standard.zhou_yu",
+        "standard.guan_yu"
+      ],
+      "records": 2770,
+      "decisions": 206,
+      "draft": {
+        "game_id": "standard-military-development-1228217",
+        "seed": 1228217,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.zhen_ji",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.sun_quan",
+              "standard.ma_chao",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.xu_chu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.zhang_liao",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.diao_chan",
+              "standard.sun_shang_xiang",
+              "standard.liu_bei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.diao_chan",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.guo_jia",
+              "standard.gan_ning",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.huang_gai",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.guan_yu",
+              "standard.zhen_ji",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.sun_quan",
+          "standard.zhang_fei",
+          "standard.si_ma_yi",
+          "standard.diao_chan",
+          "standard.guo_jia",
+          "standard.zhou_yu",
+          "standard.guan_yu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "2ef7cc3b52f6322cd88500dfd59bdf144157ce698d334901cc62ae58c904a3da",
+      "trace_path": "standard-military-development-1228217.trace.json",
+      "unknown_kinds": {
+        "assist_response": 4,
+        "store_card": 1,
+        "transfer_equipment": 1
+      }
+    },
+    {
+      "seed": 1228218,
+      "game_id": "standard-military-development-1228218",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 74,
+        "turns_started": 13,
+        "actions_taken": 47,
+        "alive": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.lv_bu",
+        "standard.zhang_liao",
+        "standard.huang_gai",
+        "standard.huang_yue_ying",
+        "standard.ma_chao",
+        "standard.zhen_ji",
+        "standard.liu_bei"
+      ],
+      "records": 1672,
+      "decisions": 111,
+      "draft": {
+        "game_id": "standard-military-development-1228218",
+        "seed": 1228218,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.lv_meng",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.lv_bu",
+              "standard.zhang_fei",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhang_liao",
+              "standard.guo_jia",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_liao",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.huang_gai",
+              "standard.zhuge_liang",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.diao_chan",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.ma_chao",
+              "standard.lv_meng",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.ma_chao",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.hua_tuo",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.liu_bei",
+              "standard.sun_shang_xiang",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.lv_bu",
+          "standard.zhang_liao",
+          "standard.huang_gai",
+          "standard.huang_yue_ying",
+          "standard.ma_chao",
+          "standard.zhen_ji",
+          "standard.liu_bei"
+        ],
+        "first_options": 8
+      },
+      "sha256": "3040e8f6338d5853eb2a82d8342c486b1110a804dac96d751c865ec20d4b4e95",
+      "trace_path": "standard-military-development-1228218.trace.json",
+      "unknown_kinds": {
+        "assist_response": 2
+      }
+    },
+    {
+      "seed": 1228219,
+      "game_id": "standard-military-development-1228219",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 127,
+        "turns_started": 22,
+        "actions_taken": 72,
+        "alive": [
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.si_ma_yi",
+        "standard.lv_meng",
+        "standard.sun_shang_xiang",
+        "standard.lv_bu",
+        "standard.diao_chan",
+        "standard.zhao_yun",
+        "standard.zhou_yu"
+      ],
+      "records": 2680,
+      "decisions": 206,
+      "draft": {
+        "game_id": "standard-military-development-1228219",
+        "seed": 1228219,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.lu_xun",
+              "standard.diao_chan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.lu_xun",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.lv_meng",
+              "standard.zhang_fei",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.xu_chu",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.lv_bu",
+              "standard.sun_quan",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.diao_chan",
+              "standard.huang_yue_ying",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.diao_chan",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.gan_ning",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.huang_gai",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.si_ma_yi",
+          "standard.lv_meng",
+          "standard.sun_shang_xiang",
+          "standard.lv_bu",
+          "standard.diao_chan",
+          "standard.zhao_yun",
+          "standard.zhou_yu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "665ec5a1fa1ad4fe5a2cd9483ab36bf900dfe9ac2f9d6780c69d3fceeec5641e",
+      "trace_path": "standard-military-development-1228219.trace.json",
+      "unknown_kinds": {
+        "assist_response": 4
+      }
+    },
+    {
+      "seed": 1228220,
+      "game_id": "standard-military-development-1228220",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 203,
+        "turns_started": 35,
+        "actions_taken": 87,
+        "alive": [
+          6,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.cao_cao",
+        "standard.huang_gai",
+        "standard.zhou_yu",
+        "standard.zhuge_liang",
+        "standard.huang_yue_ying",
+        "standard.da_qiao",
+        "standard.hua_tuo",
+        "standard.guan_yu"
+      ],
+      "records": 3570,
+      "decisions": 222,
+      "draft": {
+        "game_id": "standard-military-development-1228220",
+        "seed": 1228220,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.huang_gai",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.huang_gai",
+              "standard.sun_quan",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.zhao_yun",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.si_ma_yi",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.zhang_liao",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.da_qiao",
+              "standard.gan_ning",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.da_qiao",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.xia_hou_dun",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.guan_yu",
+              "standard.liu_bei",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.cao_cao",
+          "standard.huang_gai",
+          "standard.zhou_yu",
+          "standard.zhuge_liang",
+          "standard.huang_yue_ying",
+          "standard.da_qiao",
+          "standard.hua_tuo",
+          "standard.guan_yu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "8d3f71b0c12654bcb2f0d2bc13e44d6768fadfa58e7aa83b1662099a0c307d19",
+      "trace_path": "standard-military-development-1228220.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228221,
+      "game_id": "standard-military-development-1228221",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 105,
+        "turns_started": 18,
+        "actions_taken": 70,
+        "alive": [
+          2,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.da_qiao",
+        "standard.sun_shang_xiang",
+        "standard.huang_gai",
+        "standard.zhang_fei",
+        "standard.hua_tuo",
+        "standard.sun_quan",
+        "standard.lv_bu"
+      ],
+      "records": 2389,
+      "decisions": 149,
+      "draft": {
+        "game_id": "standard-military-development-1228221",
+        "seed": 1228221,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.lv_bu",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.da_qiao",
+              "standard.zhou_yu",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.da_qiao",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.zhen_ji",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.huang_gai",
+              "standard.guan_yu",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.huang_yue_ying",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.guo_jia",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.sun_quan",
+              "standard.diao_chan",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.lv_bu",
+              "standard.xu_chu",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.da_qiao",
+          "standard.sun_shang_xiang",
+          "standard.huang_gai",
+          "standard.zhang_fei",
+          "standard.hua_tuo",
+          "standard.sun_quan",
+          "standard.lv_bu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "e5257a7e68e177dbcbae41e3de6bae9f86fb7731474044a33b401de7d7b5c472",
+      "trace_path": "standard-military-development-1228221.trace.json",
+      "unknown_kinds": {
+        "assist_response": 1
+      }
+    },
+    {
+      "seed": 1228222,
+      "game_id": "standard-military-development-1228222",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 206,
+        "turns_started": 35,
+        "actions_taken": 102,
+        "alive": [
+          1,
+          5,
+          8
+        ],
+        "victory": {
+          "side": "lord_side",
+          "winners": [
+            1,
+            5,
+            8
+          ],
+          "reason": "all_rebels_and_renegades_dead"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.gan_ning",
+        "standard.xia_hou_dun",
+        "standard.sun_shang_xiang",
+        "standard.lu_xun",
+        "standard.guo_jia",
+        "standard.zhou_yu",
+        "standard.diao_chan"
+      ],
+      "records": 3833,
+      "decisions": 295,
+      "draft": {
+        "game_id": "standard-military-development-1228222",
+        "seed": 1228222,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.zhen_ji",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.gan_ning",
+              "standard.da_qiao",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.gan_ning",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.zhen_ji",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.zhao_yun",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.lu_xun",
+              "standard.huang_gai",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.guo_jia",
+              "standard.ma_chao",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guo_jia",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.zhang_fei",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.diao_chan",
+              "standard.hua_tuo",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.diao_chan",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.gan_ning",
+          "standard.xia_hou_dun",
+          "standard.sun_shang_xiang",
+          "standard.lu_xun",
+          "standard.guo_jia",
+          "standard.zhou_yu",
+          "standard.diao_chan"
+        ],
+        "first_options": 8
+      },
+      "sha256": "eb6006ab8185ab875c8374785a69c7a61388a78c086781b90bbb9bac9e13f702",
+      "trace_path": "standard-military-development-1228222.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228223,
+      "game_id": "standard-military-development-1228223",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 105,
+        "turns_started": 18,
+        "actions_taken": 60,
+        "alive": [
+          2,
+          3,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            5,
+            6,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.cao_cao",
+        "standard.zhao_yun",
+        "standard.huang_gai",
+        "standard.ma_chao",
+        "standard.guan_yu",
+        "standard.lv_meng",
+        "standard.sun_quan"
+      ],
+      "records": 2004,
+      "decisions": 142,
+      "draft": {
+        "game_id": "standard-military-development-1228223",
+        "seed": 1228223,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.sun_quan",
+              "standard.guan_yu",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.cao_cao",
+              "standard.lv_bu",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.diao_chan",
+              "standard.zhang_fei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.huang_gai",
+              "standard.zhou_yu",
+              "standard.sun_shang_xiang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.ma_chao",
+              "standard.zhuge_liang",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.ma_chao",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.guan_yu",
+              "standard.da_qiao",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.lv_meng",
+              "standard.hua_tuo",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.sun_quan",
+              "standard.zhang_liao",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.cao_cao",
+          "standard.zhao_yun",
+          "standard.huang_gai",
+          "standard.ma_chao",
+          "standard.guan_yu",
+          "standard.lv_meng",
+          "standard.sun_quan"
+        ],
+        "first_options": 8
+      },
+      "sha256": "bf5ccb5cc9102245bff7e5d30c8b89c890aa21de2020a6ee03b9d8a9cb1f27ad",
+      "trace_path": "standard-military-development-1228223.trace.json",
+      "unknown_kinds": {
+        "assist_response": 3
+      }
+    },
+    {
+      "seed": 1228224,
+      "game_id": "standard-military-development-1228224",
+      "status": "capped",
+      "outcome": {
+        "status": "capped",
+        "stop_reason": "max_phases",
+        "phases_played": 384,
+        "turns_started": 66,
+        "actions_taken": 150,
+        "alive": [
+          1,
+          6
+        ],
+        "victory": null,
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.lv_bu",
+        "standard.xia_hou_dun",
+        "standard.lu_xun",
+        "standard.zhang_fei",
+        "standard.zhuge_liang",
+        "standard.lv_meng",
+        "standard.liu_bei"
+      ],
+      "records": 6068,
+      "decisions": 443,
+      "draft": {
+        "game_id": "standard-military-development-1228224",
+        "seed": 1228224,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.lv_bu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.lv_bu",
+              "standard.huang_yue_ying",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.diao_chan",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.lu_xun",
+              "standard.zhao_yun",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.zhen_ji",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.guo_jia",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.lv_meng",
+              "standard.sun_shang_xiang",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.liu_bei",
+              "standard.guan_yu",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.lv_bu",
+          "standard.xia_hou_dun",
+          "standard.lu_xun",
+          "standard.zhang_fei",
+          "standard.zhuge_liang",
+          "standard.lv_meng",
+          "standard.liu_bei"
+        ],
+        "first_options": 8
+      },
+      "sha256": "234a7ea87b1dd565f3f0597830d1ee9b128c26ed8e7455c00050b0851aba2d53",
+      "trace_path": "standard-military-development-1228224.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228225,
+      "game_id": "standard-military-development-1228225",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 86,
+        "turns_started": 15,
+        "actions_taken": 58,
+        "alive": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            6,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.zhen_ji",
+        "standard.zhang_liao",
+        "standard.lv_meng",
+        "standard.guan_yu",
+        "standard.huang_yue_ying",
+        "standard.huang_gai",
+        "standard.xu_chu"
+      ],
+      "records": 1938,
+      "decisions": 157,
+      "draft": {
+        "game_id": "standard-military-development-1228225",
+        "seed": 1228225,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.zhang_fei",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.hua_tuo",
+              "standard.sun_quan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhang_liao",
+              "standard.da_qiao",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_liao",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.lv_meng",
+              "standard.zhang_fei",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.guan_yu",
+              "standard.gan_ning",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.zhao_yun",
+              "standard.cao_cao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.huang_gai",
+              "standard.zhuge_liang",
+              "standard.sun_shang_xiang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.xu_chu",
+              "standard.diao_chan",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.zhen_ji",
+          "standard.zhang_liao",
+          "standard.lv_meng",
+          "standard.guan_yu",
+          "standard.huang_yue_ying",
+          "standard.huang_gai",
+          "standard.xu_chu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "2fd254d849220abe6db283f358baf507e7c6b41ad794329fba5cb840d9f22d7e",
+      "trace_path": "standard-military-development-1228225.trace.json",
+      "unknown_kinds": {
+        "assist_response": 5
+      }
+    },
+    {
+      "seed": 1228226,
+      "game_id": "standard-military-development-1228226",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 191,
+        "turns_started": 33,
+        "actions_taken": 87,
+        "alive": [
+          2,
+          4,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.lv_bu",
+        "standard.zhang_fei",
+        "standard.guan_yu",
+        "standard.ma_chao",
+        "standard.lv_meng",
+        "standard.xia_hou_dun",
+        "standard.sun_shang_xiang"
+      ],
+      "records": 3244,
+      "decisions": 209,
+      "draft": {
+        "game_id": "standard-military-development-1228226",
+        "seed": 1228226,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.zhou_yu",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.lv_bu",
+              "standard.zhao_yun",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.liu_bei",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.guan_yu",
+              "standard.zhang_liao",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.ma_chao",
+              "standard.lu_xun",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.ma_chao",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.lv_meng",
+              "standard.zhen_ji",
+              "standard.diao_chan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_meng",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.gan_ning",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.zhuge_liang",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.lv_bu",
+          "standard.zhang_fei",
+          "standard.guan_yu",
+          "standard.ma_chao",
+          "standard.lv_meng",
+          "standard.xia_hou_dun",
+          "standard.sun_shang_xiang"
+        ],
+        "first_options": 8
+      },
+      "sha256": "693bc6cc3619e074256491b4c7ab99a48c93c7c0f15d669cf471292476a80036",
+      "trace_path": "standard-military-development-1228226.trace.json",
+      "unknown_kinds": {
+        "store_card": 3,
+        "transfer_equipment": 3
+      }
+    },
+    {
+      "seed": 1228227,
+      "game_id": "standard-military-development-1228227",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 76,
+        "turns_started": 13,
+        "actions_taken": 50,
+        "alive": [
+          2,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            3,
+            6,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.zhen_ji",
+        "standard.zhang_fei",
+        "standard.cao_cao",
+        "standard.lv_bu",
+        "standard.huang_gai",
+        "standard.zhuge_liang",
+        "standard.zhao_yun"
+      ],
+      "records": 1804,
+      "decisions": 123,
+      "draft": {
+        "game_id": "standard-military-development-1228227",
+        "seed": 1228227,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.zhuge_liang",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.lu_xun",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.hua_tuo",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.cao_cao",
+              "standard.sun_shang_xiang",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.lv_bu",
+              "standard.si_ma_yi",
+              "standard.diao_chan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lv_bu",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.huang_gai",
+              "standard.xu_chu",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.xia_hou_dun",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.gan_ning",
+              "standard.sun_quan"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.zhen_ji",
+          "standard.zhang_fei",
+          "standard.cao_cao",
+          "standard.lv_bu",
+          "standard.huang_gai",
+          "standard.zhuge_liang",
+          "standard.zhao_yun"
+        ],
+        "first_options": 8
+      },
+      "sha256": "4009a50ae592f5755f294aa22ec5b388a5b66ce98229f03c56902df67a9d5c80",
+      "trace_path": "standard-military-development-1228227.trace.json",
+      "unknown_kinds": {
+        "assist_response": 4
+      }
+    },
+    {
+      "seed": 1228228,
+      "game_id": "standard-military-development-1228228",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 46,
+        "turns_started": 8,
+        "actions_taken": 32,
+        "alive": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            4,
+            5,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.liu_bei",
+        "standard.xu_chu",
+        "standard.zhang_liao",
+        "standard.si_ma_yi",
+        "standard.hua_tuo",
+        "standard.lu_xun",
+        "standard.da_qiao",
+        "standard.zhang_fei"
+      ],
+      "records": 1248,
+      "decisions": 86,
+      "draft": {
+        "game_id": "standard-military-development-1228228",
+        "seed": 1228228,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.liu_bei",
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.da_qiao",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.liu_bei",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.xu_chu",
+              "standard.xia_hou_dun",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xu_chu",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.zhang_liao",
+              "standard.sun_quan",
+              "standard.huang_gai"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_liao",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.zhen_ji",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.ma_chao",
+              "standard.zhao_yun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.lu_xun",
+              "standard.guan_yu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.da_qiao",
+              "standard.guo_jia",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.da_qiao",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.diao_chan",
+              "standard.zhuge_liang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.liu_bei",
+          "standard.xu_chu",
+          "standard.zhang_liao",
+          "standard.si_ma_yi",
+          "standard.hua_tuo",
+          "standard.lu_xun",
+          "standard.da_qiao",
+          "standard.zhang_fei"
+        ],
+        "first_options": 8
+      },
+      "sha256": "700b2b058df7c7ff44866566291727ba0592ca1c782babb490a79d29b959e479",
+      "trace_path": "standard-military-development-1228228.trace.json",
+      "unknown_kinds": {
+        "assist_response": 2
+      }
+    },
+    {
+      "seed": 1228229,
+      "game_id": "standard-military-development-1228229",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 87,
+        "turns_started": 15,
+        "actions_taken": 45,
+        "alive": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            3,
+            4,
+            7,
+            8
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.da_qiao",
+        "standard.cao_cao",
+        "standard.zhen_ji",
+        "standard.zhang_liao",
+        "standard.zhou_yu",
+        "standard.xia_hou_dun",
+        "standard.guan_yu"
+      ],
+      "records": 1764,
+      "decisions": 126,
+      "draft": {
+        "game_id": "standard-military-development-1228229",
+        "seed": 1228229,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.lv_meng",
+              "standard.huang_gai"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.da_qiao",
+              "standard.lv_bu",
+              "standard.hua_tuo"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.da_qiao",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.cao_cao",
+              "standard.diao_chan",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.zhang_fei",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhang_liao",
+              "standard.sun_shang_xiang",
+              "standard.lu_xun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_liao",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.zhou_yu",
+              "standard.xu_chu",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhou_yu",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.si_ma_yi",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.guan_yu",
+              "standard.zhuge_liang",
+              "standard.liu_bei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.guan_yu",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.da_qiao",
+          "standard.cao_cao",
+          "standard.zhen_ji",
+          "standard.zhang_liao",
+          "standard.zhou_yu",
+          "standard.xia_hou_dun",
+          "standard.guan_yu"
+        ],
+        "first_options": 8
+      },
+      "sha256": "3118d0ad1a858703d7a99acacc5c7052a38977594fea1a0270678640ec95bd7c",
+      "trace_path": "standard-military-development-1228229.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228230,
+      "game_id": "standard-military-development-1228230",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 247,
+        "turns_started": 43,
+        "actions_taken": 119,
+        "alive": [
+          1,
+          8
+        ],
+        "victory": {
+          "side": "lord_side",
+          "winners": [
+            1,
+            6,
+            8
+          ],
+          "reason": "all_rebels_and_renegades_dead"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.zhen_ji",
+        "standard.huang_gai",
+        "standard.cao_cao",
+        "standard.zhao_yun",
+        "standard.huang_yue_ying",
+        "standard.zhuge_liang",
+        "standard.si_ma_yi"
+      ],
+      "records": 3917,
+      "decisions": 302,
+      "draft": {
+        "game_id": "standard-military-development-1228230",
+        "seed": 1228230,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.cao_cao",
+              "standard.liu_bei",
+              "standard.sun_shang_xiang",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.lu_xun",
+              "standard.guan_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.huang_gai",
+              "standard.liu_bei",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.cao_cao",
+              "standard.zhou_yu",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.ma_chao",
+              "standard.lv_meng"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.huang_yue_ying",
+              "standard.hua_tuo",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_yue_ying",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhuge_liang",
+              "standard.guo_jia",
+              "standard.gan_ning"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhuge_liang",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.diao_chan",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.zhen_ji",
+          "standard.huang_gai",
+          "standard.cao_cao",
+          "standard.zhao_yun",
+          "standard.huang_yue_ying",
+          "standard.zhuge_liang",
+          "standard.si_ma_yi"
+        ],
+        "first_options": 8
+      },
+      "sha256": "5fb70f72fb8efc15250bbe9e8017e0e3840cd0aa05e1e45e474d4099871fc833",
+      "trace_path": "standard-military-development-1228230.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228231,
+      "game_id": "standard-military-development-1228231",
+      "status": "capped",
+      "outcome": {
+        "status": "capped",
+        "stop_reason": "max_phases",
+        "phases_played": 384,
+        "turns_started": 66,
+        "actions_taken": 146,
+        "alive": [
+          1,
+          2,
+          6
+        ],
+        "victory": null,
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.lu_xun",
+        "standard.cao_cao",
+        "standard.ma_chao",
+        "standard.zhao_yun",
+        "standard.xia_hou_dun",
+        "standard.sun_shang_xiang",
+        "standard.hua_tuo"
+      ],
+      "records": 5797,
+      "decisions": 353,
+      "draft": {
+        "game_id": "standard-military-development-1228231",
+        "seed": 1228231,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.huang_gai",
+              "standard.ma_chao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.lu_xun",
+              "standard.zhuge_liang",
+              "standard.si_ma_yi"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.lu_xun",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.cao_cao",
+              "standard.guan_yu",
+              "standard.huang_gai"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.cao_cao",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.ma_chao",
+              "standard.huang_yue_ying",
+              "standard.zhen_ji"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.ma_chao",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.gan_ning",
+              "standard.zhang_liao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.xia_hou_dun",
+              "standard.liu_bei",
+              "standard.xu_chu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.xia_hou_dun",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.sun_shang_xiang",
+              "standard.lv_bu",
+              "standard.zhou_yu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_shang_xiang",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.hua_tuo",
+              "standard.lv_meng",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.hua_tuo",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.lu_xun",
+          "standard.cao_cao",
+          "standard.ma_chao",
+          "standard.zhao_yun",
+          "standard.xia_hou_dun",
+          "standard.sun_shang_xiang",
+          "standard.hua_tuo"
+        ],
+        "first_options": 8
+      },
+      "sha256": "f4a2483c47c2410e0ff1156cb058f08d6919f9a75349fc6ceddf0478587ea700",
+      "trace_path": "standard-military-development-1228231.trace.json",
+      "unknown_kinds": {}
+    },
+    {
+      "seed": 1228232,
+      "game_id": "standard-military-development-1228232",
+      "status": "development-terminal",
+      "outcome": {
+        "status": "development-terminal",
+        "stop_reason": "identity_victory",
+        "phases_played": 89,
+        "turns_started": 16,
+        "actions_taken": 47,
+        "alive": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "victory": {
+          "side": "rebels",
+          "winners": [
+            2,
+            3,
+            5,
+            7
+          ],
+          "reason": "lord_dead_without_lone_renegade"
+        },
+        "draw": null
+      },
+      "general_ids": [
+        "standard.sun_quan",
+        "standard.huang_gai",
+        "standard.ma_chao",
+        "standard.si_ma_yi",
+        "standard.zhang_fei",
+        "standard.zhen_ji",
+        "standard.zhang_liao",
+        "standard.zhao_yun"
+      ],
+      "records": 1820,
+      "decisions": 134,
+      "draft": {
+        "game_id": "standard-military-development-1228232",
+        "seed": 1228232,
+        "status": "observed",
+        "choices": [
+          {
+            "seat": 1,
+            "seq": 21,
+            "decision_id": 1,
+            "offers": [
+              "standard.sun_quan",
+              "standard.liu_bei",
+              "standard.cao_cao",
+              "standard.huang_yue_ying",
+              "standard.sun_shang_xiang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.sun_quan",
+            "handle": "d1:r:0",
+            "assignment_seq": 22
+          },
+          {
+            "seat": 2,
+            "seq": 26,
+            "decision_id": 2,
+            "offers": [
+              "standard.huang_gai",
+              "standard.lv_meng",
+              "standard.lv_bu"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.huang_gai",
+            "handle": "d2:r:0",
+            "assignment_seq": 51
+          },
+          {
+            "seat": 3,
+            "seq": 30,
+            "decision_id": 3,
+            "offers": [
+              "standard.ma_chao",
+              "standard.lu_xun",
+              "standard.guo_jia"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.ma_chao",
+            "handle": "d3:r:0",
+            "assignment_seq": 52
+          },
+          {
+            "seat": 4,
+            "seq": 34,
+            "decision_id": 4,
+            "offers": [
+              "standard.si_ma_yi",
+              "standard.xu_chu",
+              "standard.sun_shang_xiang"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.si_ma_yi",
+            "handle": "d4:r:0",
+            "assignment_seq": 53
+          },
+          {
+            "seat": 5,
+            "seq": 38,
+            "decision_id": 5,
+            "offers": [
+              "standard.zhang_fei",
+              "standard.guan_yu",
+              "standard.xia_hou_dun"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_fei",
+            "handle": "d5:r:0",
+            "assignment_seq": 54
+          },
+          {
+            "seat": 6,
+            "seq": 42,
+            "decision_id": 6,
+            "offers": [
+              "standard.zhen_ji",
+              "standard.cao_cao",
+              "standard.liu_bei"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhen_ji",
+            "handle": "d6:r:0",
+            "assignment_seq": 55
+          },
+          {
+            "seat": 7,
+            "seq": 46,
+            "decision_id": 7,
+            "offers": [
+              "standard.zhang_liao",
+              "standard.zhuge_liang",
+              "standard.da_qiao"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhang_liao",
+            "handle": "d7:r:0",
+            "assignment_seq": 56
+          },
+          {
+            "seat": 8,
+            "seq": 50,
+            "decision_id": 8,
+            "offers": [
+              "standard.zhao_yun",
+              "standard.diao_chan",
+              "standard.huang_yue_ying"
+            ],
+            "selected_index": 0,
+            "general_id": "standard.zhao_yun",
+            "handle": "d8:r:0",
+            "assignment_seq": 57
+          }
+        ],
+        "general_ids": [
+          "standard.sun_quan",
+          "standard.huang_gai",
+          "standard.ma_chao",
+          "standard.si_ma_yi",
+          "standard.zhang_fei",
+          "standard.zhen_ji",
+          "standard.zhang_liao",
+          "standard.zhao_yun"
+        ],
+        "first_options": 8
+      },
+      "sha256": "6f92bed19942dc6985dfac7465bd6436196e5281c4084c20ff89d2db03e57a9e",
+      "trace_path": "standard-military-development-1228232.trace.json",
+      "unknown_kinds": {}
+    }
+  ]
+}

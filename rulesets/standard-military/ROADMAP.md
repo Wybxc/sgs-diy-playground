@@ -4,6 +4,7 @@
 
 **状态快照：2026-12-27。** 这不是实时的门禁结果；新提交后以实际 `uv run sgs-gate`、证据台账和 CI 为准。
 
+- [真实八人选将](../../experiments/results/reference_draft/README.md)已接入开发批量、重演和只读报告。32 局实际覆盖参考池 25 人，28 局正常结束、4 局触顶。256 席全选首项，100 次动作缺少策略语义。已登记[位置偏好对照](../../experiments/plans/reference_draft.md)，随后核查协助与宝物决策。
 - [S0 历史身份规则包](s0/STATUS.md)已冻结。发布时 `sgs-gate` 报告 `admitted`，131/131。规则准入范围与旧开发轨迹、策略研究以及未单独验证的新增内容分别记录。
 - [主动代价留出对照](../../experiments/results/voluntary_loss/README.md)显示，64 对中 41 对在高体力阶段已改变行动顺序，必须结合支付、摸牌与存活复核。此前的[防御协助](../../experiments/results/defensive_assistance/README.md)和[主动代付](../../experiments/results/trace_cases/declared_targets/README.md)分别暴露身份目标判断与无进展重试问题。
 - 下一步以同一生产解释器接入受门禁约束的八人批量、重演和证据报告。补齐生成策略对主动代付、协助自伤与公开目标的理解。以真实对局验收 MVP 后优先交付可从报告定位的图形化回放。

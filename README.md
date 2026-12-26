@@ -24,11 +24,11 @@ cd sgs-diy-playground
 uv sync
 ```
 
-运行八人开发对局、保存轨迹：
+从参考池私下选将，运行八人开发对局并保存轨迹。省略 `--draft --extension generals` 可保留无武将的调试模式。
 
 ```sh
 uv run python -m sgs.simulation.development_cli run \
-  --seed 7 --seed 8 --policy structured \
+  --seed 7 --seed 8 --extension generals --draft --policy belief \
   --max-phases 384 --max-actions 1000 \
   --trace-dir traces --summary traces/summary.json
 ```
@@ -44,10 +44,10 @@ uv run python -m sgs.simulation.development_cli analyze traces \
 
 ```sh
 uv run python -m sgs.simulation.development_cli replay \
-  traces/standard-military-development-7.trace.json
+  traces/standard-military-development-7.trace.json --extension generals
 ```
 
-更多用法（加载扩展、策略、指标、配对实验与决策检查）见 [实验使用指南](docs/experiments.md)。
+[第一批选将记录](experiments/results/reference_draft/README.md)说明如何发现菜单顺序对样本的影响。更多用法（加载扩展、策略、指标、配对实验与决策检查）见 [实验使用指南](docs/experiments.md)。
 
 [防御协助的配对实验](experiments/results/defensive_assistance/README.md)从一局反常支付出发，提供预先约定、64 对留出结果、原始轨迹和逐步定位。
 
