@@ -328,6 +328,19 @@ class BoundPlayer:
             raise RuleViolation(msg)
         return self._context.has_skill(self.id, SkillId(skill))
 
+    @property
+    def holds_current_grant(self) -> bool:
+        """Still holds the exact grant that entered this binding.
+
+        A replacement grant of the same skill has its own counters and marks.
+        Independent operations in the committed handler may still continue.
+        """
+
+        self._context._ensure_open()
+        return self.id == self._context.owner and self._context.has_skill_grant(
+            self.id, self.skill, self.instance
+        )
+
     def skill_available(self, skill: SkillId | str) -> bool:
         """Whether the selected content bundle defines ``skill`` by stable id."""
 

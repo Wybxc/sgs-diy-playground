@@ -1504,6 +1504,7 @@ class GameRuntime:
             instance=instance,
             name=name,
             value=value,
+            invocation=self.current_invocation_id,
             _origin=self._effect_origin,
         )
 
@@ -1520,6 +1521,7 @@ class GameRuntime:
             instance=instance,
             name=name,
             delta=delta,
+            invocation=self.current_invocation_id,
             _origin=self._effect_origin,
         )
 
@@ -1536,6 +1538,9 @@ class GameRuntime:
             current.instance,
         ) != (source.actor, source.skill, source.instance):
             raise ValueError("mark provenance must match the active skill invocation")
+        grant = self.state.grant_of(source.actor, source.instance)
+        if grant is None or grant.skill != source.skill:
+            raise ValueError(f"{source.skill} mark source grant {source.instance} was lost")
 
     def _sync_mark_source(self, key: tuple[PlayerId, str, str]) -> None:
         contributions = self.state.mark_contributions.get(key)
@@ -1702,6 +1707,7 @@ class GameRuntime:
             name=name,
             value=value,
             source=source,
+            invocation=self.current_invocation_id,
             _origin=self._effect_origin,
         )
 
@@ -1720,6 +1726,7 @@ class GameRuntime:
             name=name,
             delta=delta,
             source=source,
+            invocation=self.current_invocation_id,
             _origin=self._effect_origin,
         )
 

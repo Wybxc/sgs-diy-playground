@@ -131,7 +131,10 @@ class LiuBei(General):
             message="仁德：将手牌交给一名其他角色",
         )
         after = before + len(selected.cards)
-        await self.set_counter(_GIVEN_COUNTER, after)
+        # A move listener can take this grant away and even replace it.
+        # Keep the accepted gift's recovery, never restore a lost counter.
+        if self.holds_current_grant:
+            await self.set_counter(_GIVEN_COUNTER, after)
         if before < 2 and after > 1 and self.alive and self.hp < self.max_hp:
             await self.recover(self, 1, message="仁德：回复1点体力")
 

@@ -171,6 +171,13 @@ class _DomainQueryView:
         normalized = SkillId(skill)
         return any(grant.skill == normalized for grant in member.skills)
 
+    def has_skill_grant(self, player: PlayerId, skill: SkillId, instance: int) -> bool:
+        """Test this precise membership, including during an unfinished invocation."""
+
+        self._query_guard()
+        grant = self._query_state().grant_of(player, instance)
+        return grant is not None and grant.skill == skill
+
     def has_skill_definition(self, skill: SkillId | str) -> bool:
         """Whether the configured rule source defines ``skill`` by stable id."""
 

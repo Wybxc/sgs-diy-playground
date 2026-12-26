@@ -286,6 +286,25 @@ class RuleInterpreter:
                 trusted,
                 unwind,
             )
+        # A retained write cannot borrow another invocation's authority, even
+        # when the same grant re-enters a nested or later window.
+        if (
+            isinstance(effect, (SetCounterEffect, AddCounterEffect, SetMarkEffect, AddMarkEffect))
+            and effect.invocation != runtime.current_invocation_id
+        ):
+            raise RuleViolation("counter or mark write belongs to another invocation")
+        if isinstance(effect, (SetCounterEffect, AddCounterEffect)):
+            current = runtime.current_invocation
+            if current is not None:
+                if (effect.player, effect.instance) != (current.owner, current.instance):
+                    raise RuleViolation("counter owner must match the active skill grant")
+                grant = runtime.state.grant_of(effect.player, effect.instance)
+                if grant is None or grant.skill != current.skill:
+                    raise RuleViolation(
+                        f"{current.skill} counter {effect.name!r} lost grant {effect.instance}"
+                    )
+                if (effect.player, effect.instance, effect.name) in runtime.state.usage_scopes:
+                    raise RuleViolation(f"framework usage counter {effect.name!r} is read-only")
         if isinstance(effect, SetCounterEffect):
             return Immediate(
                 runtime.set_counter(effect.player, effect.instance, effect.name, effect.value)

@@ -74,6 +74,22 @@
 
 设计背景见 [一名武将一个类](adr/0002-general-as-a-class.md)、[领域操作](adr/0003-domain-operations-and-typed-settlement.md)、[技能上下文](adr/0004-skill-context-invocation-and-authoring-direction.md)和[统一 Effect 解释器](adr/0007-unified-effect-interpreter-cutover.md)。
 
+## 嵌套结算后的授予检查
+
+技能确认后的一次 `await` 可能触发其他规则。若下一步要保存属于本次授予的进度，先检查 `self.holds_current_grant`。同名技能被重新授予时，`self.has_skill(self.skill)` 仍为真，新实例有自己的进度。以[仁德](../generals/liu_bei.py)为例，交牌之后可以这样分开处理进度和已成立的收益。
+
+```python
+after = before + len(selected.cards)
+if self.holds_current_grant:
+    await self.set_counter("given", after)
+if before < 2 <= after and self.alive and self.hp < self.max_hp:
+    await self.recover(self, 1)
+```
+
+计数器属于当前持有者的实例，不能写给别人或覆盖已扣的框架限次。给其他角色的标记用 `set_mark` 或 `add_mark`，来源仍是本次授予。延后提交的写入会复查调用身份和来源实例。不要用授予检查包住所有后续结算。已经独立登记的效果由各自的期限控制。[生产反例](../tests/test_grant_write_lifetime.py)覆盖重获、跨调用和非法写入。
+
+同一时机立即重授自己的技能可能反复获得机会。`OncePerTurn()` 只限制一份授予。请给设计明确的停止条件。在八人开发局用 `--max-effects` 限定诊断步数，[反复重授样例](../tests/test_production_effect_budget.py)按截断保存，不计胜负。直接驱动测试程序也需主动设置 `run_rule_program(..., max_steps=...)` 或使用有限探针。
+
 ## 固定数量的视为材料
 
 先辨认技能要用多少张实体牌。规定恰好一张或两张时，可以写 `@skill.view_as(material_count=1)` 或 `@view_as(ID, "显示名", material_count=2)`。字段必须是正整数。编译后的 `SkillDef.view_as_capability` 保留数量，提供者返回的材料数不符时，在生成候选时报告技能 ID、牌名、预期与实际数量。未迁移的 `@skill.view_as()` 保留原行为。

@@ -14,11 +14,12 @@ from sgs.rules.authoring import (
     PHASE_START,
     BoundPlayer,
     General,
+    Skill,
     TriggerActivation,
     trigger,
 )
 from sgs.rules.identity import Role
-from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
+from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage, OncePerTurn
 from sgs.simulation.development_experiment import (
     ExperimentSpec,
     ExperimentVariant,
@@ -291,3 +292,56 @@ def test_effect_budget_cap_propagates_through_development_and_policy_experiments
     assert policy_report["status_totals"] == {"capped": 1}
     assert policy_aggregate["capped_stop_reasons"] == {"max_effects": 1}
     assert policy_aggregate["failed_runs"] == 0
+
+
+def test_same_window_grant_reentry_keeps_instance_limits_and_replays_as_capped() -> None:
+    """A new grant can join this timing. Replacing it forever is an author bug."""
+
+    class Quiet(General):
+        id = QUIET_GENERAL_ID
+        name = QUIET_GENERAL_NAME
+        faction = "test"
+        max_health = 4
+
+    class Reenter(General):
+        id = ENDLESS_GENERAL_ID
+        name = ENDLESS_GENERAL_NAME
+        faction = "test"
+        max_health = 4
+        loop = Skill("再授", id=ENDLESS)
+
+        @loop.trigger(
+            PHASE_START.where(lambda owner, event: event.actor == owner.id),
+            limit=OncePerTurn(),
+            activation=TriggerActivation.MANDATORY,
+        )
+        async def restart(self: BoundPlayer, event: Any) -> None:
+            await self.revoke_skill(self.instance)
+            assert not self.holds_current_grant
+            await self.grant_skill(ENDLESS)
+            assert self.has_skill(ENDLESS) and not self.holds_current_grant
+
+    content = _bundle(Reenter, Quiet)
+    config = DevelopmentConfig(
+        seed=406,
+        game_id="production-effect-budget-regrant",
+        max_phases=4,
+        max_actions=40,
+        max_effects=280,
+        roles=ROSTER,
+        generals=(ENDLESS_GENERAL_NAME,) + (QUIET_GENERAL_NAME,) * 7,
+    )
+    run = run_development_game(config, content=content)
+    assert run.status == "capped" and run.error is None
+    assert run.trace.outcome is not None and run.trace.final_state is not None
+    assert run.trace.outcome["stop_reason"] == "max_effects"
+    assert run.trace.outcome["victory"] is None and run.trace.outcome["draw"] is None
+    commits = [
+        r
+        for r in run.trace.records
+        if isinstance(r, InvocationRecord) and r.skill == ENDLESS and r.status == "committed"
+    ]
+    assert len({r.event_id for r in commits}) == 1 and commits[0].event_id is not None
+    assert len({r.instance for r in commits}) == len(commits) > 3
+    assert len(run.trace.final_state["counters"]) <= 1
+    assert run_development_game(config, content=content, replay=run.trace).trace == run.trace

@@ -5289,7 +5289,10 @@
         "sgs.rules.domain.interpreter:RuleInterpreter",
         "sgs.rules.domain.recovery:recover_health",
         "sgs.rules.standard_military.actions:generate_play_actions",
-        "sgs.rules.standard_military.actions:execute_play_action"
+        "sgs.rules.standard_military.actions:execute_play_action",
+        "sgs.rules.domain.player:BoundPlayer.holds_current_grant",
+        "sgs.rules.domain.context:RuleContext.has_skill_grant",
+        "sgs.engine.runtime:GameRuntime._forget_grant"
       ],
       "evidence_tests": [
         "tests/test_s0_reference_liu_bei_rende_evidence.py::test_rende_production_scenarios_match_independent_source_oracle",
@@ -5297,14 +5300,15 @@
         "tests/test_s0_reference_liu_bei_rende_evidence.py::test_rende_full_health_crossing_is_not_retroactively_healed",
         "tests/test_s0_reference_liu_bei_rende_evidence.py::test_rende_omitted_without_other_living_recipient_and_self_excluded",
         "tests/test_s0_reference_liu_bei_rende_evidence.py::test_give_hand_cards_action_revalidates_ownership_recipient_and_terminal",
-        "tests/test_s0_reference_liu_bei_rende_evidence.py::test_liubei_compiles_complete_rende_and_jijiang_definition"
+        "tests/test_s0_reference_liu_bei_rende_evidence.py::test_liubei_compiles_complete_rende_and_jijiang_definition",
+        "tests/test_grant_write_lifetime.py::test_rende_loses_its_grant_during_give_without_losing_the_committed_recovery"
       ],
-      "status": "pass_narrow",
-      "note": "Production active generation/execution through the compiled LiuBei class and production session exercises repeat activations, one-card and two-card gives, first 1->2 threshold crossing, full-health non-banking, new concrete play phase reset, living other-recipient filtering and atomic attributed movement. RendeObservation is independently derived from the selected clause and rejects mutations of every observed field; raw GiveHandCards negatives reject self, duplicate, stale, dead-recipient and terminal-closed transfers before movement.",
+      "status": "fixed_deviation",
+      "note": "Production active generation/execution through the compiled LiuBei class and production session exercises repeat activations, one-card and two-card gives, first 1->2 threshold crossing, full-health non-banking, new concrete play phase reset, living other-recipient filtering and atomic attributed movement. RendeObservation is independently derived from the selected clause and rejects mutations of every observed field; raw GiveHandCards negatives reject self, duplicate, stale, dead-recipient and terminal-closed transfers before movement. A nested transfer listener can replace the active grant. The accepted payment and recovery settle from the original invocation; the old counter cannot return or be credited to the new instance.",
       "remaining": [
         "Only standard/標 刘备 仁德 is covered; 界限突破/3V3 repeat-recipient/free-card and 國-標 threshold-three variants are excluded.",
         "Standard/標 刘备 激将 and the complete LiuBei general definition are covered by separate candidate reviews; this review remains narrow to 仁德.",
-        "Historical manifests remain candidate-not-locked and formal admission remains blocked at 0/130."
+        "The historical package still requires separate admission."
       ],
       "independent_expectations": [
         {
@@ -5328,17 +5332,25 @@
         {
           "id": "RDM1",
           "mutation": "heal on every give, miss the first 1->2 crossing, heal again after count 2, fail to reset in a new play phase, or bank a full-health crossing for later damage",
-          "violates": ["RD1", "RD3"]
+          "violates": [
+            "RD1",
+            "RD3"
+          ]
         },
         {
           "id": "RDM2",
           "mutation": "offer self or dead recipients, move zero cards, split a batch into fabricated single moves, or omit source-skill attribution",
-          "violates": ["RD2"]
+          "violates": [
+            "RD2"
+          ]
         },
         {
           "id": "RDM3",
           "mutation": "allow duplicate/stale/dead or post-terminal hand transfers to move cards",
-          "violates": ["RD2", "RD4"]
+          "violates": [
+            "RD2",
+            "RD4"
+          ]
         }
       ],
       "evidence_verification": {

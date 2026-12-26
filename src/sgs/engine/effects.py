@@ -246,6 +246,7 @@ class SetCounterEffect(Effect[int]):
     instance: int
     name: str
     value: int
+    invocation: InvocationId | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -255,6 +256,7 @@ class AddCounterEffect(Effect[int]):
     instance: int
     name: str
     delta: int
+    invocation: InvocationId | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -265,6 +267,7 @@ class SetMarkEffect(Effect[int]):
     name: str
     value: int
     source: MarkSource | None = None
+    invocation: InvocationId | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -277,6 +280,7 @@ class AddMarkEffect(Effect[int]):
     name: str
     delta: int
     source: MarkSource
+    invocation: InvocationId | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
