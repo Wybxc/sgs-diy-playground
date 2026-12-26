@@ -149,6 +149,20 @@ class TurnScheduler:
             self.current = job
             return job
 
+    def terminate_current_turn(self, job: ScheduledPhase) -> None:
+        """Discard pending jobs of this turn without creating phase-skip windows."""
+
+        if self.current != job or self._before_start_phase_id is not None:
+            raise RuntimeError("turn termination requires the current job outside phase selection")
+        self.current = None
+        pending = deque[ScheduledPhase]()
+        for other in self._queue:
+            if other.turn_id == job.turn_id:
+                self._skip_reasons.pop(other.phase_id, None)
+            else:
+                pending.append(other)
+        self._queue = pending
+
     def has_pending_phase_for_turn(self, turn_id: int) -> bool:
         """Whether an unconsumed queued phase still belongs to ``turn_id``."""
 

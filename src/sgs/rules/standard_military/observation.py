@@ -20,6 +20,7 @@ from functools import lru_cache
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import (
+    TURNED_OVER_MARK,
     GeneralCardView,
     Observation,
     PlayerView,
@@ -45,6 +46,7 @@ _PUBLIC_EVENT_TIMINGS = frozenset(
         "phase.draw_body",
         "phase.end",
         "phase.skipped",
+        "general.turned_over",
         "turn.after_start",
         "turn.before_end",
         "turn.end",
@@ -164,7 +166,11 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
             for (holder, namespace, name), value in sorted(state.marks.items())
             if holder == player.id
             and value != 0
-            and (namespace == SKILL_MARK_NAMESPACE or (namespace, name) in PUBLIC_LOSS_MARKS)
+            and (
+                namespace == SKILL_MARK_NAMESPACE
+                or (namespace, name) == TURNED_OVER_MARK
+                or (namespace, name) in PUBLIC_LOSS_MARKS
+            )
         )
         views.append(
             PlayerView(

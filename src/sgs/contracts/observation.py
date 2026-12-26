@@ -6,6 +6,10 @@ from typing import Literal
 from .cards import CardKind
 from .ids import CardId, PlayerId
 
+# A public status in identity play. Distinct from concealing an identity
+# or placing a physical card face down on a general.
+TURNED_OVER_MARK = ("general", "turned_over")
+
 OBSERVATION_SCHEMA_VERSION = "sgs.observation/4"
 
 
@@ -76,6 +80,13 @@ class PlayerView:
     on_general: tuple[GeneralCardView, ...] = ()
     beside_general: tuple[GeneralCardView, ...] = ()
     storage: tuple[StorageView, ...] = ()
+
+    @property
+    def turned_over(self) -> bool:
+        return any(
+            (mark.namespace, mark.name) == TURNED_OVER_MARK and mark.value == 1
+            for mark in self.public_marks
+        )
 
 
 @dataclass(frozen=True)

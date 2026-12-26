@@ -31,6 +31,14 @@ def _validate_mark_key(namespace: str, name: str) -> None:
         raise RuleViolation(msg)
 
 
+def _validate_writable_mark(namespace: str, name: str) -> None:
+    from sgs.contracts.observation import TURNED_OVER_MARK
+
+    _validate_mark_key(namespace, name)
+    if (namespace, name) == TURNED_OVER_MARK:
+        raise RuleViolation("orientation is a public status, use turn_over()")
+
+
 def _bound_context(target: BoundPlayer) -> object:
     from .player import BoundPlayer
     from .skill import ReadOnlySkillContext, SkillContext
@@ -84,7 +92,7 @@ def set_mark(
 
     from .skill import SkillContext
 
-    _validate_mark_key(namespace, name)
+    _validate_writable_mark(namespace, name)
     if isinstance(value, bool) or not isinstance(value, int):
         msg = "mark value must be an integer"
         raise RuleViolation(msg)
@@ -126,7 +134,7 @@ def add_mark(
 
     from .skill import SkillContext
 
-    _validate_mark_key(namespace, name)
+    _validate_writable_mark(namespace, name)
     if isinstance(delta, bool) or not isinstance(delta, int) or delta == 0:
         msg = "mark delta must be a non-zero integer"
         raise RuleViolation(msg)

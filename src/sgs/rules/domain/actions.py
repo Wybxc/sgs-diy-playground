@@ -1158,6 +1158,57 @@ class ReplaceJudgmentCard(Action[Card]):
 
 
 @dataclass(frozen=True, slots=True)
+class TurnOver(Action[None]):
+    """One physical change of orientation. A turn-start flip also records its boundary."""
+
+    player: PlayerId
+    terminating_turn: int | None = None
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        if settlement_is_closed(ctx._engine):
+            raise RuleViolation("turning over is closed after terminal settlement")
+        member = ctx._engine.state.players.get(self.player)
+        if member is None or not member.alive:
+            raise RuleViolation("turning over needs a living character")
+        if self.terminating_turn is not None and (
+            ctx.current_player != self.player
+            or ctx.turn_number != self.terminating_turn
+            or not ctx.is_turned_over(self.player)
+        ):
+            raise RuleViolation("turn-start restoration needs the current face-down character")
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = None if ctx is None else ctx._bound_source_skill()
+        return ActionView(
+            "turn_over",
+            (("player", int(self.player)), ("source_skill", None if skill is None else str(skill))),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> None:
+        from sgs.contracts.observation import TURNED_OVER_MARK
+
+        from .patterns import GENERAL_TURNED_OVER_EVENT
+
+        self._is_available(ctx)
+        down = not ctx.is_turned_over(self.player)
+        runtime = ctx._engine
+        name = runtime.state.players[self.player].name
+        await runtime.set_mark_effect(self.player, *TURNED_OVER_MARK, int(down))
+        await runtime.dispatch(
+            GENERAL_TURNED_OVER_EVENT,
+            actor=self.player,
+            targets=(self.player,),
+            source_skill=ctx._bound_source_skill(),
+            summary=f"{name} turns face {'down' if down else 'up'}",
+            payload={
+                "player": int(self.player),
+                "turned_over": down,
+                "terminating_turn": self.terminating_turn,
+            },
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class SkipCurrentPhase(Action[None]):
     """Skip the current turn phase during its open before-start window."""
 

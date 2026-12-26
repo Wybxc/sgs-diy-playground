@@ -29,6 +29,7 @@ from sgs.contracts.ids import PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import ScheduledPhase
 from sgs.rules.domain import RuleEffectEvent, RuleViolation
+from sgs.rules.domain.actions import TurnOver
 from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.domain.patterns import (
     DRAW_PHASE_BODY_EVENT,
@@ -206,6 +207,20 @@ async def run_game(
             RuleEffectEvent(TURN_END_EVENT, subject=player)
         )
 
+    async def restore_and_terminate(job: ScheduledPhase) -> None:
+        # Identity A.6, slot 5. The change itself can have nested consequences.
+        # Termination suppresses all later timing windows, including turn.end.
+        context = wrap_runtime_context(runtime)
+        await TurnOver(job.player, terminating_turn=job.turn_id).execute(context)
+        scheduler.terminate_current_turn(job)
+        ended_turns.add(job.turn_id)
+        # Duration boundaries still retire modifiers and temporary grants.
+        # Signalling an expiry condition never dispatches a trigger window.
+        for boundary in (TURN_BEFORE_END_EVENT, TURN_END_EVENT):
+            if identity_victory(runtime) is not None:
+                return
+            await context.signal_rule_event(RuleEffectEvent(boundary, subject=job.player))
+
     async def close_phase(player: PlayerId) -> None:
         # Expiry is a scope boundary. Departure finishes the pending window
         # without opening an otherwise omitted phase.end trigger window.
@@ -343,9 +358,13 @@ async def run_game(
         }
         if new_turn:
             turn_aborted = False
+            turn_context = wrap_runtime_context(runtime)
             for slot in TURN_AFTER_START_SLOTS:
                 if not _has_observable_trigger(runtime, TURN_AFTER_START_EVENT):
-                    break
+                    if slot > 5 or not turn_context.is_turned_over(job.player):
+                        break
+                    if slot < 5:
+                        continue
                 await runtime.dispatch(
                     TURN_AFTER_START_EVENT,
                     actor=job.player,
@@ -369,6 +388,10 @@ async def run_game(
                         victory,
                     )
                 if await finish_if_departed(job):
+                    turn_aborted = True
+                    break
+                if slot == 5 and turn_context.is_turned_over(job.player):
+                    await restore_and_terminate(job)
                     turn_aborted = True
                     break
             if turn_aborted:

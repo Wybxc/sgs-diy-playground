@@ -258,6 +258,19 @@ class BoundPlayer:
 
         return self._action_context().commit_skill()
 
+    @property
+    def turned_over(self) -> bool:
+        """Public general orientation, independent of cards placed on the general."""
+
+        return self._context.is_turned_over(self.id)
+
+    def turn_over(self) -> BoundAction[None]:
+        """Toggle this living character's orientation, publishing the change."""
+
+        from .actions import TurnOver
+
+        return TurnOver(self.id).bind(self._action_context())
+
     def skip_current_phase(self, *, message: str = "跳过当前阶段") -> BoundAction[None]:
         """Skip the phase whose before-start decision window is open."""
 

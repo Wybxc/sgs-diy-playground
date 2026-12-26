@@ -116,6 +116,12 @@ class _DomainQueryView:
             raise RuleViolation(msg)
         return int(runtime.phase_instance)
 
+    def is_turned_over(self, player: PlayerId) -> bool:
+        from sgs.contracts.observation import TURNED_OVER_MARK
+
+        self._query_guard()
+        return self._query_state().marks.get((player, *TURNED_OVER_MARK), 0) == 1
+
     def is_alive(self, player: PlayerId) -> bool:
         self._query_guard()
         return bool(self._query_state().players[player].alive)

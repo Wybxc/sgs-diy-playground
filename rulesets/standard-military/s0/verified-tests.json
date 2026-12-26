@@ -1,15 +1,15 @@
 {
   "schema": "sgs.s0.rule-test-evidence/1",
   "inputs": {
-    "src/sgs": "d10ad37f9deb4c1f7915907547ff47124c65ea6a1da9047d582e918b11437d84",
+    "src/sgs": "ee8811f7897e025379e7db677e03f9dfb65035858c8f3ace1b67751314e434e4",
     "generals": "f6b004be29bff827b80496e0ad27922047a153a7cc878ca5d859d06d9199e5bf",
-    "tests": "b698bd80003d89082baf0db9611ba3feb33832fceab4df23b718ebf9f80680f1",
-    "audit": "fd9dae5fc5e515fdf19650c5506ddb6b1668595482a8bbebafb114ddb83ba5d2",
+    "tests": "0112a5cddc8afcaf0b9bd1f4818768fd5a149bed782533ebdb6444cc62669986",
+    "audit": "0d574f9c52089aed22189384ffd53901358cf8434d44f3fa704463087de73041",
     "runner": "d1cbb424a880d44590a5c067cc18bf1adb5b16b9d6deb24a67cae8922de681a5"
   },
   "full_duty": {
-    "functions": 758,
-    "cases": 901
+    "functions": 764,
+    "cases": 907
   },
   "additional_review": {
     "functions": 138,
@@ -712,6 +712,12 @@
     "tests/test_s0_trigger_order_evidence.py::test_same_actor_same_priority_trigger_order_is_player_chosen",
     "tests/test_s0_trigger_order_evidence.py::test_same_timing_contract_matches_independent_oracle_and_mutations",
     "tests/test_s0_trigger_order_evidence.py::test_same_timing_newly_granted_trigger_respects_priority_ceiling",
+    "tests/test_s0_turn_over_evidence.py::test_cancel_pending_phases_discards_scheduled_skips_but_preserves_extra_turns",
+    "tests/test_s0_turn_over_evidence.py::test_flip_during_slot_four_retires_both_scopes_without_end_or_skip_events",
+    "tests/test_s0_turn_over_evidence.py::test_identity_turn_terminates_after_restoration_even_without_slot_listeners",
+    "tests/test_s0_turn_over_evidence.py::test_nested_flip_before_slot_five_rechecks_actual_state",
+    "tests/test_s0_turn_over_evidence.py::test_restoration_terminates_only_the_current_extra_turn",
+    "tests/test_s0_turn_over_evidence.py::test_unavailable_after_death_and_saved_action_revalidates_before_mutation",
     "tests/test_s0_turn_phase_evidence.py::test_departed_current_player_closes_turn_after_current_event_before_next_turn",
     "tests/test_s0_turn_phase_evidence.py::test_guo_jia_yi_ji_observes_a_departed_current_players_turn_end_once",
     "tests/test_s0_turn_phase_evidence.py::test_living_turn_matches_independent_six_phase_and_turn_end_order",

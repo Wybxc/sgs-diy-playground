@@ -239,6 +239,10 @@ DAMAGE_CAUSED_AFTER: EventPattern[Damage] = EventPattern(
     DamageTiming.CAUSED_AFTER.value, _decode_after
 )
 DAMAGE_SETTLED: EventPattern[Damage] = EventPattern(DamageTiming.SETTLED.value, _decode_after)
+GENERAL_TURNED_OVER_EVENT = "general.turned_over"
+GENERAL_TURNED_OVER: EventPattern[GameEvent] = EventPattern(
+    GENERAL_TURNED_OVER_EVENT, _decode_event
+)
 # Phase lifecycle windows carry the public phase event itself for predicates.
 PHASE_BEFORE_START: EventPattern[GameEvent] = EventPattern("phase.before_start", _decode_event)
 PHASE_START: EventPattern[GameEvent] = EventPattern("phase.start", _decode_event)
@@ -349,6 +353,8 @@ __all__ = [
     "DYING_RESPONSE_EVENT",
     "DYING_SETTLED",
     "DYING_SETTLED_EVENT",
+    "GENERAL_TURNED_OVER",
+    "GENERAL_TURNED_OVER_EVENT",
     "HEALTH_CHANGED",
     "JUDGMENT_BEFORE_RESULT",
     "JUDGMENT_RESULT",

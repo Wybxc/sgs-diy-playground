@@ -125,6 +125,14 @@ def convert(self: BoundPlayer, use: str) -> tuple[VirtualCard, ...]:
 
 [原创技能的迁移记录](proposals/author-workflow.md#第一组迁移)保留旧候选的相对顺序。谋刺先枚举装备区再枚举 `self.view_as_hand`。胜论按花色分组后用 `itertools.combinations` 枚举二元组。转授后由接收者生成自己的材料，授予者没有代为读取的权限。
 
+## 武将翻面
+
+在技能里读取 `target.turned_over`，用 `await target.turn_over()` 翻转一次。动作执行时重新检查角色仍在场，翻面后可触发 `GENERAL_TURNED_OVER`。若有嵌套翻转，事件的 `payload["turned_over"]` 记录当次结果，恢复执行后须重新读取角色的即时状态。朝向会保留到下一次翻面，赋予翻面能力的技能被移除不会撤销它。
+
+策略从合法观察的 `PlayerView.turned_over` 读取公开朝向。该状态不会揭示手牌、身份或武将牌上暗置的牌。请勿用技能标记模拟翻面，`general/turned_over` 由规则管理。回合开始第 5 个时点检查背面状态，翻回后直接终止该回合，保留其他排队回合。此时不会触发 `TURN_END`，本回合持续效果仍清理。
+
+[生产示例与边界测试](../tests/test_s0_turn_over_evidence.py)包括触发翻面、嵌套再次翻转和额外回合。观察器只依赖事件 ID、父 ID 和当次负载，嵌套调用可能先于外层结束。
+
 ## 武将牌上与牌旁
 
 已有场景见[印吏生产测试](../tests/test_general_cards.py)。技能提交后，可将发动者当前的手牌放到绑定角色的武将牌上。指定 `beside=True` 改放在牌旁。调用对象指明持有者，放置来源从当前技能实例绑定。以下片段假定已经有一张合法选中的手牌 `card`，且本次发动已提交。
