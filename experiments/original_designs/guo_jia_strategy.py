@@ -7,8 +7,8 @@ at runtime therefore adds or removes associated estimates automatically.
 
 from __future__ import annotations
 
-from experiments.original_designs.guo_jia import SHENG_LUN, YI_JI
 from sgs.contracts.action import UseActiveActionView
+from sgs.contracts.ids import SkillId
 from sgs.strategy.cognition import (
     ActionValueQuery,
     CognitionContext,
@@ -18,6 +18,11 @@ from sgs.strategy.cognition import (
     PlayerAssessmentQuery,
 )
 from sgs.strategy.content import StrategyPackage
+
+# Public references only. The strategy can be loaded without importing the rules.
+GENERAL_ID = "diy.user_design.guo_jia"
+SHENG_LUN = SkillId(f"{GENERAL_ID}.sheng_lun")
+YI_JI = SkillId(f"{GENERAL_ID}.yi_ji")
 
 
 def _sheng_lun_cognition(
@@ -82,7 +87,7 @@ YI_JI_COGNITION = CognitionContribution(
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.guo-jia.strategy",
-    version="2",
+    version="3",
     cognition=(SHENG_LUN_COGNITION, YI_JI_COGNITION),
 )
 

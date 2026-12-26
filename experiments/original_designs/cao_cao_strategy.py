@@ -8,10 +8,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from experiments.original_designs.cao_cao import MOU_CI, CaoCao
 from sgs.contracts.action import UseCardActionView
 from sgs.contracts.cards import CardKind
-from sgs.contracts.ids import PlayerId
+from sgs.contracts.ids import PlayerId, SkillId
 from sgs.strategy.cognition import (
     CardValueQuery,
     CognitionContext,
@@ -26,6 +25,10 @@ from sgs.strategy.cognition import (
 from sgs.strategy.content import RecommendedPolicy, StrategyBundle, StrategyPackage
 from sgs.strategy.policies.belief import BeliefStructuredPolicy
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
+
+# Public references only. The strategy can be loaded without importing the rules.
+GENERAL_ID = "diy.user_design.cao_cao"
+MOU_CI = SkillId(f"{GENERAL_ID}.mou_ci")
 
 _SLASH = "杀"
 
@@ -171,11 +174,11 @@ class CaoCaoRecommendedPolicy(BeliefStructuredPolicy):
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.cao-cao.strategy",
-    version="6",
+    version="7",
     cognition=(MOU_CI_COGNITION,),
     recommended_policies=(
         RecommendedPolicy(
-            general_id=CaoCao.id,
+            general_id=GENERAL_ID,
             policy_id=CaoCaoRecommendedPolicy.policy_id,
             version="6",
             factory=CaoCaoRecommendedPolicy,

@@ -2,7 +2,7 @@
   "schema": "sgs.coverage-ledger/2",
   "ruleset": "standard-military",
   "catalog_digest": "4c33389ecc6936cb033f30eac54d6c9411fbbea00027b96f263e4cb05c2710b4",
-  "verified_tests_digest": "f23468c8dee5be86c9d1168b63c6128316162a66871ca3e6d810dd1cf8ebd8d0",
+  "verified_tests_digest": "113f85d9556ca23bc9fd2ae3c23696ba5b11455e3115e589d7083da2563b9323",
   "entries": [
     {
       "requirement": "card-rule:桃园结义",

@@ -10,14 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from experiments.original_designs.dong_zhuo import (
-    BAO_XI,
-    BENG_HUAI,
-    JIAN_JI,
-    RU_JING,
-    DongZhuo,
-)
 from sgs.contracts.action import UseCardActionView
+from sgs.contracts.ids import SkillId
 from sgs.strategy.cognition import (
     CognitionContext,
     CognitionContribution,
@@ -31,6 +25,13 @@ from sgs.strategy.content import RecommendedPolicy, StrategyBundle, StrategyPack
 from sgs.strategy.policies.belief import BeliefStructuredPolicy
 from sgs.strategy.threat import target_relation_direction
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
+
+# Public references only. The strategy can be loaded without importing the rules.
+GENERAL_ID = "diy.user_design.dong_zhuo"
+BAO_XI = SkillId(f"{GENERAL_ID}.bao_xi")
+BENG_HUAI = SkillId(f"{GENERAL_ID}.beng_huai")
+JIAN_JI = SkillId(f"{GENERAL_ID}.jian_ji")
+RU_JING = SkillId(f"{GENERAL_ID}.ru_jing")
 
 
 def _jian_ji_cognition(
@@ -93,7 +94,7 @@ def _dong_zhuo_cross_skill_cognition(
 
     if not isinstance(query, PlayerAssessmentQuery) or query.dimension != "growth":
         return None
-    if not context.has_general(query.player, DongZhuo.id):
+    if not context.has_general(query.player, GENERAL_ID):
         return None
     view = context.player(query.player)
     if view is None or not view.alive:
@@ -124,7 +125,7 @@ def _dong_zhuo_cross_skill_cognition(
 DONG_ZHUO_CROSS_SKILL_COGNITION = CognitionContribution.for_general(
     contribution_id="diy.user_design.dong_zhuo.cross_skill.cognition",
     version="1",
-    general_id=DongZhuo.id,
+    general_id=GENERAL_ID,
     evaluate=_dong_zhuo_cross_skill_cognition,
 )
 
@@ -168,11 +169,11 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.dong-zhuo.strategy",
-    version="4",
+    version="5",
     cognition=(JIAN_JI_COGNITION, DONG_ZHUO_CROSS_SKILL_COGNITION),
     recommended_policies=(
         RecommendedPolicy(
-            general_id=DongZhuo.id,
+            general_id=GENERAL_ID,
             policy_id=DongZhuoRecommendedPolicy.policy_id,
             version="4",
             factory=DongZhuoRecommendedPolicy,

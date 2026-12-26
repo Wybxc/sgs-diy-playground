@@ -19,7 +19,7 @@ uv run sgs-replay "$d/1227905.trace.json.gz" --index "$d/supervision.json.gz" \
 
 ## 再现路径
 
-[监督索引](supervision.json.gz)保存种子、完整 worker 参数、策略详情和摘要。[同档分析](analysis.json.gz)含 `first_play` 追加指标。按 `cbb55f2` 的实现核对两局确定性重演和 provenance，重新分析所得 JSON 与归档逐字节一致。超时由宿主实际调度决定。选用新的目录，并在仓库根目录运行。
+[监督索引](supervision.json.gz)保存种子、完整 worker 参数、策略详情和摘要。[同档分析](analysis.json.gz)含 `first_play` 追加指标。按 `cbb55f2` 的实现核对两局确定性重演和 provenance，重新分析所得 JSON 与归档逐字节一致。超时由宿主实际调度决定。在该版本仓库根目录使用新的输出目录。后续示例策略的[独立加载迁移](../../../docs/authoring.md#让规则和策略包可以分别搬运)会改变包指纹。离线阅读上面的原始档案无需切换版本。
 
 ```sh
 out=/tmp/sgs-support-example

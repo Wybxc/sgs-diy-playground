@@ -191,7 +191,7 @@ def _select_card(name: str, *, zone: str, intent: str = "discard") -> ActionView
 def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
 
-    assert "diy.user-design.cao-cao.strategy==6#" in bundle.version
+    assert "diy.user-design.cao-cao.strategy==7#" in bundle.version
     assert len(bundle.fingerprint) == 64
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
@@ -247,7 +247,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         fallback=structured_policy_factory,
     )("bound-recommendation", P1, 1)
     assert other_bound.version != bound.version
-    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "6"
+    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "7"
 
 
 def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> None:

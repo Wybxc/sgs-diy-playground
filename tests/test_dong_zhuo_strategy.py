@@ -100,7 +100,7 @@ def _slash(*, user: PlayerId, target: PlayerId) -> UseCardActionView:
 def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([DONG_STRATEGY_SOURCE])
 
-    assert "diy.user-design.dong-zhuo.strategy==4#" in bundle.version
+    assert "diy.user-design.dong-zhuo.strategy==5#" in bundle.version
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
         {
