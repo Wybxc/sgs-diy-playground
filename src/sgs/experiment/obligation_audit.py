@@ -26,6 +26,7 @@ from .admission import (
     evaluate_s0_workspace,
     load_candidate_catalog,
 )
+from .rule_evidence import SELECTOR
 
 AUDIT_POLICY_SCHEMA = "sgs.s0.obligation-audit-policy/3"
 AUDIT_REPORT_SCHEMA = "sgs.s0.obligation-audit-report/3"
@@ -149,16 +150,11 @@ _TEST_FUNCTION_CACHE: dict[Path, set[str]] = {}
 
 
 def _test_node_exists(node: str) -> bool:
-    path_part, separator, function_part = node.partition("::")
-    if (
-        not separator
-        or "::" in function_part
-        or not path_part.startswith("tests/test_")
-        or not path_part.endswith(".py")
-        or not function_part
-    ):
+    # Verify whole test functions. A parameter suffix must not turn one
+    # passing input into evidence for an entire declared scenario family.
+    if not SELECTOR.fullmatch(node):
         return False
-    function_name = function_part.split("[", 1)[0].split(".", 1)[0]
+    path_part, function_name = node.split("::")
     test_path = _REPO_ROOT / path_part
     if not test_path.is_file():
         return False
@@ -647,7 +643,7 @@ def _readiness(
 
 
 def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
-    """Compile the audited 130-obligation map without changing formal coverage."""
+    """Compile the audited obligation map without changing formal coverage."""
 
     s0_dir = s0_dir.resolve()
     policy_path = s0_dir / "obligation-audit.json"
@@ -1179,7 +1175,7 @@ def _write_outputs(
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sgs-rules-audit",
-        description="Validate and summarize the 130-obligation rules-audit map.",
+        description="Validate and summarize the complete rules-audit map.",
     )
     parser.add_argument(
         "--s0-dir",

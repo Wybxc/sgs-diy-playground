@@ -82,13 +82,15 @@ uv run python -m sgs.simulation.development_cli replay \
 ## 开发与规则验证
 
 ```sh
-uv run pytest
+uv run python -m experiments.verify_rule_evidence --check
 uv run ty check
 uv run ruff check .
 uv run ruff format --check .
 uv run sgs-rules-audit --check
 uv run sgs-gate
 ```
+
+上述验证命令运行完整 pytest 套件并核对审查用例的实际执行。日常开发可用 `uv run pytest`。代码变更如何更新验证记录见[规则测试证据](docs/coverage-gate.md#运行证据)。
 
 正式规则集尚未冻结时，`sgs-gate` 返回 `blocked` 是预期行为，不代表开发对局不能运行。
 

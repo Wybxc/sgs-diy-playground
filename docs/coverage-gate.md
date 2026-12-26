@@ -4,6 +4,19 @@
 
 配套的[义务审阅映射](../rulesets/standard-military/s0/obligation-audit.md)由 `src/sgs/experiment/obligation_audit.py` 生成，CLI：`uv run sgs-rules-audit --check`，测试：`tests/test_s0_obligation_audit.py`。它把全部 131 项映射到分组依赖、来源定位、独立条件、共享规范解释、候选证据、生产符号与全责测试，并绑定相关源码摘要。规范解释的 `confirmed`／`provisional`／`ambiguous` 状态记录声明版本的来源依据、例外、结构化来源交叉核对（跨章节、原文示例、独立来源或版本差异）、竞争解释与最小区分场景；生产观察放在单独的 `conformance_checks` 中，不能充当来源忠实度的核对。`confirmed` 至少要有一条非“实现符合性”的来源核对锚点和一个区分不同解释的关键案例，且不得保留未决歧义或矛盾核对；`ready_for_freeze` 还要求生产证据完整，但只表示单项可提交冻结审阅，**不写入覆盖台账，也不改变正式门禁**。该机制约束抽取规范和验证证据是否分离，不把人工语义审阅或模型共识变成正确性证明。
 
+## 运行证据
+
+[验证器](../experiments/verify_rule_evidence.py)从全责节点与全部候选审查引用取并集，保留跨义务复用。只接受完整的模块级 pytest 测试函数。对每个参数实例，按序检查准备、执行和清理各通过恰好一次。缺少函数、重复收集、筛选、跳过、预期失败或意外通过都不能形成对应证据。验证运行整个 `tests/`，任一测试失败都会中止。
+
+```sh
+uv run sgs-rules-audit --check
+uv run python -m experiments.verify_rule_evidence --check
+```
+
+变更后先核对实现、来源、反例和测试。若审阅映射需要更新，运行 `uv run sgs-rules-audit --write` 并复查差异。使用 `uv run python -m experiments.verify_rule_evidence --write` 执行全量验证，成功后才原子替换[参数实例记录](../rulesets/standard-military/s0/verified-tests.json)。检查新增及消失的用例再提交。该命令没有选例、填写通过数或跳过执行的选项。
+
+[输入摘要](../src/sgs/experiment/rule_evidence.py)涵盖 `src/sgs`、`generals`、`tests` 的 Python 源文件及验证器、工程配置、依赖锁、候选清单、审查映射和义务规范。执行前后必须一致。生成的审计报告与冻结输出不反向参与摘要。记录不写机器路径、时间或自造的 CI 状态。CI 在 3.12、3.13 上各自重新执行并核对完整的参数列表。静态摘要不能证明某人曾实际运行测试，提交的运行记录也不自动赋予正式覆盖，仍需检查 CI 与语义裁决。
+
 ## 当前事实
 
 历史目标清单 `cards.target.json` 是 44 个牌名的来源。`cards.candidate.json` 保留为前 160 张逐项对照。加载器校验目标行的有序摘要，防止缺牌、错名、换面或换序仍通过旧台账。下方旧批次中的 130 是当时的范围。

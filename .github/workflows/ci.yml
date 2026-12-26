@@ -25,7 +25,8 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked --all-groups
-      - run: uv run pytest
+      - name: Run the entire test suite and compare executed S0 cases
+        run: uv run python -m experiments.verify_rule_evidence --check
       - run: uv run ty check
       - run: uv run ruff check
       - run: uv run ruff format --check
