@@ -274,7 +274,7 @@ def test_nonterminal_death_cleans_then_rewards_before_death_after_event() -> Non
         event
         for event in events
         if event.timing == "cards_moved"
-        and event.payload.get("reason") == "死亡角色弃置手牌、装备区与判定区牌"
+        and event.payload.get("reason") == "离场时同时处理角色的牌和标记"
     )
     reward = next(event for event in events if event.timing == "cards_drawn")
     revealed = next(event for event in events if event.timing == IDENTITY_DEATH_EVENT)

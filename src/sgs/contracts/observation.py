@@ -6,7 +6,7 @@ from typing import Literal
 from .cards import CardKind
 from .ids import CardId, PlayerId
 
-OBSERVATION_SCHEMA_VERSION = "sgs.observation/2"
+OBSERVATION_SCHEMA_VERSION = "sgs.observation/3"
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,15 @@ class VisibleMark:
     namespace: str
     name: str
     value: int
+
+
+@dataclass(frozen=True, slots=True)
+class GeneralCardView:
+    """Public designation and orientation. Only the holder sees a closed face."""
+
+    label: str | None
+    face_down: bool
+    card: VisibleCard | None
 
 
 @dataclass(frozen=True)
@@ -55,6 +64,8 @@ class PlayerView:
     This is an opaque app-defined identifier, never a localized general name.
     Unassigned seats and generic test fixtures leave it as ``None``.
     """
+    on_general: tuple[GeneralCardView, ...] = ()
+    beside_general: tuple[GeneralCardView, ...] = ()
 
 
 @dataclass(frozen=True)

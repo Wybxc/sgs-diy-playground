@@ -72,6 +72,23 @@
 
 设计背景见 [一名武将一个类](adr/0002-general-as-a-class.md)、[领域操作](adr/0003-domain-operations-and-typed-settlement.md)、[技能上下文](adr/0004-skill-context-invocation-and-authoring-direction.md)和[统一 Effect 解释器](adr/0007-unified-effect-interpreter-cutover.md)。
 
+## 武将牌上与牌旁
+
+已有场景见[印吏生产测试](../tests/test_general_cards.py)。技能提交后，可将发动者当前的手牌放到绑定角色的武将牌上。指定 `beside=True` 改放在牌旁。调用对象指明持有者，放置来源从当前技能实例绑定。以下片段假定已经有一张合法选中的手牌 `card`，且本次发动已提交。
+
+```python
+await self.place_general_cards(card, label="印", face_down=True)
+# 后续在另一个已提交技能内，读同一持有者的同名牌
+seals = self.general_cards("印")
+if seals:
+    await self.take_general_cards(seals[0], label="印")
+```
+
+- `self.player(target).place_general_cards(card, label="约", beside=True)` 将发动者的手牌放在目标牌旁。默认正面。名称作为公开规则事实，不要把秘密内容拼进名称或提示。
+- `take_general_cards` 令持有者收回手牌，`discard_general_cards` 移到弃牌堆。三种动作接受一张牌或非空元组，可先 `.available()`，执行时再核对。取回、弃置时传入技能要求的 `label` 和 `beside`。移出后名称与朝向立即消失。
+- 同一持有者的技能可读取在指定位置的所有同名牌。丢失一个技能实例时仅清理由它放在自己武将牌上的牌。同名授予各自独立，牌旁保留。持有者离场时两处均清理。不得用标记模拟实体牌或用手牌数量推断置牌。
+- 规则查询是受信入口，能读到扣牌，调用结束即关闭。策略只读 `PlayerView.on_general` 和 `beside_general` 中的 `GeneralCardView`。扣牌对持有者以外的观察者只有公开名称和朝向，`card` 为 `None`。判断是否可见请直接检查 `card`。分析师 trace 含所有实体 ID。
+
 ## 定义策略
 
 策略扩展导出 `SGS_STRATEGY: StrategyPackage`：

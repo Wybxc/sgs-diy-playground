@@ -531,7 +531,7 @@ def _run_death_case(
         event
         for event in events
         if event.timing == "cards_moved"
-        and event.payload.get("reason") == "死亡角色弃置手牌、装备区与判定区牌"
+        and event.payload.get("reason") == "离场时同时处理角色的牌和标记"
     ]
     forced = payload.get("forced_discard")
     forced_player = (

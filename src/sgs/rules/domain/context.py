@@ -334,6 +334,25 @@ class _DomainQueryView:
         self._query_guard()
         return self._query_state().cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
 
+    def general_cards(
+        self, player: PlayerId, label: str | None = None, *, beside: bool = False
+    ) -> tuple[CardId, ...]:
+        """Trusted rule query. Names belong to this holder and zone, across grants."""
+        from sgs.engine.state import ZoneKind, ZoneRef
+
+        self._query_guard()
+        if type(beside) is not bool or (
+            label is not None and (not isinstance(label, str) or not label.strip())
+        ):
+            raise RuleViolation("invalid general card query")
+        state = self._query_state()
+        zone = ZoneRef(ZoneKind.BESIDE if beside else ZoneKind.GENERAL, player)
+        return tuple(
+            card
+            for card in state.cards_in(zone)
+            if label is None or state.general_placements[card].label == label
+        )
+
     def judge_zone(self, player: PlayerId) -> tuple[CardId, ...]:
         """Return cards in this player's judgment area as a trusted read."""
 

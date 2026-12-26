@@ -30,13 +30,13 @@ from sgs.engine.effects import (
     ChangeHealthEffect,
     ChangeMaxHealthEffect,
     Choose,
-    ClearDepartedMarksEffect,
     DispatchCardMoveEffect,
     DispatchEffect,
     DrawCardsEffect,
     GrantSkillEffect,
     InsertExtraTurnEffect,
     InvokeHandlerEffect,
+    LeaveFieldEffect,
     MoveCardsEffect,
     RandomInt,
     RecordDeclinedInvocationEffect,
@@ -96,7 +96,8 @@ from .effects import (
     UseCardEffect,
 )
 from .errors import RuleViolation
-from .ruleeffects import ExpireSkillGrant, rule_effect_ledger
+from .general_cards import GeneralCardTransfer
+from .ruleeffects import ExpireSkillGrant, RuleEffect, rule_effect_ledger
 from .vitality import HEALTH_CHANGED_EVENT
 
 _TRUSTED_ACTION_TYPES = frozenset(
@@ -106,6 +107,7 @@ _TRUSTED_ACTION_TYPES = frozenset(
         DiscardHandCards,
         DiscardSelectedCards,
         DrawCards,
+        GeneralCardTransfer,
         GiveHandCards,
         GiveViewedCards,
         Judge,
@@ -275,8 +277,13 @@ class RuleInterpreter:
                 raise
             return Immediate(instance)
         if isinstance(effect, RevokeSkillEffect):
-            runtime.revoke_skill(effect.player, effect.instance, reason=effect.reason)
-            return Immediate(None)
+            return Delegate(
+                runtime._run_revoke_skills(
+                    ((effect.player, effect.instance),), reason=effect.reason
+                ),
+                trusted,
+                unwind,
+            )
         if isinstance(effect, SetCounterEffect):
             return Immediate(
                 runtime.set_counter(effect.player, effect.instance, effect.name, effect.value)
@@ -311,12 +318,8 @@ class RuleInterpreter:
                 )
             except ValueError as error:
                 raise RuleViolation(str(error)) from error
-        if isinstance(effect, ClearDepartedMarksEffect):
-            try:
-                runtime.clear_departed_marks(effect.actor)
-            except ValueError as error:
-                raise RuleViolation(str(error)) from error
-            return Immediate(None)
+        if isinstance(effect, LeaveFieldEffect):
+            return Delegate(runtime._run_leave_field(effect), trusted, unwind)
         if isinstance(effect, SetPhaseContextEffect):
             runtime.set_phase_context(effect.turn_number, effect.player, effect.phase)
             return Immediate(None)
@@ -363,21 +366,40 @@ class RuleInterpreter:
                 )
             except ValueError as error:
                 raise RuleViolation(str(error)) from error
-        if isinstance(effect, RevokeRuleEffect):
+        if isinstance(effect, (RevokeRuleEffect, SignalRuleEventEffect)):
             try:
-                rule_effect_ledger(runtime).revoke(effect.effect)
+                if isinstance(effect, RevokeRuleEffect):
+                    rule_effect_ledger(runtime).revoke(effect.effect)
+                    revoked = (effect.effect,)
+                    result = None
+                else:
+                    revoked = rule_effect_ledger(runtime).signal(effect.event)
+                    result = revoked
             except ValueError as error:
                 raise RuleViolation(str(error)) from error
-            return Immediate(None)
-        if isinstance(effect, SignalRuleEventEffect):
-            try:
-                return Immediate(rule_effect_ledger(runtime).signal(effect.event))
-            except ValueError as error:
-                raise RuleViolation(str(error)) from error
+            expired = tuple(
+                (item.subject, item.modifier.instance)
+                for item in revoked
+                if isinstance(item.modifier, ExpireSkillGrant)
+                and (grant := runtime.state.grant_of(item.subject, item.modifier.instance))
+                is not None
+                and grant.skill == item.modifier.skill
+            )
+            if expired:
+                return Delegate(self._expire_grants(expired, result), trusted, unwind)
+            return Immediate(result)
         if isinstance(effect, TerminateGameEffect):
             runtime.terminate(effect.outcome)
         msg = f"rule interpreter does not accept {type(effect).__name__}"
         raise UnhandledEffectError(msg)
+
+    async def _expire_grants(
+        self, grants: tuple[tuple[PlayerId, int], ...], result: tuple[RuleEffect, ...] | None
+    ) -> tuple[RuleEffect, ...] | None:
+        # One milestone can remove several grants. Make the whole loss visible
+        # before opening the first nested card-move opportunity.
+        await self._runtime._run_revoke_skills(grants, reason="temporary skill grant expired")
+        return result
 
     async def _committed_invocation_program(self, effect: RunCommittedInvocationEffect) -> None:
         runtime = self._runtime

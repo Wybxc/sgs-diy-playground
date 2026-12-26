@@ -90,19 +90,24 @@ class SkillContext(RuleContext):
     def card_uses(self) -> ReadOnlyCardUseView:  # ty: ignore[incompatible-property-override]
         from .readviews import ReadOnlyCardUseView
 
+        self._ensure_open()
         return ReadOnlyCardUseView(self._card_uses_ledger())
 
     @property
     def resolutions(self) -> ReadOnlyResolutionView:  # ty: ignore[incompatible-property-override]
         from .readviews import ReadOnlyResolutionView
 
+        self._ensure_open()
         return ReadOnlyResolutionView(self._resolution_ledger())
+
+    def _query_guard(self) -> None:
+        self._ensure_open()
 
     def _ensure_open(self) -> None:
         if not self.open:
             msg = (
                 f"{self._skill} invocation {self._invocation} has ended; "
-                "this skill context cannot make further decisions or changes"
+                "this skill context cannot query the game, decide or change state"
             )
             raise InvocationClosedError(msg)
 

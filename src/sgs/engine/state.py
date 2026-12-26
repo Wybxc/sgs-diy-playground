@@ -28,9 +28,18 @@ class ZoneKind(StrEnum):
     EQUIPMENT = "equipment"
     JUDGE = "judge"
     REMOVED = "removed"
+    GENERAL = "general"
+    BESIDE = "beside"
 
 
-PLAYER_ZONE_KINDS = frozenset({ZoneKind.HAND, ZoneKind.EQUIPMENT, ZoneKind.JUDGE, ZoneKind.REMOVED})
+GENERAL_ZONES = (ZoneKind.GENERAL, ZoneKind.BESIDE)
+PLAYER_ZONE_KINDS = (
+    ZoneKind.HAND,
+    ZoneKind.EQUIPMENT,
+    ZoneKind.JUDGE,
+    ZoneKind.REMOVED,
+    *GENERAL_ZONES,
+)
 PUBLIC_ZONE_KINDS = frozenset({ZoneKind.DECK, ZoneKind.DISCARD, ZoneKind.PROCESSING})
 
 
@@ -57,15 +66,8 @@ class SkillGrant:
 
 
 @dataclass(frozen=True, slots=True)
-class MarkSource:
-    """One concrete skill grant that contributed to a mark cell.
-
-    ``add_mark`` records independent contributions under this identity, so
-    revoking or losing one grant can subtract only its value while preserving
-    contributions from other grants. Marks without a source (core usage and
-    chain state) remain unattributed and are subject only to own-owner
-    leave-field cleanup.
-    """
+class GrantSource:
+    """The exact acquisition responsible for a mark or card placement."""
 
     actor: PlayerId
     skill: SkillId
@@ -73,15 +75,45 @@ class MarkSource:
 
     def __post_init__(self) -> None:
         if isinstance(self.actor, bool) or not isinstance(self.actor, int) or self.actor <= 0:
-            raise ValueError(f"invalid mark source actor {self.actor!r}")
+            raise ValueError(f"invalid grant source actor {self.actor!r}")
         if not isinstance(self.skill, str) or not self.skill.strip():
-            raise ValueError("mark source needs a non-empty skill id")
+            raise ValueError("grant source needs a non-empty skill id")
         if (
             isinstance(self.instance, bool)
             or not isinstance(self.instance, int)
             or self.instance <= 0
         ):
-            raise ValueError(f"invalid mark source instance {self.instance!r}")
+            raise ValueError(f"invalid grant source instance {self.instance!r}")
+
+
+# Compatibility for existing rules and recorded mark contributions.
+MarkSource = GrantSource
+
+
+@dataclass(frozen=True, slots=True)
+class GeneralPlacement:
+    """A temporary name and face orientation, discarded on leaving this zone."""
+
+    source: GrantSource
+    label: str | None = None
+    face_down: bool = False
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.source, GrantSource):
+            raise TypeError("general placement requires a concrete grant")
+        if self.label is not None and (not isinstance(self.label, str) or not self.label.strip()):
+            raise ValueError("a named card needs a non-empty label")
+        if type(self.face_down) is not bool:
+            raise TypeError("face_down must be a boolean")
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "actor": self.source.actor,
+            "skill": str(self.source.skill),
+            "instance": self.source.instance,
+            "label": self.label,
+            "face_down": self.face_down,
+        }
 
 
 @dataclass
@@ -107,6 +139,8 @@ class CardMove:
     to_zone: ZoneRef
     from_index: int
     to_index: int
+    from_general: GeneralPlacement | None = None
+    to_general: GeneralPlacement | None = None
 
 
 class IllegalMoveError(ValueError):
@@ -137,10 +171,11 @@ class GameState:
             ZoneRef(ZoneKind.PROCESSING): [],
         }
         for player in players:
-            for kind in (ZoneKind.HAND, ZoneKind.EQUIPMENT, ZoneKind.JUDGE, ZoneKind.REMOVED):
+            for kind in PLAYER_ZONE_KINDS:
                 self.zones[ZoneRef(kind, player.id)] = []
 
         self.locations: dict[CardId, ZoneRef] = {}
+        self.general_placements: dict[CardId, GeneralPlacement] = {}
         self.turn_number = 0
         self.current_player: PlayerId | None = None
         self.current_phase: str | None = None
@@ -193,6 +228,8 @@ class GameState:
     def place_new_cards(self, cards: tuple[CardId, ...], zone: ZoneRef) -> None:
         """Place never-used cards during setup, bypassing events and recording."""
 
+        if zone.kind in GENERAL_ZONES:
+            raise IllegalMoveError("general cards need a placement and a live source")
         if zone not in self.zones:
             msg = f"unknown zone {zone}"
             raise KeyError(msg)
@@ -215,6 +252,7 @@ class GameState:
         to: ZoneRef,
         *,
         placement: Placement = "append",
+        general: GeneralPlacement | None = None,
     ) -> tuple[CardMove, ...]:
         """Atomically move a batch of cards.
 
@@ -230,6 +268,17 @@ class GameState:
         if to not in self.zones:
             msg = f"unknown destination zone {to}"
             raise IllegalMoveError(msg)
+
+        if to.kind in GENERAL_ZONES:
+            if not isinstance(general, GeneralPlacement):
+                raise IllegalMoveError("moving to a general zone requires a placement")
+            source_grant = general.source
+            member = self.players.get(source_grant.actor)
+            grant = None if member is None else self.grant_of(member.id, source_grant.instance)
+            if grant is None or grant.skill != source_grant.skill:
+                raise IllegalMoveError("general placement source grant is absent")
+        elif general is not None:
+            raise IllegalMoveError("placement metadata outside a general zone")
 
         sources: list[tuple[CardId, ZoneRef, int]] = []
         for card in cards:
@@ -265,12 +314,18 @@ class GameState:
                 to_zone=to,
                 from_index=index,
                 to_index=destination.index(card),
+                from_general=self.general_placements.get(card),
+                to_general=general,
             )
             for card, source, index in sources
         )
         self.zones = remaining
         for card in cards:
             self.locations[card] = to
+            if general is not None:
+                self.general_placements[card] = general
+            else:
+                self.general_placements.pop(card, None)
         return moves
 
     # -- invariants and snapshots ---------------------------------------
@@ -291,6 +346,18 @@ class GameState:
         for card, zone in self.locations.items():
             if seen.get(card) != zone:
                 problems.append(f"location of card {card} disagrees with zones")
+        if {
+            card for card, zone in seen.items() if zone.kind in GENERAL_ZONES
+        } != self.general_placements.keys():
+            problems.append("general placements disagree with card locations")
+        for card, metadata in self.general_placements.items():
+            source = metadata.source
+            if source.actor not in self.players:
+                problems.append(f"card {card} names unknown placing actor")
+            elif seen.get(card) == ZoneRef(ZoneKind.GENERAL, source.actor):
+                grant = self.grant_of(source.actor, source.instance)
+                if grant is None or grant.skill != source.skill:
+                    problems.append(f"card {card} left on its owner's general after grant loss")
         for player in self.players.values():
             if player.alive and player.seat < 0:
                 problems.append(f"living player {player.id} has a negative seat")
@@ -343,6 +410,10 @@ class GameState:
             "zones": {
                 f"{zone.kind.value}:{'' if zone.owner is None else zone.owner}": list(contents)
                 for zone, contents in self.zones.items()
+            },
+            "general_placements": {
+                str(card): placement.snapshot()
+                for card, placement in self.general_placements.items()
             },
             "turn": self.turn_number,
             "current_player": self.current_player,

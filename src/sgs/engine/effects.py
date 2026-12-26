@@ -16,7 +16,7 @@ from sgs.contracts.ids import CardId, EventId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 
 from .events import ActorStep, GameEvent, TriggerHandler
-from .state import MarkSource, Placement, ZoneRef
+from .state import GeneralPlacement, MarkSource, Placement, ZoneRef
 
 
 def _new_origin() -> object:
@@ -81,6 +81,7 @@ class MoveCardsEffect(Effect[tuple[Any, ...]]):
     source_skill: SkillId | None
     placement: Placement
     run_hooks: bool
+    general: GeneralPlacement | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -228,10 +229,12 @@ class AddMarkEffect(Effect[int]):
 
 
 @dataclass(frozen=True, slots=True)
-class ClearDepartedMarksEffect(Effect[None]):
-    """Clear one deceased actor's own marks and contributions it caused elsewhere."""
+class LeaveFieldEffect(Effect[None]):
+    """Complete simultaneous system disposal before any move listener runs."""
 
     actor: PlayerId
+    cards: tuple[CardId, ...]
+    reason: str
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -318,7 +321,7 @@ EngineEffect = (
     | AddCounterEffect
     | SetMarkEffect
     | AddMarkEffect
-    | ClearDepartedMarksEffect
+    | LeaveFieldEffect
     | SetPhaseContextEffect
     | InsertExtraTurnEffect
     | RecordInvocationDecisionEffect
@@ -335,7 +338,6 @@ __all__ = [
     "ChangeHealthEffect",
     "ChangeMaxHealthEffect",
     "Choose",
-    "ClearDepartedMarksEffect",
     "DispatchCardMoveEffect",
     "DispatchEffect",
     "DrawCardsEffect",
@@ -343,6 +345,7 @@ __all__ = [
     "GrantSkillEffect",
     "InsertExtraTurnEffect",
     "InvokeHandlerEffect",
+    "LeaveFieldEffect",
     "MoveCardsEffect",
     "RandomInt",
     "RecordDeclinedInvocationEffect",

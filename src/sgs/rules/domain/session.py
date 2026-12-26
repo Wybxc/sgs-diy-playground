@@ -19,7 +19,6 @@ from .carduse import CardUseLedger
 from .resolution import ResolutionLedger
 from .ruleeffects import (
     CapabilityCategory,
-    ExpireSkillGrant,
     RuleEffect,
     RuleEffectAction,
     RuleEffectLedger,
@@ -79,18 +78,6 @@ class RuleSession:
                 effect.correlation_effect,
                 action,
             )
-            if (
-                action == "revoked"
-                and isinstance(effect.modifier, ExpireSkillGrant)
-                and runtime.terminal is None
-            ):
-                grant = runtime.state.grant_of(effect.subject, effect.modifier.instance)
-                if grant is not None and grant.skill == effect.modifier.skill:
-                    runtime.revoke_skill(
-                        effect.subject,
-                        effect.modifier.instance,
-                        reason="temporary skill grant expired",
-                    )
 
         self.rule_effects = RuleEffectLedger(
             observe_rule_effect,

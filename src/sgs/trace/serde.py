@@ -393,11 +393,11 @@ def document_to_dict(document: TraceDocument) -> dict[str, Any]:
 
 
 def document_from_dict(data: dict[str, Any]) -> TraceDocument:
-    # v13 adds optional response progress on commit actions. Keep the original
-    # version on read so the execution verifier still rejects cross-version runs.
+    # v13 adds response progress. v14 adds named general placements.
+    # Preserve the recorded schema. Never synthesize missing zones for old games.
     version = data["schema_version"]
-    if type(version) is not int or version not in (12, SCHEMA_VERSION):
-        msg = f"unsupported trace schema version {version}; expected 12 or {SCHEMA_VERSION}"
+    if type(version) is not int or version not in (12, 13, SCHEMA_VERSION):
+        msg = f"unsupported trace schema version {version}; expected 12, 13 or {SCHEMA_VERSION}"
         raise ValueError(msg)
     scenario = dict(data.get("scenario", {}))
     provenance = scenario.get("provenance")

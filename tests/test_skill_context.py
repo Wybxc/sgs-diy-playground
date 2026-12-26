@@ -256,6 +256,14 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
         outer.damage(P2, P1, 1)
     with pytest.raises(InvocationClosedError, match="has ended"):
         drive(runtime, pending_actions[0].execute())
+    for query in (
+        lambda: outer.hand(P1),
+        lambda: outer.general_cards(P1),
+        lambda: outer.card_uses,
+        lambda: outer.resolutions,
+    ):
+        with pytest.raises(InvocationClosedError, match="has ended"):
+            query()
     assert runtime.state.snapshot() == snapshot
     assert len(recorder.records) == recorded
 
@@ -356,6 +364,7 @@ def test_active_and_read_only_query_bindings_share_identical_pure_queries() -> N
         lambda ctx: ctx.hand(P1),
         lambda ctx: ctx.equipment(P1),
         lambda ctx: ctx.judge_zone(P1),
+        lambda ctx: ctx.general_cards(P1),
         lambda ctx: ctx.card(CardId(1)),
         lambda ctx: ctx.describe_card(CardId(1)),
         lambda ctx: ctx.counter(P1, instance, "markers"),

@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     from .context import RuleContext
     from .recovery import RecoveryOutcome
 
-DISCARD = ZoneRef(ZoneKind.DISCARD)
 DYING_PROMPT = "是否对濒死的{name}使用【桃】？"
 DYING_ENTER_EVENT = "dying.enter"
 DYING_AFTER_ENTER_EVENT = "dying.after_enter"
@@ -328,17 +327,10 @@ async def die(
         *state.hand(target),
         *state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)),
         *state.cards_in(ZoneRef(ZoneKind.JUDGE, target)),
+        *state.cards_in(ZoneRef(ZoneKind.GENERAL, target)),
+        *state.cards_in(ZoneRef(ZoneKind.BESIDE, target)),
     )
-    if held:
-        await engine.move_cards(
-            held,
-            DISCARD,
-            reason="死亡角色弃置手牌、装备区与判定区牌",
-            actor=None,
-            placement="append",
-        )
-    if state.marks or state.mark_contributions or state.mark_sources:
-        await engine.clear_departed_marks_effect(target)
+    await engine.leave_field_effect(target, held, reason="离场时同时处理角色的牌和标记")
     if after_cleanup is not None:
         await after_cleanup(ctx, target, source)
     await engine.dispatch(

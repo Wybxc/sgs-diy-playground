@@ -1194,7 +1194,7 @@
         "sgs.rules.domain.marks:set_mark",
         "sgs.rules.domain.marks:mark",
         "sgs.engine.runtime:GameRuntime.set_mark",
-        "sgs.engine.runtime:GameRuntime.clear_departed_marks",
+        "sgs.engine.runtime:GameRuntime._run_leave_field",
         "sgs.engine.state:MarkSource",
         "sgs.engine.state:GameState.snapshot"
       ],
@@ -1876,6 +1876,31 @@
       "remaining": []
     },
     {
+      "id": "review.named-general-placements",
+      "obligation": "counter:grant-instance-scope",
+      "constraint": "Placement names are local. Loss discards only cards placed by that exact grant on the owner's general. Departure removes both holding zones and marks together, before move listeners.",
+      "source_locator": "bahamut-2018.3-16 sn=110 区域及注 7, sn=112 二.2 专题二, sn=118 O I.a-c",
+      "implementation": [
+        "sgs.engine.state:GameState.move_cards",
+        "sgs.rules.domain.general_cards:GeneralCardTransfer",
+        "sgs.engine.runtime:GameRuntime._run_revoke_skills",
+        "sgs.engine.runtime:GameRuntime._run_leave_field",
+        "sgs.rules.standard_military.observation:build_production_observation"
+      ],
+      "evidence_tests": [
+        "tests/test_general_cards.py::test_only_holder_sees_closed_faces_and_name_ends_on_exit",
+        "tests/test_general_cards.py::test_live_material_provenance_and_commit_are_required_without_partial_writes",
+        "tests/test_general_cards.py::test_grant_loss_discards_only_its_own_placements_before_move_listeners",
+        "tests/test_general_cards.py::test_two_grants_expire_on_one_milestone_and_cleanup_precedes_nested_event",
+        "tests/test_general_cards.py::test_departure_disposes_both_zones_on_holder_and_marks_in_one_state_record"
+      ],
+      "status": "fixed_deviation",
+      "note": "The old death path issued a movement before clearing marks. Departure now records a single state change covering cards and marks. Named cards use the existing physical movement and interpreter, including simultaneous expiry of several grants. Negative tests detect removing a namesake or adjacent card, skipping a contribution, silent disposal and stale notifications.",
+      "remaining": [
+        "These tests use synthetic skills. They do not establish delayed-effect lifetimes or the semantics of a general from another mode."
+      ]
+    },
+    {
       "id": "review.active-grant-reacquisition",
       "obligation": "counter:grant-instance-scope",
       "constraint": "An active play-phase entry may commit only during its living owner's play phase. A limited grant has a single game-wide quota, independent of another holder or a newly acquired grant.",
@@ -1893,7 +1918,7 @@
       "status": "fixed_deviation",
       "note": "A saved active offer with a permissive author predicate could execute after the phase or player changed. Execution now checks the same phase and living actor as generation before revalidating the concrete grant and current offer. The replayable invocation stream distinguishes each actual commit.",
       "remaining": [
-        "This narrow test does not resolve the other card-placement and effect-category lifetime questions."
+        "Separate tests cover named placements and independent effects."
       ]
     },
     {
@@ -1918,7 +1943,7 @@
       "status": "pass_narrow",
       "note": "The selected historical baseline distinguishes same-name trigger skills held simultaneously or successively by one character and states that same-name skills owned by different characters are independent. Production identifies trigger participation by player, skill id, concrete grant instance and declaration id; its turn limit and author counter keys include that instance. The independent evidence module derives an eligibility/counter model from instance identities and turn usage alone, drives the real recursive interpreter with two same-name grants, then revokes one, regrants the same skill, and advances the turn. It verifies two independent commits in one window, separate suppression after each commit, survival and retained charge of the remaining grant when the first is revoked, physical removal of the revoked instance's counter and expiry cells without touching the surviving grant, a fresh identity/counter for the regrant while the surviving grant stays suppressed, and renewed independent eligibility next turn. Additive multi-source mark ownership and removal are covered separately by review.additive-mark-contributions. Full-duty obligation evidence remains open because general-card card placement and complete delayed/state effect categories are unresolved.",
       "remaining": [
-        "sn=112 and sn=118 distinguish skill-derived cards, marks and delayed/state effects when a skill is lost or its owner dies; attributed mark and counter cleanup is covered by review.grant-mark-cleanup, review.counter-grant-scope and review.additive-mark-contributions, while general-card card placement and other effect-category lifetimes remain open.",
+        "Card disposal is checked separately by review.named-general-placements. Delayed and continuing effects need separate witnesses.",
         "Status-skill and equipment-skill instance independence, same-name trigger skills spread across different owners, and official per-turn/per-phase count definitions remain outside this narrow witness.",
         "The historical baseline and candidate manifests remain unfrozen; this narrow verification is candidate evidence, not formal coverage or admission of counter:grant-instance-scope."
       ],
@@ -1948,30 +1973,40 @@
         {
           "id": "GCM1",
           "mutation": "collapse simultaneously held same-name trigger grants into a single skill identity so only one instance receives opportunity or commits",
-          "violates": ["G1"]
+          "violates": [
+            "G1"
+          ]
         },
         {
           "id": "GCM2",
           "mutation": "share one turn-limit or author counter across grant instances or clear the second instance's charge when the first is revoked",
-          "violates": ["G2"]
+          "violates": [
+            "G2"
+          ]
         },
         {
           "id": "GCM3",
           "mutation": "revoke every same-name grant when one instance is revoked, keep offering the revoked instance, leave its stored counter/expiry cells, clear the surviving instance's cells, or let revocation suppress the surviving instance",
-          "violates": ["G3"]
+          "violates": [
+            "G3"
+          ]
         },
         {
           "id": "GCM4",
           "mutation": "reuse the revoked instance id/counter on reacquisition or release the surviving instance's already-consumed limit",
-          "violates": ["G4"]
+          "violates": [
+            "G4"
+          ]
         },
         {
           "id": "GCM5",
           "mutation": "advance the turn without independently expiring active instances, reoffer the revoked grant, or mix author counters between active instances",
-          "violates": ["G5"]
+          "violates": [
+            "G5"
+          ]
         }
       ],
-        "evidence_verification": {
+      "evidence_verification": {
         "test_module": "tests/test_s0_grant_counter_scope_evidence.py",
         "oracle": "test-local same-name grant instance lifecycle model over stable instance ids, consumed turn limits and active author counters, checked against real RuleBook.collect and recursive GameRuntime dispatch",
         "counterfactual_witnesses": [
@@ -2006,8 +2041,7 @@
       "status": "fixed_deviation",
       "note": "Previously GameRuntime.revoke_skill removed only the SkillGrant and left marks authored by the lost grant on the character and on other characters, while sn=112's skill-loss clause requires discarding marks caused by that skill. Production now resolves the concrete revoked (actor, skill, instance) contributions and subtracts/removes only those contributions in the same state commit; it does not touch unattributed core value, another same-name grant, another skill or unrelated living state. Independent production evidence with two same-name grants plus a second skill and raw core marks verifies only the revoked grant's self/other contributions are removed, the other grants' values and provenance remain, no rule event is emitted, repeated revocation is idempotent, and counterfactual mutations are rejected. Additive multi-source cells are covered by review.additive-mark-contributions; death cleanup uses the same contribution model under its broader departed-actor rule.",
       "remaining": [
-        "The selected clause also mentions cards placed on a general card; the current engine has no such card-placement API to implement or test.",
-        "Full cleanup categories for general-card placement and delayed/state effects after skill loss remain open; additive multi-source marks are covered by review.additive-mark-contributions, framework and author counter cells are removed by runtime grant cleanup, while independent RuleEffects are deliberately not blanket-revoked here.",
+        "See review.named-general-placements for the separate on-general card obligation. Independent effects use their own deadlines.",
         "The historical baseline and candidate manifests remain unfrozen; this fixed deviation is candidate evidence, not formal admission of counter:grant-instance-scope."
       ],
       "independent_expectations": [
@@ -2028,17 +2062,23 @@
         {
           "id": "MCM1",
           "mutation": "leave the revoked grant's own or cross-character mark value or provenance alive",
-          "violates": ["MC1"]
+          "violates": [
+            "MC1"
+          ]
         },
         {
           "id": "MCM2",
           "mutation": "clear marks of the surviving same-name grant, another skill or unattributed core marks",
-          "violates": ["MC2"]
+          "violates": [
+            "MC2"
+          ]
         },
         {
           "id": "MCM3",
           "mutation": "split cleanup across extra state transactions, emit a rule event during revocation, or mutate state on repeated revoke",
-          "violates": ["MC3"]
+          "violates": [
+            "MC3"
+          ]
         }
       ],
       "evidence_verification": {
@@ -2068,7 +2108,7 @@
         "sgs.engine.runtime:GameRuntime.set_mark",
         "sgs.engine.runtime:GameRuntime._remove_mark_contributions",
         "sgs.engine.runtime:GameRuntime.revoke_skill",
-        "sgs.engine.runtime:GameRuntime.clear_departed_marks",
+        "sgs.engine.runtime:GameRuntime._run_leave_field",
         "sgs.engine.state:GameState",
         "sgs.engine.state:GameState.snapshot",
         "sgs.rules.domain.dying:die"

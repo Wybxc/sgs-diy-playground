@@ -369,6 +369,59 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.judge_zone(self.id)
 
+    def general_cards(
+        self, label: str | None = None, *, beside: bool = False
+    ) -> tuple[CardId, ...]:
+        """Trusted read of this holder's named cards, including face-down ones."""
+
+        return self._context.general_cards(self.id, label, beside=beside)
+
+    def place_general_cards(
+        self,
+        cards: CardId | tuple[CardId, ...],
+        *,
+        label: str | None = None,
+        beside: bool = False,
+        face_down: bool = False,
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Place the invoking owner's hand cards on or beside this holder."""
+
+        from .general_cards import GeneralCardTransfer
+
+        return GeneralCardTransfer("place", self.id, _cards(cards), label, beside, face_down).bind(
+            self._action_context()
+        )
+
+    def take_general_cards(
+        self,
+        cards: CardId | tuple[CardId, ...],
+        *,
+        label: str | None = None,
+        beside: bool = False,
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Move these cards to the holder's hand after rechecking their name and zone."""
+
+        from .general_cards import GeneralCardTransfer
+
+        return GeneralCardTransfer("take", self.id, _cards(cards), label, beside).bind(
+            self._action_context()
+        )
+
+    def discard_general_cards(
+        self,
+        cards: CardId | tuple[CardId, ...],
+        *,
+        label: str | None = None,
+        beside: bool = False,
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Move these cards from the holder's general area to the discard pile."""
+
+        from .general_cards import GeneralCardTransfer
+
+        return GeneralCardTransfer("discard", self.id, _cards(cards), label, beside).bind(
+            self._action_context()
+        )
+
     def player(self, player: PlayerId) -> BoundPlayer:
         """Bind another role to the same active invocation for passing as a target."""
 
@@ -1162,6 +1215,10 @@ class BoundPlayer:
             spec,
             reason=self._scoped_key("select", spec.key),
         )
+
+
+def _cards(cards: CardId | tuple[CardId, ...]) -> tuple[CardId, ...]:
+    return (cards,) if isinstance(cards, int) else cards
 
 
 def _target_id(target: BoundPlayer | PlayerRef) -> PlayerId:

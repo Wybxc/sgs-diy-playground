@@ -19,7 +19,13 @@ from __future__ import annotations
 from functools import lru_cache
 
 from sgs.contracts.ids import CardId, PlayerId
-from sgs.contracts.observation import Observation, PlayerView, VisibleCard, VisibleMark
+from sgs.contracts.observation import (
+    GeneralCardView,
+    Observation,
+    PlayerView,
+    VisibleCard,
+    VisibleMark,
+)
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
 from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE
@@ -78,6 +84,21 @@ def _visible_card(
     state: GameState, card: CardId, *, logical_name: str | None = None
 ) -> VisibleCard:
     return _visible_face(state.cards[card], logical_name)
+
+
+def _general_cards(
+    state: GameState, zone: ZoneRef, observer: PlayerId
+) -> tuple[GeneralCardView, ...]:
+    views = []
+    for card in state.cards_in(zone):
+        placement = state.general_placements[card]
+        seen = zone.owner == observer or not placement.face_down
+        views.append(
+            GeneralCardView(
+                placement.label, placement.face_down, _visible_card(state, card) if seen else None
+            )
+        )
+    return tuple(views)
 
 
 def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Observation:
@@ -139,6 +160,8 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
                 hand=hand if own else None,
                 equipment=equipment,
                 judge=judge,
+                on_general=_general_cards(state, ZoneRef(ZoneKind.GENERAL, player.id), observer),
+                beside_general=_general_cards(state, ZoneRef(ZoneKind.BESIDE, player.id), observer),
                 chained=is_chained(state, player.id),
                 public_marks=public_marks,
                 revealed_role=public_roles.get(player.id),

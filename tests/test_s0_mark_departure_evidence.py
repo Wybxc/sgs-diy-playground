@@ -224,7 +224,7 @@ def _production_observation() -> MarkDepartureObservation:
     clear_records = [
         record
         for record in recorder.records[cleanup_start:]
-        if isinstance(record, StateRecord) and record.reason == "clear departed marks"
+        if isinstance(record, StateRecord) and record.reason == "离场时同时处理角色的牌和标记"
     ]
     cleanup_sections = {
         operation.path[0]
