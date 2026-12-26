@@ -83,6 +83,7 @@ from enum import StrEnum
 from itertools import combinations
 from typing import ClassVar, Self
 
+from sgs.contracts.action import ResponseProgress
 from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
 from sgs.engine.events import ActorStep, GameEvent
@@ -493,6 +494,11 @@ async def _resolve_slash_effect(
                 prompt="是否打出一张【闪】抵消此【杀】？",
                 options_prompt="请选择要打出的【闪】",
                 reason="standard_military.basic/evade",
+                response_progress=(
+                    ResponseProgress(evade_requirement, evades_completed)
+                    if evade_requirement > 1
+                    else None
+                ),
                 commit_reason="standard_military.basic/play-Evade",
                 source_card=causal_source_card,
                 source_use=settlement.use.id,

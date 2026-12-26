@@ -96,6 +96,12 @@
 
 源码示例：[曹操策略](../experiments/original_designs/cao_cao_strategy.py)、[董卓策略](../experiments/original_designs/dong_zhuo_strategy.py)、[郭嘉策略](../experiments/original_designs/guo_jia_strategy.py)。如何加载扩展、运行、消融与重放，见 [实验使用指南](experiments.md)。
 
+### 连续响应的进度
+
+Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀时，每项 `CommitCardActionView` 都有可选的 `response_progress`。读取 `required`、`completed` 和 `remaining` 即可知道本轮需要几张、已成功几张、连同当前机会还欠几张。对方开始响应或下一轮交换时重新计数。协助者看到的是受益人的进度，不表示需要由同一个人付完。
+
+`other_routes` 提醒当前还声明了协助能力或防具提供过响应路径。只看公开声明，不能由此推断谁有手牌或能否连续成功。实体与视为选项可能重复使用同一材料，不能直接数选项。第一次支付后即使后续失败，牌也不会退回。部分支付仍是合法策略。字段缺失的旧记录不能推断一定只需一张。见[生产与隐私测试](../tests/test_response_progress.py)。
+
 ## 边界与验证
 
 规则定义合法性，策略仅决定合法选项的偏好。扩展在同一进程运行，不是不可信 Python 代码的安全沙箱。

@@ -94,4 +94,6 @@ uv run python -m experiments.run_candidate_substitution_experiment
 
 现有实验样例是工具验证，并非正式平衡性结论，报告已按 `complete.1`（曹操认知 `@3`、董卓认知 `@2`）及各自记录的 observation/实现 provenance 生成。`cao_cao_comparison` 的 8 个固定种子 `structured` 开发游戏里，完整曹操 8/8 正常终局并实际发生 101 次【谋刺】手牌装备转化，无技能消融对照 3 局正常终局、5 局因阶段预算截断；截断不作输赢。`strategy_comparison` 为 11 变体 × 8 种子共 88/88 正常终局；`mixed_strategy_comparison` 为 5 变体 × 8 种子共 40/40 正常终局；`mixed_cognition_experiment` 为 64 个合法块、两臂 128/128 正常终局，块级配对差 −0.016、95% 区间跨零；`candidate_substitution_experiment` 在 64 个合法块中仅把焦点席位由标准参考曹操替换为原创曹操，两臂 128/128 正常终局，焦点胜 31 对 34、配对差 +0.047、95% 区间 −0.062 至 +0.141，同样没有稳定差异证据。上述只验证策略、内容替换、消融、配对分析与重放工作流。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。
 
-仓库中的报告与轨迹是各次生成时的归档产物，按自身记录的 implementation provenance 固定；实现或 schema 改变后，应使用当前源码重跑对应脚本生成新的版本绑定。旧轨迹若与当前 provenance 不一致，重放会显式拒绝，不能当作当前实现的有效重放证据。Trace schema v12 的状态快照新增多来源技能标记 `mark_contributions`；本次已按当前源码重跑 `experiments/results` 的五组对照报告（其中记录 schema v12 与本轮实现摘要），忽略跟踪的局部轨迹应由对应脚本重新生成后再用于逐记录重放。
+存档报告和轨迹均绑定当次实现、配置与协议。v12 记录多来源技能标记，v13 在连续响应候选上增加[支付进度](authoring.md#连续响应的进度)。`document_from_json` 可读取 v12、v13，保留原版本。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
+
+[原始连续闪避样本](../experiments/results/trace_cases/partial_response/README.md)和[濒死救援样本](../experiments/results/trace_cases/pre_treasure/README.md)可直接读档。1227032 按原配置和旧策略重跑 v13，去掉唯一新增的响应进度后 2,836 条记录、终态和结果均与 v12 一致。这是语义差异检查，不代替同版本完整重放。

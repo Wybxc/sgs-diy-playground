@@ -482,6 +482,44 @@ class UseActiveActionView(ActionView):
         )
 
 
+@dataclass(frozen=True, slots=True)
+class ResponseProgress:
+    """The current consecutive payment run, including this opportunity.
+
+    Other routes indicate a public capability such as a judgment offer or
+    declared assistance. No assertion about another player's hand is made.
+    """
+
+    required: int
+    completed: int
+    other_routes: bool = False
+
+    def __post_init__(self) -> None:
+        _positive_int(self.required, "response required")
+        _nonnegative_int(self.completed, "response completed")
+        if self.completed >= self.required:
+            raise ValueError("a response opportunity must have an unpaid remainder")
+        if not isinstance(self.other_routes, bool):
+            raise ValueError("response other_routes must be boolean")
+
+    @property
+    def remaining(self) -> int:
+        return self.required - self.completed
+
+    def to_dict(self) -> dict[str, Json]:
+        return {
+            "required": self.required,
+            "completed": self.completed,
+            "other_routes": self.other_routes,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Any) -> ResponseProgress:
+        if not isinstance(data, dict) or set(data) != {"required", "completed", "other_routes"}:
+            raise ValueError("response_progress has invalid fields")
+        return cls(data["required"], data["completed"], data["other_routes"])
+
+
 class CommitCardActionView(ActionView):
     """Typed view for committing a physical or converted card.
 
@@ -501,6 +539,7 @@ class CommitCardActionView(ActionView):
         "operation",
         "player",
         "purpose",
+        "response_progress",
         "response_to",
         "source_equipment",
         "source_instance",
@@ -526,6 +565,7 @@ class CommitCardActionView(ActionView):
         beneficiary: int | None = None,
         source_player: int | None = None,
         response_to: str | None = None,
+        response_progress: ResponseProgress | None = None,
     ) -> None:
         player = _positive_int(player, "commit-card player")
         name = _nonempty_str(name, "commit-card name")
@@ -553,6 +593,13 @@ class CommitCardActionView(ActionView):
             beneficiary = _positive_int(beneficiary, "beneficiary")
         if source_player is not None:
             source_player = _positive_int(source_player, "source_player")
+        if response_progress is not None and (
+            not isinstance(response_progress, ResponseProgress)
+            or purpose is None
+            or beneficiary is None
+            or operation != "play"
+        ):
+            raise ValueError("response_progress requires a typed play response and beneficiary")
         if response_to is not None:
             response_to = _nonempty_str(response_to, "response_to")
         if (
@@ -587,6 +634,8 @@ class CommitCardActionView(ActionView):
             parameters.append(("source_player", source_player))
         if response_to is not None:
             parameters.append(("response_to", response_to))
+        if response_progress is not None:
+            parameters.append(("response_progress", response_progress.to_dict()))
         super().__init__(self.KIND, tuple(parameters))
         object.__setattr__(self, "player", player)
         object.__setattr__(self, "name", name)
@@ -601,6 +650,7 @@ class CommitCardActionView(ActionView):
         object.__setattr__(self, "beneficiary", beneficiary)
         object.__setattr__(self, "source_player", source_player)
         object.__setattr__(self, "response_to", response_to)
+        object.__setattr__(self, "response_progress", response_progress)
 
     @classmethod
     def _parse(cls, view: ActionView) -> CommitCardActionView:
@@ -622,6 +672,7 @@ class CommitCardActionView(ActionView):
                 "beneficiary",
                 "source_player",
                 "response_to",
+                "response_progress",
                 "source_equipment",
             },
         )
@@ -658,6 +709,9 @@ class CommitCardActionView(ActionView):
             response_to=None
             if raw_response_to is None
             else _nonempty_str(raw_response_to, "response_to"),
+            response_progress=ResponseProgress.from_dict(params["response_progress"])
+            if "response_progress" in params
+            else None,
         )
 
 
@@ -753,6 +807,7 @@ __all__ = [
     "Json",
     "JsonScalar",
     "MaterialView",
+    "ResponseProgress",
     "SelectCardActionView",
     "UseActiveActionView",
     "UseCardActionView",

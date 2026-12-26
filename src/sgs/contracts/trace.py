@@ -18,7 +18,7 @@ from .ids import (
     SkillId,
 )
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]

@@ -393,10 +393,17 @@ def document_to_dict(document: TraceDocument) -> dict[str, Any]:
 
 
 def document_from_dict(data: dict[str, Any]) -> TraceDocument:
-    version = int(data["schema_version"])
-    if version != SCHEMA_VERSION:
-        msg = f"unsupported trace schema version {version}; expected {SCHEMA_VERSION}"
+    # v13 adds optional response progress on commit actions. Keep the original
+    # version on read so the execution verifier still rejects cross-version runs.
+    version = data["schema_version"]
+    if type(version) is not int or version not in (12, SCHEMA_VERSION):
+        msg = f"unsupported trace schema version {version}; expected 12 or {SCHEMA_VERSION}"
         raise ValueError(msg)
+    scenario = dict(data.get("scenario", {}))
+    provenance = scenario.get("provenance")
+    schemas = provenance.get("schemas") if isinstance(provenance, dict) else None
+    if isinstance(schemas, dict) and "trace" in schemas and schemas["trace"] != version:
+        raise ValueError("trace schema does not match its provenance")
     return TraceDocument(
         game_id=str(data["game_id"]),
         rules_version=str(data["rules_version"]),
@@ -407,7 +414,7 @@ def document_from_dict(data: dict[str, Any]) -> TraceDocument:
         final_state=data["final_state"],
         outcome=data["outcome"],
         schema_version=version,
-        scenario=dict(data.get("scenario", {})),
+        scenario=scenario,
     )
 
 

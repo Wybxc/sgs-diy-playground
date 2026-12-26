@@ -9,6 +9,8 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from sgs.contracts.trace import (
     DecisionRecord,
     EventRecord,
@@ -16,7 +18,7 @@ from sgs.contracts.trace import (
     StateRecord,
     apply_operations,
 )
-from sgs.trace.serde import document_from_json
+from sgs.trace.serde import document_from_dict, document_from_json, document_to_dict
 
 CASE = Path(__file__).resolve().parents[1] / "experiments/results/trace_cases/pre_treasure"
 
@@ -113,3 +115,13 @@ def test_archived_partial_response_reconstructs_visible_offer_and_paid_cost() ->
             assert state["zones"]["hand:1"] == [40]
     assert effects == [("applied", effects[0][1]), ("revoked", effects[0][1])]
     assert state == trace.final_state
+
+
+def test_reading_historical_records_preserves_version_and_rejects_relabeling() -> None:
+    raw = json.loads(gzip.decompress((CASE / "match.trace.json.gz").read_bytes()))
+    assert document_to_dict(document_from_dict(raw)) == raw
+    for bad in (12.5, "12", True):
+        with pytest.raises(ValueError, match="unsupported trace schema"):
+            document_from_dict(dict(raw, schema_version=bad))
+    with pytest.raises(ValueError, match="does not match its provenance"):
+        document_from_dict(dict(raw, schema_version=13))

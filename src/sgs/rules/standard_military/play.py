@@ -19,6 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any, ClassVar
 
+from sgs.contracts.action import ResponseProgress
 from sgs.contracts.choice import Options, Subset
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
@@ -60,6 +61,7 @@ from sgs.rules.domain import (
     rule_effect_ledger,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
+from sgs.rules.domain.cardrequest import with_response_routes
 from sgs.rules.domain.context_profiles import (
     ContextProfiles,
     settlement_is_closed,
@@ -1512,6 +1514,7 @@ class ClosedPlayRules:
         source_card: CardId | None = None,
         source_use: CardUseId | None = None,
         source_effect: CardEffectId | None = None,
+        response_progress: ResponseProgress | None = None,
     ) -> EvadeResponse:
         """Ask one player for an Evade in the official within-actor categories.
 
@@ -1539,7 +1542,9 @@ class ClosedPlayRules:
             source_use=source_use,
             source_effect=source_effect,
             beneficiary=player,
+            response_progress=response_progress,
         )
+        request = with_response_routes(self.context, request)
         assisted = await request_response_assistance(self.context, request)
         if assisted is not None:
             return EvadeResponse(assisted, None, True)
@@ -1556,7 +1561,9 @@ class ClosedPlayRules:
             return EvadeResponse(result.committed, bagua, True)
         if settlement_is_closed(self.runtime):
             return EvadeResponse(bagua=bagua, evaded=False)
-        card_request = replace(request, allow_assistance=False)
+        card_request = with_response_routes(
+            self.context, replace(request, allow_assistance=False), equipment=bool(equipment_offers)
+        )
         result = await request_response(self.context, card_request, (CardResponseOffer(),))
         if result.status is ResponseStatus.COMMITTED:
             return EvadeResponse(result.committed, bagua, True)

@@ -174,6 +174,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
+from sgs.contracts.action import ResponseProgress
 from sgs.contracts.choice import Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
@@ -832,7 +833,7 @@ async def resolve_duel_slashes(
             if required_slashes is None
             else required_slashes[responder]
         )
-        for _ in range(required):
+        for completed in range(required):
             if not _is_living_positive(state, responder) or not _is_living_positive(state, other):
                 return tuple(played), None
             response = await rules.context.request_card(
@@ -844,6 +845,9 @@ async def resolve_duel_slashes(
                     options_prompt="请选择要打出的【杀】",
                     label_prefix="打出",
                     reason="standard_military.tricks/duel_slash",
+                    response_progress=ResponseProgress(required, completed)
+                    if required > 1
+                    else None,
                     commit_reason="standard_military.tricks/duel-play-Slash",
                     purpose=ResponsePurpose.SLASH_PLAY,
                     source_card=card,

@@ -37,7 +37,7 @@ def test_implementation_provenance_binds_sources_deck_and_schemas() -> None:
         assert isinstance(value, str) and len(value) == 64
         int(value, 16)
     assert first["target_manifest_status"] == "structure-locked-effects-pending"
-    assert first["schemas"] == {"trace": 12, "observation": "sgs.observation/2"}
+    assert first["schemas"] == {"trace": 13, "observation": "sgs.observation/2"}
 
     cards = build_target_deck()
     changed = (replace(cards[0], rank=2 if cards[0].rank != 2 else 3), *cards[1:])

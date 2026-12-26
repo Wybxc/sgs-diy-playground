@@ -28,7 +28,7 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sgs.contracts.action import ActionView, CommitCardActionView
+from sgs.contracts.action import ActionView, CommitCardActionView, ResponseProgress
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.state import ZoneKind, ZoneRef
@@ -96,6 +96,7 @@ class CardRequest:
     source_effect: CardEffectId | None = None
     beneficiary: PlayerId | None = None
     allow_assistance: bool = True
+    response_progress: ResponseProgress | None = None
 
     def __post_init__(self) -> None:
         if isinstance(self.player, bool) or not isinstance(self.player, int):
@@ -127,6 +128,12 @@ class CardRequest:
         if not isinstance(self.purpose, ResponsePurpose):
             msg = f"unknown card-request purpose {self.purpose!r}"
             raise ValueError(msg)
+        if self.response_progress is not None and (
+            not isinstance(self.response_progress, ResponseProgress)
+            or self.operation is not CardOperation.PLAY
+            or self.beneficiary is None
+        ):
+            raise ValueError("response_progress needs a play request with a beneficiary")
         if not isinstance(self.allow_assistance, bool):
             msg = "card-request allow_assistance must be a bool"
             raise ValueError(msg)
@@ -265,6 +272,7 @@ def _assistance_plans(
 
 
 def _assist_view(request: CardRequest, plan: _AssistPlan) -> ActionView:
+    progress = request.response_progress
     return ActionView(
         "assist_response",
         (
@@ -274,7 +282,8 @@ def _assist_view(request: CardRequest, plan: _AssistPlan) -> ActionView:
             ("names", sorted(plan.allowed_names)),
             ("operation", "use" if request.operation is CardOperation.USE else "play"),
             ("purpose", request.purpose.value),
-        ),
+        )
+        + (() if progress is None else (("response_progress", progress.to_dict()),)),
     )
 
 
@@ -412,6 +421,7 @@ def _offer_view(
         beneficiary=beneficiary,
         source_player=source_player,
         response_to=response_to,
+        response_progress=request.response_progress,
     )
 
 
@@ -530,6 +540,9 @@ async def _ask_assistance_helpers(
             source_effect=request.source_effect,
             beneficiary=request.beneficiary,
             allow_assistance=False,
+            response_progress=request.response_progress
+            if plan.provider_operation is CardOperation.PLAY
+            else None,
         )
         if not _response_allowed(ctx, helper_request):
             continue
@@ -670,6 +683,31 @@ async def request_assistance(ctx: RuleContext, request: CardRequest) -> Committe
     return None
 
 
+def with_response_routes(
+    ctx: RuleContext, request: CardRequest, *, equipment: bool = False
+) -> CardRequest:
+    """Project only public capabilities, never helper eligibility or possession.
+
+    A later payment may again have a skill or equipment window. Checking the
+    declaration deliberately avoids evaluating any helper's private predicate.
+    """
+
+    progress = request.response_progress
+    if progress is None or progress.other_routes:
+        return request
+    lookup = getattr(ctx._engine.triggers, "definition", None)
+    if equipment or (
+        callable(lookup)
+        and any(
+            spec.names & request.names and request.operation in spec.operations
+            for grant in ctx._engine.state.players[request.player].skills
+            for spec in lookup(grant.skill).response_assists
+        )
+    ):
+        return replace(request, response_progress=replace(progress, other_routes=True))
+    return request
+
+
 async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard | None:
     """Ask the requested player whether to commit or assist one matching response.
 
@@ -696,6 +734,7 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
         raise RuleViolation(msg)
     if not _response_allowed(ctx, request):
         return None
+    request = with_response_routes(ctx, request)
     while True:
         offers = tuple(
             offer
@@ -923,4 +962,5 @@ __all__ = [
     "request_card",
     "request_response",
     "request_response_assistance",
+    "with_response_routes",
 ]
