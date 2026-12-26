@@ -35,3 +35,7 @@ jobs:
         run: uv run sgs-gate
       - name: Verify the admitted reference run, offline report and replay
         run: uv run python -m experiments.verify_reference_smoke
+      - name: Check archived draft pairs without simulating
+        run: |
+          uv run python -m experiments.verify_reference_archive development
+          uv run python -m experiments.verify_reference_archive evaluation
