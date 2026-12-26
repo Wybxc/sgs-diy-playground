@@ -302,7 +302,9 @@ class AfterDamageRecovery:
     ``amount=None`` recovers up to the damage fact's final amount; an integer
     recovers that fixed positive amount. A one-shot effect is revoked when the
     matching damage settles, even if the subject is already at full health or
-    dead and no health can be restored. The caller's effect lifetime is
+    dead and no health can be restored. All matching one-shots are consumed
+    before the first recovery can start a nested damage resolution.
+    The caller's effect lifetime is
     otherwise controlled by its ``RuleEffectUntil`` milestones.
     """
 

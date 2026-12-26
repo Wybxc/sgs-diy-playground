@@ -197,3 +197,101 @@ def test_skip_does_not_expire_future_phase_or_unrelated_subject() -> None:
     assert rules.context.queries.draw_count(C) == 2
     assert rules.context.rule_effects.active == ()
     assert runtime.state.invariant_violations() == []
+
+
+def test_one_shot_batch_belongs_to_the_same_damage_when_healing_causes_nested_damage() -> None:
+    """Both independent effects match 1 damage. Neither belongs to the nested 2."""
+
+    triggered: list[int] = []
+
+    class Host(General):
+        id = "test.lifetime.reentry"
+        name = "对烛"
+        faction = "test"
+        max_health = 4
+        lend = Skill("寄灯", id=SOURCE)
+        watch = Skill("回响", id=WATCH)
+
+        @lend.trigger("probe.apply")
+        async def apply(self: BoundPlayer, event: Any) -> None:
+            await self.commit_skill()
+            await self.player(B).apply_rule_effect(
+                AfterDamageRecovery(one_shot=True, reason="one light"),
+                until=RuleEffectUntil(TURN_END.timing, subject=A),
+            )
+
+        @watch.trigger("healed")
+        async def nest(self: BoundPlayer, event: Any) -> None:
+            await self.commit_skill()
+            triggered.append(self.hp)
+            if len(triggered) == 1:
+                await self.damage(self, 2)
+
+    runtime, rules, recorder, _ = _runtime({}, seats=(1, 2, 3), triggers=RuleBook(_bundle(Host)))
+    runtime.set_phase_context(1, A, "play")
+    lost = runtime.grant_skill(A, SOURCE)
+    runtime.grant_skill(C, SOURCE)
+    runtime.grant_skill(B, WATCH)
+    drive(runtime, runtime.dispatch("probe.apply", actor=A, targets=(B,), summary="two lights"))
+    drive(runtime, runtime.revoke_skill_effect(A, lost, reason="lose source"))
+    drive(runtime, rules.context.resolve_damage(A, C, 4))
+    assert not runtime.player(C).alive
+    assert len(rules.context.rule_effects.active) == 2
+    drive(runtime, rules.context.resolve_damage(A, B, 1))
+    assert triggered == [4, 3]
+    assert rules.context.rule_effects.active == ()
+    drive(runtime, rules.context.resolve_damage(A, B, 1))
+    assert runtime.player(B).health == 2
+    effects = [item for item in recorder.records if isinstance(item, RuleEffectRecord)]
+    [first, second, spent_first, spent_second] = effects
+    assert first.source != second.source
+    assert first.rule_effect_id != second.rule_effect_id
+    assert [r.action for r in effects] == ["applied", "applied", "revoked", "revoked"]
+    assert spent_first.rule_effect_id == first.rule_effect_id
+    assert spent_second.rule_effect_id == second.rule_effect_id
+    heals = [
+        item
+        for item in recorder.records
+        if isinstance(item, EventRecord) and item.timing == "healed"
+    ]
+    assert [(h.source_skill, h.payload["recovered"]) for h in heals] == [(SOURCE, 1), (SOURCE, 1)]
+    assert spent_second.seq < heals[0].seq
+    assert runtime.state.invariant_violations() == []
+
+
+@pytest.mark.parametrize("withdraw", [False, True])
+def test_reusable_effect_is_rechecked_if_first_healing_revokes_it(withdraw: bool) -> None:
+    from sgs.rules.domain.ruleeffects import RuleEffect
+
+    handles: list[RuleEffect] = []
+    applied: list[int] = []
+
+    class Host(General):
+        id = "test.lifetime.withdraw"
+        name = "续灯"
+        faction = "test"
+        max_health = 4
+        watch = Skill("续灯", id=WATCH)
+
+        @watch.trigger("probe.setup")
+        async def setup(self: BoundPlayer, event: Any) -> None:
+            await self.commit_skill()
+            await self.apply_rule_effect(AfterDamageRecovery(amount=1))
+            handles.append(await self.apply_rule_effect(AfterDamageRecovery(one_shot=False)))
+
+        @watch.trigger("healed")
+        async def nest(self: BoundPlayer, event: Any) -> None:
+            await self.commit_skill()
+            applied.append(self.hp)
+            if withdraw and len(applied) == 1:
+                await self.revoke_rule_effect(handles[0])
+
+    runtime, rules, _, _ = _runtime({}, triggers=RuleBook(_bundle(Host)))
+    runtime.grant_skill(B, WATCH)
+    drive(runtime, runtime.dispatch("probe.setup", actor=B, targets=(), summary="test setup"))
+    drive(runtime, rules.context.resolve_damage(A, B, 2))
+    assert applied == ([3] if withdraw else [3, 4])
+    drive(runtime, rules.context.resolve_damage(A, B, 1))
+    assert applied == ([3] if withdraw else [3, 4, 4])
+    assert runtime.player(B).health == (2 if withdraw else 4)
+    assert rules.context.rule_effects.is_active(handles[0]) is not withdraw

@@ -798,15 +798,18 @@ async def _apply_after_damage_recoveries(ctx: RuleContext, damage: Damage) -> No
     """Consume and apply matching after-damage recovery rule effects."""
 
     engine = ctx._engine
-    for effect in ctx.rule_effects.after_damage_recoveries(
-        subject=damage.target,
-        damage=damage,
-    ):
+    matches = ctx.rule_effects.after_damage_recoveries(subject=damage.target, damage=damage)
+    # All matching one-shots belong to this damage fact. Healing the first
+    # recipient can dispatch another damage window before the next recovery.
+    for effect in matches:
+        if isinstance(effect.modifier, AfterDamageRecovery) and effect.modifier.one_shot:
+            await ctx.revoke_rule_effect(effect)
+    for effect in matches:
         modifier = effect.modifier
         if not isinstance(modifier, AfterDamageRecovery):
             continue
-        if modifier.one_shot:
-            await ctx.revoke_rule_effect(effect)
+        if not modifier.one_shot and not ctx.rule_effects.is_active(effect):
+            continue
         player = engine.player(damage.target)
         if not player.alive or player.health >= player.max_health:
             continue
