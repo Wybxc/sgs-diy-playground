@@ -2123,10 +2123,14 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=113「<角色>的…牌」及寒冰剑/判定区例证；sn=123【寒冰劍】【貫石斧】【白銀獅子】",
           "claim": "A zone-independent card restriction on a character means cards in that character's hand and equipment zones and excludes the judgment zone; 寒冰剑 therefore may discard from hand/equipment but not judgment cards. 白银狮子's damage cap and loss recovery are registered equipment capabilities, with recovery occurring after the actual equipment loss."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123 白銀獅子②, notes 71–72. sn=117 移動 before and after ❷",
+          "claim": "The departing living wearer gains the named mark before loss. The scheduled recovery is bound to that physical departure and follows ordinary loss responses such as 枭姬."
         }
       ],
       "exceptions": [
-        "The closed slice represents 白银狮子's temporary loss trigger as a registered post-loss capability rather than a separately inspectable named marker; no other rule in this slice queries a 憩 marker, and observed recovery occurs after the actual loss (after any loss-triggered skill ordering supported by the shared event flow).",
         "贯石斧 excludes its own physical card from both eligibility and choices. A valid cost is one simultaneous batch of two distinct hand/equipment cards; if that batch produces a terminal or nonterminal participant removal, no forced damage is applied and completed movement remains factual.",
         "Same-timing ordering among different equipment effects is not fixed by this interpretation; that belongs to the shared damage/target timing obligations."
       ],
@@ -2144,17 +2148,26 @@
           "locator": "sn=110「角色的區域」「裝備技能」；sn=113「依次」及「失去裝備區裡的牌」；sn=123【白銀獅子】注72",
           "result": "corroborates",
           "detail": "Cross-reading the zone definition, loss definition and Silver-Lion note shows that the card leaves equipment before recovery, and that the invisible marker delays recovery so other loss-triggered effects can resolve in the after-loss window. The closed production capability ordering preserves the observable recovery point without claiming a separate public marker protocol."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110 equipment vs general skills. sn=112 classification. sn=114 棄. sn=118 O",
+          "result": "clarifies",
+          "detail": "The equipment entries specify gaining marks. They specify no disposal when the delayed operation resolves. The general skill cleanup clause is for general skills. Use explicit disposal or holder departure, without inferring a consumable counter."
         }
       ],
       "conformance_checks": [
-        "Production evidence uses real equipment/slash/choice/move paths: 贯石斧 must select both cards in one Subset decision and produces one two-card cards_moved event, cannot include itself, keeps Silver-Lion recovery and stops forced damage on terminal/nonterminal participant departure; 寒冰剑 produces separate one-card move events, excludes judgment-zone cards and still discards only eligible hand/equipment cards. Counterfactual observations reject sequential Axe batching, retained or wrong card movements, ignored recovery and leaked choices."
+        "Production evidence uses real equipment/slash/choice/move paths: 贯石斧 must select both cards in one Subset decision and produces one two-card cards_moved event, cannot include itself, keeps Silver-Lion recovery and stops forced damage on terminal/nonterminal participant departure; 寒冰剑 produces separate one-card move events, excludes judgment-zone cards and still discards only eligible hand/equipment cards. Counterfactual observations reject sequential Axe batching, retained or wrong card movements, ignored recovery and leaked choices.",
+        "tests/test_standard_military_equipment_loss_capabilities.py checks the pre-loss trace, nested validity changes, mark lifetime, public projection, failed moves and death cleanup."
       ],
       "open_questions": [],
       "competing_interpretations": [],
       "distinguishing_cases": [
         "With only 陆逊's last hand card plus an equipped 贯石斧, 连营 cannot fire between the Axe's two cost cards because the Axe itself cannot be paid and no second card exists; with two other cards the two leave in one batch and 连营 sees the completed simultaneous loss.",
         "A target with one hand card and one judgment-zone card is eligible for 寒冰剑's prevention, but only the hand card is selectable/discarded and the judgment-zone card stays; two eligible cards instead produce two separate single-card discard events.",
-        "A wounded attacker with 贯石斧, 白银狮子 and one hand card can pay with the armor and hand card; the armor loss recovery occurs after the batch and the forced Slash damage then resolves, while discarding only the Axe and one hand card is unavailable."
+        "A wounded attacker with 贯石斧, 白银狮子 and one hand card can pay with the armor and hand card; the armor loss recovery occurs after the batch and the forced Slash damage then resolves, while discarding only the Axe and one hand card is unavailable.",
+        "A second valid loss has two 憩 after it but at most one new recovery. A full-health wearer gains the mark too. A disable that starts or ends only after loss cannot rewrite prior activation."
       ]
     },
     "interp.slash-target-weapon-effects-and-source-scope": {
@@ -5399,32 +5412,50 @@
           "sn=117 移動前❷ and sn=123 ② require ability validity and the immediate marker at loss declaration, before the delayed recovery. The mark name follows the ability text; note 71 uses a different character."
         ],
         "exceptions": [
-          "The marker-based delay is represented by a registered post-loss capability because no supported skill in this slice queries the 憩 marker itself; the observable after-loss recovery and ordering are enforced, not literal marker storage.",
+          "Use the skill entry name 憩 (the annotation uses 獅). The mark itself is not spent by recovery. Loss under disabled armor or the dead wearer’s cleanup does not activate this skill. Prior marks disappear on field departure.",
           "The cap is an incoming-damage adjustment at its own stage and does not replace prevention, damage source/nature, chain propagation or the separate character death/victory contract."
         ],
         "notes": [
-          "The target deck contains two physical 白银狮子 cards; this obligation binds the card-name effect.",
+          "The target deck contains one physical 白银狮子 (mil-014). The obligation binds the card-name effect.",
           "Independent production evidence covers wine+Guding cap (3→1), full-health discard no-op, wounded discard recovery 1, equipment/armor zones and counterfactual mutations; existing production tests cover chain cap, Qinggang disabling, replacement, Dismantle/Snatch and equipment-loss ordering.",
-          "Reopened after 7ca6d37. The previous tests and oracle remain regression evidence for their narrower cases; they did not establish the newly identified movement boundary."
+          "Rechecked after ca90c94 using sn=117 movement and sn=123 notes 71–72. The same departure is stamped for typed card rules, converted materials, standard costs and identity penalties."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.capabilities:CappedRecoverOnLossCapability",
           "sgs.rules.standard_military.capabilities:resolve_incoming_damage",
           "sgs.rules.standard_military.capabilities:resolve_equipment_loss",
           "sgs.rules.standard_military.play:_move_cards_with_loss_outcomes",
           "sgs.rules.standard_military.play:resolve_standard_military_damage",
-          "sgs.rules.standard_military.play:ClosedPlayRules._move_cards"
+          "sgs.rules.standard_military.play:ClosedPlayRules._move_cards",
+          "sgs.engine.runtime:GameRuntime._mark_departures",
+          "sgs.rules.standard_military.capabilities:declare_equipment_loss",
+          "sgs.rules.standard_military.observation:build_production_observation"
         ],
-        "remaining": [
-          "The current post-move capability accounts for the usual recovery but does not record the pre-loss mark or bind the pending recovery before the equipment leaves. Verify simultaneous replacement and nested validity changes."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_reference_armor_evidence.py::test_silver_lion_cap_and_loss_recovery_match_source_oracle",
+        "tests/test_s0_reference_armor_evidence.py::test_silver_lion_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_silver_lion_rules.py::test_silver_lion_caps_wine_and_gudingdao_slash_damage_to_one",
+        "tests/test_standard_military_silver_lion_rules.py::test_silver_lion_caps_chained_fire_follow_up_damage_to_one",
+        "tests/test_standard_military_silver_lion_rules.py::test_qinggang_sword_ignores_silver_lion_damage_cap",
+        "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_recovers_wounded_owner",
+        "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_at_full_health_does_not_recover",
+        "tests/test_standard_military_silver_lion_rules.py::test_dismantle_of_equipped_silver_lion_recovers_wounded_owner",
+        "tests/test_standard_military_silver_lion_rules.py::test_snatch_of_equipped_silver_lion_recovers_wounded_owner",
+        "tests/test_rule_equipment_revalidation.py::test_terminal_during_replacement_preserves_both_destinations_before_absorption",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_loss_validity_is_bound_before_nested_armor_change",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_mark_count_is_never_used_as_the_pending_recovery_count",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_rejected_transfer_and_dead_wearer_do_not_schedule_lion_recovery",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_identity_departure_clears_existing_mark_without_starting_another_lion_delay",
+        "tests/test_s0_reference_sun_shangxiang_evidence.py::test_xiaoji_replacement_is_offered_before_lost_silver_lion_recovery",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery"
+      ],
+      "oracle": "A test-local SilverLionObservation oracle derived from the cap and delimited loss-recovery clauses checks requested vs finalized damage, health, armor retention/destination, area choice and closure across wine+Guding and Dismantle runs; counterfactual cap, recovery, movement and invariants mutations are rejected. An independent loss oracle reconstructs the pre-move equipment slot from state operations and changes armor validity during the move in both directions. Only prior validity schedules a single recovery, regardless of accumulation. Production death and replacement tests distinguish departure from living loss."
     },
     "card-rule:古锭刀": {
       "interpretation_refs": [

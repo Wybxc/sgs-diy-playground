@@ -798,18 +798,9 @@ async def settle_identity_death(
                 else:
                     msg = f"unsupported identity penalty zone {area!r}"
                     raise RuleViolation(msg)
-            leaving = tuple(
-                (penalty.player, card)
-                for card in cards
-                if (
-                    card in state.locations
-                    and state.locations[card].kind is ZoneKind.EQUIPMENT
-                    and state.locations[card].owner is not None
-                )
-            )
             discarded = tuple(cards)
             if discarded:
-                await runtime.move_cards(
+                moves = await runtime.move_cards(
                     discarded,
                     _DISCARD,
                     reason=(
@@ -820,10 +811,7 @@ async def settle_identity_death(
                     placement="append",
                     run_hooks=False,
                 )
-                recovered: list[RecoveryOutcome] = []
-                for owner, card in leaving:
-                    recovered.extend(await resolve_equipment_loss(ctx, owner, card))
-                recoveries = tuple(recovered)
+                recoveries = await resolve_equipment_loss(ctx, moves)
         settlement = IdentityDeathSettlement(
             consequences,
             drawn,

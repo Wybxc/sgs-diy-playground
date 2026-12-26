@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal, NoReturn
 
 from sgs.contracts.choice import Choice, ChoiceOption, HandleTable, Options, Selection
@@ -88,15 +88,18 @@ from .state import (
     GameState,
     GeneralPlacement,
     GrantSource,
+    LossMark,
     MarkSource,
     Placement,
     PlayerState,
     SkillGrant,
     ZoneKind,
     ZoneRef,
+    _PlannedMovement,
 )
 
 ObservationBuilder = Callable[["GameRuntime", PlayerId], Observation]
+LossMarker = Callable[[CardMove], tuple[LossMark, ...]]
 PostMoveHook = Callable[[tuple[CardMove, ...], ZoneRef], Awaitable[None]]
 
 MOVE_EVENT = "cards_moved"
@@ -158,6 +161,7 @@ class GameRuntime:
         self._next_invocation = 0
         self._invocation_stack: list[InvocationScope] = []
         self._post_move_hooks: list[PostMoveHook] = []
+        self._loss_markers: list[LossMarker] = []
         # Neutral headers of completed events. Rule-side observers apply an
         # explicit visibility projection before exposing any header to policies.
         self._completed_event_headers: list[PublicEvent] = []
@@ -271,13 +275,17 @@ class GameRuntime:
     def require_mutation(self, operation: str) -> None:
         self._authority.require_mutation(operation)
 
-    def add_post_move_hook(self, hook: PostMoveHook) -> None:
+    def add_post_move_hook(self, hook: PostMoveHook, *, marker: LossMarker | None = None) -> None:
         """Register one rule-owned callback after ``cards_moved`` event dispatch."""
 
         self.require_mutation("add_post_move_hook")
         if not callable(hook):
             msg = "post-move hook must be callable"
             raise TypeError(msg)
+        if marker is not None:
+            if not callable(marker):
+                raise TypeError("loss marker must be callable")
+            self._loss_markers.append(marker)
         self._post_move_hooks.append(hook)
 
     def _record_invocation(
@@ -888,6 +896,36 @@ class GameRuntime:
                 )
             )
 
+    def _mark_departures(self, plan: _PlannedMovement) -> _PlannedMovement:
+        """Evaluate loss while the cards are still in their original zones.
+
+        No event or other movement may interleave here. The delayed operation
+        stays on the specific move, independent of later changes in marks,
+        ability validity or ownership.
+        """
+
+        if not self._loss_markers or not any(
+            move.from_zone.kind is ZoneKind.EQUIPMENT for move in plan.moves
+        ):
+            return plan
+        stamped: list[CardMove] = []
+        pending: list[tuple[LossMark, PlayerId]] = []
+        with self._authority.untrusted_guard():
+            for move in plan.moves:
+                owner = move.from_zone.owner
+                if owner is None or move.from_zone.kind is not ZoneKind.EQUIPMENT:
+                    stamped.append(move)
+                    continue
+                marks = tuple(mark for declare in self._loss_markers for mark in declare(move))
+                if len(set(marks)) != len(marks):
+                    raise ValueError("duplicate delayed operation on one lost card")
+                stamped.append(replace(move, loss_marks=marks))
+                pending.extend((mark, owner) for mark in marks)
+        for mark, owner in sorted(pending, key=lambda item: item[0].order):
+            value = self.state.marks.get((owner, mark.namespace, mark.name), 0)
+            self.set_mark(owner, mark.namespace, mark.name, value + 1)
+        return replace(plan, moves=tuple(stamped))
+
     def apply_card_move(
         self,
         cards: tuple[CardId, ...],
@@ -907,12 +945,12 @@ class GameRuntime:
         """
 
         self.require_mutation("apply_card_move")
-        return self._mutate(
-            reason,
-            lambda: self.state.move_cards(
+        plan = self._mark_departures(
+            self.state._plan_movement(
                 cards, to, placement=placement, general=general, simultaneous=simultaneous
-            ),
+            )
         )
+        return self._mutate(reason, lambda: self.state._commit_movement(plan))
 
     def dispatch_card_move(
         self,
@@ -1560,8 +1598,10 @@ class GameRuntime:
             raise ValueError("departure can only discard cards on the departed actor")
         discard = ZoneRef(ZoneKind.DISCARD)
 
+        plan = self._mark_departures(self.state._plan_movement(effect.cards, discard))
+
         def apply() -> tuple[CardMove, ...]:
-            moves = self.state.move_cards(effect.cards, discard)
+            moves = self.state._commit_movement(plan)
             for key, total in tuple(self.state.marks.items()):
                 holder, _namespace, _name = key
                 if holder == actor:
@@ -1976,6 +2016,16 @@ def move_payload(move: CardMove) -> dict[str, Any]:
         "to_index": move.to_index,
         **({"from_general": move.from_general.snapshot()} if move.from_general else {}),
         **({"to_general": move.to_general.snapshot()} if move.to_general else {}),
+        **(
+            {
+                "loss_marks": [
+                    {"namespace": mark.namespace, "name": mark.name, "order": mark.order}
+                    for mark in move.loss_marks
+                ]
+            }
+            if move.loss_marks
+            else {}
+        ),
     }
 
 

@@ -142,6 +142,15 @@ class CardTransfer:
     general: GeneralPlacement | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class LossMark:
+    """An immediate mark and its single delayed operation on this departure."""
+
+    namespace: str
+    name: str
+    order: int
+
+
 @dataclass(frozen=True)
 class CardMove:
     card: CardId
@@ -151,6 +160,15 @@ class CardMove:
     to_index: int
     from_general: GeneralPlacement | None = None
     to_general: GeneralPlacement | None = None
+    loss_marks: tuple[LossMark, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class _PlannedMovement:
+    """Validated against the current zones. Commit before any intervening move."""
+
+    moves: tuple[CardMove, ...]
+    zones: dict[ZoneRef, list[CardId]]
 
 
 class IllegalMoveError(ValueError):
@@ -289,9 +307,24 @@ class GameState:
         the original and final zones, including when a destination is a source.
         """
 
+        return self._commit_movement(
+            self._plan_movement(
+                cards, to, placement=placement, general=general, simultaneous=simultaneous
+            )
+        )
+
+    def _plan_movement(
+        self,
+        cards: tuple[CardId, ...],
+        to: ZoneRef,
+        *,
+        placement: Placement = "append",
+        general: GeneralPlacement | None = None,
+        simultaneous: tuple[CardTransfer, ...] = (),
+    ) -> _PlannedMovement:
         transfers = (CardTransfer(cards, to, placement, general), *simultaneous)
         if not cards and not simultaneous:
-            return ()
+            return _PlannedMovement((), self.zones)
         destinations: set[ZoneRef] = set()
         removed: set[CardId] = set()
         sources: list[tuple[CardId, ZoneRef, int, CardTransfer]] = []
@@ -336,7 +369,11 @@ class GameState:
             )
             for card, source, index, group in sources
         )
-        self.zones = remaining
+        return _PlannedMovement(moves, remaining)
+
+    def _commit_movement(self, plan: _PlannedMovement) -> tuple[CardMove, ...]:
+        self.zones = plan.zones
+        moves = plan.moves
         for move in moves:
             self.locations[move.card] = move.to_zone
             if move.to_general is not None:

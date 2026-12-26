@@ -32,6 +32,7 @@ from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE
 from sgs.rules.domain.session import private_card_owner
 from sgs.rules.identity import revealed_roles
 
+from .capabilities import PUBLIC_LOSS_MARKS
 from .identity import identity_roster
 from .session_state import delayed_trick_logical_name
 
@@ -147,7 +148,9 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
         public_marks = tuple(
             VisibleMark(namespace, name, value)
             for (holder, namespace, name), value in sorted(state.marks.items())
-            if holder == player.id and namespace == SKILL_MARK_NAMESPACE and value != 0
+            if holder == player.id
+            and value != 0
+            and (namespace == SKILL_MARK_NAMESPACE or (namespace, name) in PUBLIC_LOSS_MARKS)
         )
         views.append(
             PlayerView(

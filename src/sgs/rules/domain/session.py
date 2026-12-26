@@ -25,7 +25,7 @@ from .ruleeffects import (
 )
 
 if TYPE_CHECKING:
-    from sgs.engine.runtime import GameRuntime, PostMoveHook
+    from sgs.engine.runtime import GameRuntime, LossMarker, PostMoveHook
 
     from .context_profiles import ContextProfiles
 
@@ -97,7 +97,9 @@ class RuleSession:
             msg = "a rule session cannot replace its mode state after installation"
             raise RuntimeError(msg)
 
-    def ensure_post_move_hook(self, key: str, hook: PostMoveHook) -> None:
+    def ensure_post_move_hook(
+        self, key: str, hook: PostMoveHook, *, marker: LossMarker | None = None
+    ) -> None:
         """Register one host hook once per session using a stable key."""
 
         if not isinstance(key, str) or not key.strip():
@@ -105,7 +107,7 @@ class RuleSession:
             raise ValueError(msg)
         if key in self._hook_keys:
             return
-        self.runtime.add_post_move_hook(hook)
+        self.runtime.add_post_move_hook(hook, marker=marker)
         self._hook_keys.add(key)
 
     def mark_private_card(

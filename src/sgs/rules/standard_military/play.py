@@ -76,6 +76,7 @@ from .capabilities import (
     BAGUA_REASON,
     BaguaResponseOffer,
     apply_qinggang_armor_disable,
+    declare_equipment_loss,
     equipment_response_contributions,
     equipment_response_offers,
     equipment_target_contributions,
@@ -136,29 +137,10 @@ class _ProductionDamageResult:
     hanbing_prevention: tuple[tuple[CardId, ...], RecoveryOutcome | None] | None
 
 
-async def _resolve_post_move_equipment_loss(
-    runtime: GameRuntime, moves: tuple[CardMove, ...], to: ZoneRef
-) -> None:
-    """Run equipment-loss capabilities for every move leaving an equipment zone."""
-
-    del to
-    leaving = tuple(
-        (move.from_zone.owner, move.card)
-        for move in moves
-        if move.from_zone.kind is ZoneKind.EQUIPMENT
-        and move.from_zone.owner is not None
-        and move.from_zone != move.to_zone
-    )
-    if not leaving:
-        return
-    context = wrap_runtime_context(runtime)
-    for owner, card in leaving:
-        await resolve_equipment_loss(context, owner, card)
-
-
 def _equipment_loss_hook(runtime: GameRuntime):
     async def hook(moves: tuple[CardMove, ...], to: ZoneRef) -> None:
-        await _resolve_post_move_equipment_loss(runtime, moves, to)
+        if any(move.loss_marks for move in moves):
+            await resolve_equipment_loss(wrap_runtime_context(runtime), moves)
 
     return hook
 
@@ -695,7 +677,11 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
     from .session_state import standard_military_state
 
     standard_military_state(runtime)
-    session.ensure_post_move_hook(_EQUIPMENT_LOSS_HOOK_KEY, _equipment_loss_hook(runtime))
+    session.ensure_post_move_hook(
+        _EQUIPMENT_LOSS_HOOK_KEY,
+        _equipment_loss_hook(runtime),
+        marker=lambda move: declare_equipment_loss(wrap_runtime_context(runtime), move),
+    )
     register_view_as = getattr(runtime.triggers, "register_view_as_provider", None)
     if callable(register_view_as):
         register_view_as(_EQUIPMENT_VIEW_AS_KEY, equipment_view_as_offers)
@@ -1207,11 +1193,7 @@ async def _move_cards_with_loss_outcomes(
         simultaneous=simultaneous,
         run_hooks=False,
     )
-    recoveries: list[RecoveryOutcome] = []
-    for move in moves:
-        if move.from_zone.kind is ZoneKind.EQUIPMENT and move.from_zone.owner is not None:
-            recoveries.extend(await resolve_equipment_loss(ctx, move.from_zone.owner, move.card))
-    return tuple(recoveries)
+    return await resolve_equipment_loss(ctx, moves)
 
 
 def _chained_follow_up_order(state: GameState, target: PlayerId) -> tuple[PlayerId, ...]:

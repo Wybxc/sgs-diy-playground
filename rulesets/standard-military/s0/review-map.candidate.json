@@ -668,26 +668,33 @@
     {
       "id": "review.equipment-loss-move-hooks",
       "obligation": "card-rule:白银狮子",
-      "constraint": "When a physical card leaves an equipment zone through any committed move, the post-move equipment-loss capabilities must run after the cards_moved event completes, regardless of whether the move came from a card rule, a generic domain action such as discarding selected cards, or a converted-card commitment. A terminal closure triggered by the cards_moved event suppresses that loss work; a terminal closure triggered by recovery stops later loss effects. Callers that explicitly collect recovery outcomes opt out of the automatic hook to avoid double execution.",
-      "source_locator": "bahamut-2018.3-16 sn=123 白銀獅子失去裝備後回復；sn=112 插入結算順序",
+      "constraint": "Evaluate armor validity when the wearer still has the equipment. Only after validation, add 憩 before loss and resolve that departure once after general reactions, for rule cards, converted materials, skill costs and identity penalties.",
+      "source_locator": "bahamut-2018.3-16 sn=123 白銀獅子② and notes 71–72, sn=117 移動, sn=112 ordering, sn=118 O",
       "implementation": [
         "sgs.engine.runtime:GameRuntime.add_post_move_hook",
         "sgs.engine.runtime:GameRuntime.dispatch_card_move",
-        "sgs.rules.standard_military.play:_resolve_post_move_equipment_loss",
         "sgs.rules.standard_military.play:ClosedPlayRules._move_cards",
-        "sgs.rules.standard_military.identity:settle_identity_death"
+        "sgs.rules.standard_military.identity:settle_identity_death",
+        "sgs.engine.runtime:GameRuntime._mark_departures",
+        "sgs.rules.standard_military.capabilities:declare_equipment_loss",
+        "sgs.rules.standard_military.observation:build_production_observation",
+        "sgs.rules.standard_military.capabilities:resolve_equipment_loss"
       ],
       "evidence_tests": [
         "tests/test_rule_equipment_loss_moves.py::test_zhiheng_discarding_equipped_silver_lion_runs_loss_recovery",
         "tests/test_rule_equipment_loss_moves.py::test_commit_converted_equipment_runs_loss_recovery_before_commit_fact",
         "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_recovers_wounded_owner",
-        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery"
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_loss_validity_is_bound_before_nested_armor_change",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_mark_count_is_never_used_as_the_pending_recovery_count",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_rejected_transfer_and_dead_wearer_do_not_schedule_lion_recovery",
+        "tests/test_standard_military_equipment_loss_capabilities.py::test_identity_departure_clears_existing_mark_without_starting_another_lion_delay",
+        "tests/test_s0_reference_sun_shangxiang_evidence.py::test_xiaoji_replacement_is_offered_before_lost_silver_lion_recovery"
       ],
       "status": "fixed_deviation",
-      "note": "Previously only ClosedPlayRules._move_cards invoked equipment-loss capabilities. A Sun Quan Zhiheng discard through generic DiscardSelectedCards and a converted logical card moving an equipped Silver Lion into processing through CommitCard both lost the equipment without the required recovery. The runtime now owns a rule-configurable post-move hook list, invoked after cards_moved dispatch for both regular moves and pre-applied commit moves. The production hook discovers equipment departures from the actual CardMove batch, skips terminal-closed settlements, and resolves each loss capability. The two existing explicit-outcome paths opt out and keep collecting typed recoveries as before.",
+      "note": "Previously only ClosedPlayRules._move_cards invoked equipment-loss capabilities. A Sun Quan Zhiheng discard through generic DiscardSelectedCards and a converted logical card moving an equipped Silver Lion into processing through CommitCard both lost the equipment without the required recovery. The runtime now owns a rule-configurable post-move hook list, invoked after cards_moved dispatch for both regular moves and pre-applied commit moves. The production hook discovers equipment departures from the actual CardMove batch, skips terminal-closed settlements, and resolves each loss capability. The two existing explicit-outcome paths opt out and keep collecting typed recoveries as before. The earlier post-move validity check also allowed intervening loss triggers to cancel or create recovery incorrectly. Both paths now read only departures marked before mutation.",
       "remaining": [
-        "The hook currently implements only the registered loss capabilities (Silver Lion recovery); general equipment-loss trigger windows, source attribution and replacement interactions are still narrow.",
-        "Death cleanup moving a dead character's equipment invokes the hook, but the current recovery capability correctly declines to heal a dead owner; formal death-window equipment interactions remain unimplemented."
+        "Scope is the selected equipment loss obligations. The early treasure disposition is a separate duty."
       ]
     },
     {

@@ -25,7 +25,7 @@ from typing import ClassVar, Protocol
 
 from sgs.contracts.ids import CardEffectId, CardId, PlayerId
 from sgs.engine.effects import HealthOrigin
-from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
+from sgs.engine.state import Card, CardMove, GameState, LossMark, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     SLASH_TARGET_EFFECT_SETTLED,
     CapabilityCategory,
@@ -74,6 +74,8 @@ QINGGANG_END_TIMINGS = (
 
 class EquipmentLossCapability(Protocol):
     """One behavior triggered when a physical equipment card leaves equipment."""
+
+    mark: ClassVar[LossMark]
 
     @property
     def name(self) -> str: ...
@@ -145,6 +147,7 @@ class EquipmentCapability:
 class RecoverOnLossCapability(EquipmentCapability):
     """Recover health for a wounded living owner after losing this equipment."""
 
+    mark: ClassVar[LossMark] = LossMark("standard_military.equipment/白银狮子", "憩", 2)
     amount: int = 1
 
     async def on_lost(
@@ -313,6 +316,13 @@ EQUIPMENT_LOSS_CAPABILITIES: Mapping[str, tuple[EquipmentLossCapability, ...]] =
 )
 
 
+PUBLIC_LOSS_MARKS = frozenset(
+    (capability.mark.namespace, capability.mark.name)
+    for group in EQUIPMENT_LOSS_CAPABILITIES.values()
+    for capability in group
+)
+
+
 def equipment_capabilities(name: str) -> tuple[EquipmentCapability, ...]:
     """Return every registered capability for one equipment name."""
 
@@ -367,20 +377,37 @@ def equipment_view_as_offers(
     )
 
 
+def declare_equipment_loss(ctx: RuleContext, move: CardMove) -> tuple[LossMark, ...]:
+    """Decide validity before losing the equipment grants, even at full health."""
+
+    owner = move.from_zone.owner
+    state = ctx._engine.state
+    if owner is None or move.from_zone.kind is not ZoneKind.EQUIPMENT:
+        return ()
+    return tuple(
+        capability.mark
+        for capability in equipment_loss_capabilities(state.cards[move.card].name)
+        if state.players[owner].alive and not ctx.capability_disabled(owner, capability.category)
+    )
+
+
 async def resolve_equipment_loss(
-    ctx: RuleContext, owner: PlayerId, card: CardId
+    ctx: RuleContext, moves: tuple[CardMove, ...]
 ) -> tuple[RecoveryOutcome, ...]:
-    """Run enabled equipment-loss capabilities for one lost card."""
+    """Resolve only operations actually scheduled by these departures."""
 
     state = ctx._engine.state
-    name = state.cards[card].name
     outcomes: list[RecoveryOutcome] = []
-    for capability in equipment_loss_capabilities(name):
-        if ctx.capability_disabled(owner, capability.category):
+    for move in moves:
+        owner = move.from_zone.owner
+        if owner is None or not move.loss_marks:
             continue
-        outcome = await capability.on_lost(ctx, owner, card)
-        if outcome is not None:
-            outcomes.append(outcome)
+        for capability in equipment_loss_capabilities(state.cards[move.card].name):
+            if capability.mark not in move.loss_marks:
+                continue
+            outcome = await capability.on_lost(ctx, owner, move.card)
+            if outcome is not None:
+                outcomes.append(outcome)
     return tuple(outcomes)
 
 
@@ -549,6 +576,7 @@ __all__ = [
     "DAMAGE_PREVENTED",
     "EQUIPMENT_CAPABILITIES",
     "EQUIPMENT_LOSS_CAPABILITIES",
+    "PUBLIC_LOSS_MARKS",
     "QINGGANG_END_TIMINGS",
     "SLASH_EVADED",
     "SLASH_TARGET_EFFECT_SETTLED",
@@ -561,6 +589,7 @@ __all__ = [
     "RenwangShieldCapability",
     "VineArmorCapability",
     "apply_qinggang_armor_disable",
+    "declare_equipment_loss",
     "equipment_capabilities",
     "equipment_loss_capabilities",
     "equipment_response_contributions",

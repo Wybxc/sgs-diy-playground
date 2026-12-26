@@ -55,6 +55,7 @@ READY_IDS = {
     "card-rule:八卦阵",
     "card-rule:仁王盾",
     "card-rule:藤甲",
+    "card-rule:白银狮子",
     "card-rule:古锭刀",
     "card-rule:寒冰剑",
     "card-rule:贯石斧",
