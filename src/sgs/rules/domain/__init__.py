@@ -47,6 +47,7 @@ from .cardrequest import (
     request_card,
     request_response,
     request_response_assistance,
+    response_permitted,
 )
 from .cards import (
     RED_SUITS,
@@ -445,6 +446,7 @@ __all__ = [
     "request_response",
     "request_response_assistance",
     "resolution_ledger",
+    "response_permitted",
     "reveal_hand_card",
     "rule_effect_ledger",
     "select",

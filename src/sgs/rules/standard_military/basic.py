@@ -490,6 +490,8 @@ async def _resolve_slash_effect(
         )
     else:
         for _ in range(evade_requirement):
+            if not state.players[target].alive:
+                break
             answered = await rules._request_evade(
                 target,
                 prompt="是否打出一张【闪】抵消此【杀】？",
@@ -512,6 +514,7 @@ async def _resolve_slash_effect(
             evades_completed += 1
             if answered.committed is not None:
                 response = answered.committed
+                rules._require_committed_materials_in_processing(response, label="Evade")
                 responses.append(response)
                 with open_committed_use(rules.context, response, target) as play_settlement:
                     response_uses.append(play_settlement.use)
@@ -526,6 +529,27 @@ async def _resolve_slash_effect(
     response = responses[0] if responses else None
     response_use = response_uses[0] if response_uses else None
     bagua = bagua_judgments[0] if bagua_judgments else None
+    if not state.players[target].alive:
+        # Keep the payment and completed judgment. A departed target cannot
+        # supply another Evade, trigger Slash evasion or enter fresh damage.
+        return BasicUseOutcome(
+            BasicUseStatus.UNAVAILABLE,
+            user,
+            (target,),
+            settlement.committed,
+            settlement.use,
+            (effect,),
+            wine_bonus=wine_bonus,
+            response=response,
+            responses=tuple(responses),
+            response_use=response_use,
+            response_uses=tuple(response_uses),
+            bagua=bagua,
+            bagua_judgments=tuple(bagua_judgments),
+            nature_changed_by=nature_changed_by,
+            cixiong_swords=cixiong,
+            evade_requirement=evade_requirement,
+        )
     if invalidated_by is None and evaded:
         await rules._signal_rule_event(
             SLASH_EVADED,
@@ -868,7 +892,13 @@ class SlashUsePlan(_SlashPlan):
             state=rules._state,
             cixiong=dict(self.sword_choices).get(0),
         )
-        if outcome.status is BasicUseStatus.INVALIDATED:
+        if outcome.status is BasicUseStatus.UNAVAILABLE:
+            await rules._settle_committed_materials(
+                settlement.committed,
+                user,
+                summary="Slash target unavailable at settlement",
+            )
+        elif outcome.status is BasicUseStatus.INVALIDATED:
             await rules._settle_committed_materials(
                 settlement.committed,
                 user,

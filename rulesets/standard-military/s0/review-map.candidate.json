@@ -1041,23 +1041,27 @@
     {
       "id": "review.card.bagua",
       "obligation": "card-rule:八卦阵",
-      "constraint": "When the equipped owner needs to play Evade, 八卦阵 is offered an optional judgment whenever the draw and discard piles together can supply one card through the shared refill rule; both piles empty means no offer, and red judgment produces a virtual Evade without consuming hand or armor.",
-      "source_locator": "bahamut-2018.3-16 sn=123 八卦陣；sn=112 專題二（操作牌堆不足）",
+      "constraint": "When the equipped owner needs to play Evade, 八卦阵 is offered an optional judgment whenever the draw and discard piles together can supply one card through the shared refill rule; both piles empty means no offer, and a red judgment with a still-living and permitted responder produces a virtual Evade without consuming hand or armor. A departure or new prohibition during judgment prevents generation. Death precludes a fresh damage operation. Already started damage is a separate timing question.",
+      "source_locator": "bahamut-2018.3-16 sn=123 八卦陣；sn=112 專題二（操作牌堆不足）；sn=117 需要打出牌與聲明打出牌；sn=118 O 死亡後",
       "implementation": [
         "sgs.rules.standard_military.capabilities:BaguaResponseOffer.available",
         "sgs.rules.standard_military.capabilities:BaguaResponseOffer.offer",
-        "sgs.rules.domain.judgment:perform_judgment"
+        "sgs.rules.domain.judgment:perform_judgment",
+        "sgs.rules.domain.cardrequest:response_permitted",
+        "sgs.rules.standard_military.basic:_resolve_slash_effect",
+        "sgs.rules.standard_military.tricks:resolve_area_response_trick"
       ],
       "evidence_tests": [
         "tests/test_standard_military_armor_rules.py::test_bagua_red_judgment_evades_slash_without_consuming_hand_or_armor",
         "tests/test_standard_military_armor_rules.py::test_bagua_recycles_nonempty_discard_when_draw_pile_is_empty",
-        "tests/test_standard_military_armor_rules.py::test_bagua_is_not_offered_when_draw_and_discard_piles_are_both_empty"
+        "tests/test_standard_military_armor_rules.py::test_bagua_is_not_offered_when_draw_and_discard_piles_are_both_empty",
+        "tests/test_response_interruption.py::test_target_departing_in_bagua_judgment_never_generates_or_takes_damage",
+        "tests/test_response_interruption.py::test_judgment_trigger_can_close_permission_before_red_bagua_generates"
       ],
       "status": "fixed_deviation",
-      "note": "Availability previously checked only whether the draw pile was nonempty, even though the shared judgment operation already supports recycling a nonempty discard pile into an empty draw pile. With an empty draw pile and a nonempty discard pile, production previously skipped the optional judgment entirely and dealt damage; it now asks the owner and performs the real seeded refill/judgment. Both piles empty still suppresses the offer, preserving the existing decline test.",
+      "note": "Availability previously checked only whether the draw pile was nonempty, even though the shared judgment operation already supports recycling a nonempty discard pile into an empty draw pile. With an empty draw pile and a nonempty discard pile, production previously skipped the optional judgment entirely and dealt damage; it now asks the owner and performs the real seeded refill/judgment. Both piles empty still suppresses the offer, preserving the existing decline test. A nested nonterminal death formerly generated an Evade on red or attempted damage against a dead responder on black. The new checks preserve the revealed colour and continue with the next area target.",
       "remaining": [
-        "Automatic trigger-stack integration for 八卦阵 and other optional equipment skills remains outside this narrow response-offer slice.",
-        "Judgment modification windows and formal probability/randomness contracts are still candidate obligations."
+        "Future mechanisms that let the owner operate equipment during judgment must enforce the separate prohibition on manipulating the active armor. The selected replacement skill only operates hand cards."
       ]
     },
     {
@@ -1510,26 +1514,35 @@
     {
       "id": "review.response-offer-terminal",
       "obligation": "timing:card-use-windows",
-      "constraint": "Ordered response offers are attempted only while settlement remains open. If an offer triggers terminal closure, the shared pipeline returns that offer's factual outcome and does not call later offers; entering the pipeline after closure returns UNAVAILABLE without decisions.",
-      "source_locator": "bahamut-2018.3-16 sn=117 回應牌使用流程完成後恢復外層；sn=118 O 即時終局終止一切結算",
+      "constraint": "Ordered response offers are attempted only while settlement remains open. If an offer triggers terminal closure, the shared pipeline returns that offer's factual outcome and does not call later offers; entering the pipeline after closure returns UNAVAILABLE without decisions. Recheck permission after nested judgment before generating an Evade. A forbidden responder cannot bypass the same restriction via assistance. Check owner and helper separately at commitment.",
+      "source_locator": "bahamut-2018.3-16 sn=117 回應牌使用流程完成後恢復外層；sn=118 O 即時終局終止一切結算；sn=117 打出牌資格；sn=124 標曹操護駕；sn=112 否定優先",
       "implementation": [
-        "sgs.rules.domain.cardrequest:request_response"
+        "sgs.rules.domain.cardrequest:request_response",
+        "sgs.rules.domain.cardrequest:response_permitted",
+        "sgs.rules.domain.cardrequest:CardResponseOffer.offer",
+        "sgs.rules.standard_military.capabilities:BaguaResponseOffer.offer",
+        "sgs.rules.domain.cardrequest:request_response_assistance",
+        "sgs.rules.domain.cardplay:CommitAssistedCard._validated_logical"
       ],
       "evidence_tests": [
         "tests/test_response_offers.py::test_request_response_tries_offers_in_order_and_continues_after_attempt_failure",
-        "tests/test_response_offers.py::test_request_response_stops_after_offer_triggered_terminal_victory"
+        "tests/test_response_offers.py::test_request_response_stops_after_offer_triggered_terminal_victory",
+        "tests/test_response_interruption.py::test_terminal_during_equipment_offer_absorbs_fallback_and_generated_use",
+        "tests/test_response_interruption.py::test_judgment_trigger_can_close_permission_before_red_bagua_generates",
+        "tests/test_response_interruption.py::test_hujia_cannot_bypass_the_owners_response_prohibition",
+        "tests/test_response_interruption.py::test_assisted_commit_checks_both_actors_even_inside_an_authorized_invocation",
+        "tests/test_rule_response_revalidation.py::test_terminal_victory_during_evade_response_commit_opens_no_response_use"
       ],
       "status": "fixed_deviation",
-      "note": "Previously request_response continued to the next offer after an ATTEMPT_FAILED/UNAVAILABLE attempt even when that attempt had already closed the game, allowing another armor or hand offer to be evaluated after identity victory. The pipeline now checks terminal closure on entry, before each offer, and immediately after each offer; it preserves the triggering offer's returned outcome but never advances to a later one.",
+      "note": "Previously request_response continued to the next offer after an ATTEMPT_FAILED/UNAVAILABLE attempt even when that attempt had already closed the game, allowing another armor or hand offer to be evaluated after identity victory. The pipeline now checks terminal closure on entry, before each offer, and immediately after each offer; it preserves the triggering offer's returned outcome but never advances to a later one. Both built-in offers are exercised through production. Terminal identity settlement interrupts the coroutine at either judgment window or during physical commitment. No new use, later decision or cleanup follows. Owner or helper prohibition must reject assistance without payment.",
       "remaining": [
-        "Each concrete ResponseOffer must still avoid opening virtual uses or performing rule mutations after terminal closure inside its own offer method; Bagua's internal generation path lies in concurrent WIP and is not claimed audited here.",
-        "Callers must inspect terminal closure before treating a returned COMMITTED/GENERATED/ATTEMPT_FAILED outcome as permission to continue outer card resolution."
+        "Any added offer must preserve the same terminal and eligibility boundaries."
       ]
     },
     {
       "id": "review.committed-response-lifecycle",
       "obligation": "timing:card-use-windows",
-      "constraint": "After a Nullification, Duel Slash, area Evade, Borrow Sword Slash or dying rescue response is committed, its physical materials must still occupy processing before a CardUse frame opens or a later discard move is attempted. If a commit-triggered event moves those materials, settlement fails closed instead of moving the card from its new owner or zone. If the commit event causes terminal victory, no response CardUse frame or later card move opens; already committed materials remain processing facts and Borrow Sword reports UNAVAILABLE.",
+      "constraint": "After a Nullification, Duel Slash, Slash Evade, area Evade, Borrow Sword Slash or dying rescue response is committed, its physical materials must still occupy processing before a CardUse frame opens or a later discard move is attempted. If a commit-triggered event moves those materials, settlement fails closed instead of moving the card from its new owner or zone. If the commit event causes terminal victory, no response CardUse frame or later card move opens; already committed materials remain processing facts and Borrow Sword reports UNAVAILABLE.",
       "source_locator": "bahamut-2018.3-16 sn=117 使用/打出與回應使用流程；sn=112 插入結算與逐操作檢查；sn=118 O 即時終局終止一切結算和流程",
       "implementation": [
         "sgs.rules.standard_military.play:ClosedPlayRules._require_committed_materials_in_processing",
@@ -1537,20 +1550,20 @@
         "sgs.rules.standard_military.tricks:resolve_duel_slashes",
         "sgs.rules.standard_military.tricks:resolve_area_response_trick",
         "sgs.rules.standard_military.tricks:BorrowSwordUsePlan.resolve",
-        "sgs.rules.standard_military.dying:resolve_basic_dying"
+        "sgs.rules.standard_military.dying:resolve_basic_dying",
+        "sgs.rules.standard_military.basic:_resolve_slash_effect"
       ],
       "evidence_tests": [
         "tests/test_rule_response_revalidation.py::test_nullification_material_removed_from_processing_is_rejected_not_discarded_again",
         "tests/test_rule_response_revalidation.py::test_terminal_victory_during_duel_slash_commit_opens_no_response_use",
         "tests/test_rule_response_revalidation.py::test_terminal_victory_during_evade_response_commit_opens_no_response_use",
-        "tests/test_rule_response_revalidation.py::test_terminal_victory_during_borrow_sword_slash_commit_returns_unavailable"
+        "tests/test_rule_response_revalidation.py::test_terminal_victory_during_borrow_sword_slash_commit_returns_unavailable",
+        "tests/test_response_interruption.py::test_committed_evade_remains_paid_on_departure_but_cannot_resolve_a_dead_target",
+        "tests/test_response_interruption.py::test_slash_response_cannot_discard_material_already_moved_on_commit"
       ],
       "status": "fixed_deviation",
-      "note": "Previously response callers trusted CommittedCard after request_card without checking terminal closure or the live processing zone. A commit-triggered move of a Nullification card let the later discard helper pull it from another player's hand; terminal closure during Duel Slash, area Evade or Borrow Sword Slash commits opened a response CardUse after victory, and Borrow Sword then raised a post-terminal rule error while trying to enter the Slash rule. The shared production guard now verifies every physical material remains in processing. Nullification, Duel, area response and Borrow Sword stop before opening their response use when settlement closed, and Borrow Sword returns UNAVAILABLE with its factual unspent weapon and processing cards intact. Production dying also verifies all rescue materials remain processing before recovery/use frames.",
-      "remaining": [
-        "Virtual generated responses from concrete ResponseOffers (for example Bagua's current WIP path) still need an internal post-judgment terminal check.",
-        "NullificationUse, DuelSlash and area-response summary fields still expose only the first physical material even though the underlying CardUse retains the full tuple."
-      ]
+      "note": "Previously response callers trusted CommittedCard after request_card without checking terminal closure or the live processing zone. A commit-triggered move of a Nullification card let the later discard helper pull it from another player's hand; terminal closure during Duel Slash, area Evade or Borrow Sword Slash commits opened a response CardUse after victory, and Borrow Sword then raised a post-terminal rule error while trying to enter the Slash rule. The shared production guard now verifies every physical material remains in processing. Nullification, Duel, area response and Borrow Sword stop before opening their response use when settlement closed, and Borrow Sword returns UNAVAILABLE with its factual unspent weapon and processing cards intact. Production dying also verifies all rescue materials remain processing before recovery/use frames. Slash now guards its Evade payment like area tricks. A declaration paid before departure remains a fact, with no fresh evasion effect or damage against the departed target. See review.response-offer-terminal for generated responses and review.multi-material-response-records for full payments.",
+      "remaining": []
     },
     {
       "id": "review.committed-card-main-lifecycle",
@@ -5978,7 +5991,6 @@
   ],
   "open_issues": [
     "For concrete grants, see review.grant-lifetime-on-interruption, review.counter-grant-scope, review.additive-mark-contributions and review.named-general-placements. New modes with revival or concealment would need an independent lifetime review.",
-    "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence. The selected modifier inventory and conflicting effects are checked in review.modifier-conflict.",
     "The selected grant/counter scope is reviewed. Public and private strategy behavior on newly acquired abilities needs independent checks before strength experiments.",

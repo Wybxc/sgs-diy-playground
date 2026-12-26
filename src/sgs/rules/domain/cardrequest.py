@@ -149,6 +149,20 @@ class CardRequest:
                 msg = f"a card request {field_name} must be a positive integer or None"
                 raise ValueError(msg)
 
+    def for_provider(
+        self, provider: PlayerId, names: frozenset[str], operation: CardOperation
+    ) -> CardRequest:
+        """Keep the original source and beneficiary under the provider's operation."""
+
+        return replace(
+            self,
+            player=provider,
+            names=names,
+            operation=operation,
+            allow_assistance=False,
+            response_progress=self.response_progress if operation is CardOperation.PLAY else None,
+        )
+
     @property
     def view_as_context(self) -> ViewAsContext:
         """Typed consuming context used for offers and commit revalidation."""
@@ -215,12 +229,10 @@ def _assistance_plans(
     *,
     grant_filter: tuple[SkillId, int] | None = None,
 ) -> tuple[_AssistPlan, ...]:
-    if not request.allow_assistance or settlement_is_closed(ctx._engine):
+    if not request.allow_assistance or not response_permitted(ctx, request):
         return ()
     state = ctx._engine.state
-    owner = state.players.get(request.player)
-    if owner is None or not owner.alive:
-        return ()
+    owner = state.players[request.player]
     triggers = ctx._engine.triggers
     lookup = getattr(triggers, "definition", None)
     if not callable(lookup):
@@ -505,9 +517,17 @@ def _response_query(ctx: RuleContext, request: CardRequest) -> ResponseQuery | N
     )
 
 
-def _response_allowed(ctx: RuleContext, request: CardRequest) -> bool:
+def response_permitted(ctx: RuleContext, request: CardRequest) -> bool:
+    """Check the live responder and the same typed permissions after nested work.
+
+    Do not require positive health. Dying actors may still answer a rescue.
+    A completed declaration is a separate fact and must not be undone here.
+    """
+
+    if settlement_is_closed(ctx._engine):
+        return False
     query = _response_query(ctx, request)
-    return query is not None and ctx.queries.can_respond(query).allowed
+    return query is not None and query.responder.alive and ctx.queries.can_respond(query).allowed
 
 
 async def _ask_assistance_helpers(
@@ -526,10 +546,8 @@ async def _ask_assistance_helpers(
         if helper_state is None or not helper_state.alive:
             continue
         verb = "打出" if plan.provider_operation is CardOperation.PLAY else "提供"
-        helper_request = CardRequest(
-            player=helper,
-            names=plan.allowed_names,
-            operation=plan.provider_operation,
+        helper_request = replace(
+            request.for_provider(helper, plan.allowed_names, plan.provider_operation),
             prompt=(
                 f"{owner.name}发动【{plan.display_name}】，"
                 f"是否{verb}一张"
@@ -539,17 +557,8 @@ async def _ask_assistance_helpers(
             label_prefix=verb,
             reason=f"{plan.skill}/assist",
             commit_reason=request.commit_reason or request.reason,
-            purpose=request.purpose,
-            source_card=request.source_card,
-            source_use=request.source_use,
-            source_effect=request.source_effect,
-            beneficiary=request.beneficiary,
-            allow_assistance=False,
-            response_progress=request.response_progress
-            if plan.provider_operation is CardOperation.PLAY
-            else None,
         )
-        if not _response_allowed(ctx, helper_request):
+        if not response_permitted(ctx, helper_request):
             continue
         offers = tuple(
             offer
@@ -737,7 +746,7 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
     if player is None or not player.alive:
         msg = f"cannot request a card response from unavailable player {request.player!r}"
         raise RuleViolation(msg)
-    if not _response_allowed(ctx, request):
+    if not response_permitted(ctx, request):
         return None
     request = with_response_routes(ctx, request)
     while True:
@@ -804,7 +813,7 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
         committed = await _request_assisted_card(ctx, request, chosen)
         if committed is not None:
             return committed
-        if settlement_is_closed(ctx._engine):
+        if not response_permitted(ctx, request):
             return None
         request = replace(request, allow_assistance=False)
 
@@ -907,7 +916,7 @@ class CardResponseOffer:
     """Physical/converted hand-card offer backed by :func:`request_card`."""
 
     def available(self, ctx: RuleContext, request: CardRequest) -> bool:
-        return _response_allowed(ctx, request) and (
+        return response_permitted(ctx, request) and (
             bool(_offers(ctx, request)) or bool(_assistance_plans(ctx, request))
         )
 
@@ -937,14 +946,8 @@ async def request_response(
     if not isinstance(offers, tuple):
         msg = "response offers must be a tuple"
         raise ValueError(msg)
-    if settlement_is_closed(ctx._engine):
-        return ResponseOutcome(ResponseStatus.UNAVAILABLE)
-    state = ctx._engine.state
-    requester = state.players.get(request.player)
-    if requester is None or not requester.alive:
-        return ResponseOutcome(ResponseStatus.UNAVAILABLE)
     for offer in offers:
-        if settlement_is_closed(ctx._engine) or not _response_allowed(ctx, request):
+        if not response_permitted(ctx, request):
             return ResponseOutcome(ResponseStatus.UNAVAILABLE)
         if not offer.available(ctx, request):
             continue
@@ -967,5 +970,6 @@ __all__ = [
     "request_card",
     "request_response",
     "request_response_assistance",
+    "response_permitted",
     "with_response_routes",
 ]

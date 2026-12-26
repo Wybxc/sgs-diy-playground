@@ -1,10 +1,10 @@
 {
   "schema": "sgs.s0.rule-test-evidence/1",
   "inputs": {
-    "src/sgs": "f89ba838f9738483a200fcfc92439aa43ffd25d829c87a1f9b3b98ea42f49291",
+    "src/sgs": "463b0dd10908438c780c7305384a1fe5925cadcd397dd936dfb8dbf7fc752ef8",
     "generals": "f6b004be29bff827b80496e0ad27922047a153a7cc878ca5d859d06d9199e5bf",
-    "tests": "067488a38b66acec65acb1164b0bb856ba94352ed775515f71966263d3e06fc5",
-    "audit": "7809b0491de02597858652a87c229ace910b7b75ddb6292dc3f24107dd2fb5fc",
+    "tests": "8e4bbe312d0a276a15ec85b90161ddd28810dae3dad7112a8fce00d249c37fe0",
+    "audit": "fd9dae5fc5e515fdf19650c5506ddb6b1668595482a8bbebafb114ddb83ba5d2",
     "runner": "d1cbb424a880d44590a5c067cc18bf1adb5b16b9d6deb24a67cae8922de681a5"
   },
   "full_duty": {
@@ -12,8 +12,8 @@
     "cases": 901
   },
   "additional_review": {
-    "functions": 131,
-    "cases": 157
+    "functions": 138,
+    "cases": 170
   },
   "required_phases": [
     "setup",
@@ -127,6 +127,19 @@
     "tests/test_reference_stored_conversions.py::test_stored_response_is_bound_to_real_grant[ZhaoYun-standard.longdan]",
     "tests/test_reference_stored_conversions.py::test_stored_response_is_bound_to_real_grant[ZhenJi-standard.qingguo]",
     "tests/test_resolution.py::test_nested_nullification_forms_causal_resolution_chain_from_containing_actions",
+    "tests/test_response_interruption.py::test_assisted_commit_checks_both_actors_even_inside_an_authorized_invocation[2]",
+    "tests/test_response_interruption.py::test_assisted_commit_checks_both_actors_even_inside_an_authorized_invocation[3]",
+    "tests/test_response_interruption.py::test_committed_evade_remains_paid_on_departure_but_cannot_resolve_a_dead_target",
+    "tests/test_response_interruption.py::test_hujia_cannot_bypass_the_owners_response_prohibition[False]",
+    "tests/test_response_interruption.py::test_hujia_cannot_bypass_the_owners_response_prohibition[True]",
+    "tests/test_response_interruption.py::test_judgment_trigger_can_close_permission_before_red_bagua_generates",
+    "tests/test_response_interruption.py::test_slash_response_cannot_discard_material_already_moved_on_commit",
+    "tests/test_response_interruption.py::test_target_departing_in_bagua_judgment_never_generates_or_takes_damage[\\u4e07\\u7bad\\u9f50\\u53d1-False]",
+    "tests/test_response_interruption.py::test_target_departing_in_bagua_judgment_never_generates_or_takes_damage[\\u4e07\\u7bad\\u9f50\\u53d1-True]",
+    "tests/test_response_interruption.py::test_target_departing_in_bagua_judgment_never_generates_or_takes_damage[\\u6740-False]",
+    "tests/test_response_interruption.py::test_target_departing_in_bagua_judgment_never_generates_or_takes_damage[\\u6740-True]",
+    "tests/test_response_interruption.py::test_terminal_during_equipment_offer_absorbs_fallback_and_generated_use[judgment.before_result]",
+    "tests/test_response_interruption.py::test_terminal_during_equipment_offer_absorbs_fallback_and_generated_use[judgment]",
     "tests/test_response_offers.py::test_request_response_stops_after_offer_triggered_terminal_victory",
     "tests/test_response_offers.py::test_request_response_tries_offers_in_order_and_continues_after_attempt_failure",
     "tests/test_response_rules.py::test_denial_outranks_higher_layer_permit_contribution",

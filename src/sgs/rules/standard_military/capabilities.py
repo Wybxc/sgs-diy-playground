@@ -44,6 +44,7 @@ from sgs.rules.domain import (
     TargetQuery,
     ViewAsContext,
     open_virtual_use,
+    response_permitted,
 )
 from sgs.rules.domain.cards import CardFace, is_black, is_red
 from sgs.rules.domain.damage import DamageNature
@@ -222,7 +223,12 @@ class BaguaResponseOffer:
             return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
         judged = await ctx.judge(player, reason="八卦阵")
         red = is_red(judged)
-        self.judgment = BaguaJudgment(player, armor_card, judged.id, red, red)
+        # A judgment can finish after a nested death or a new prohibition.
+        # The revealed colour is factual even when the response is now illegal.
+        permitted = response_permitted(ctx, request)
+        self.judgment = BaguaJudgment(player, armor_card, judged.id, red, red and permitted)
+        if not permitted:
+            return ResponseOutcome(ResponseStatus.UNAVAILABLE)
         if not red:
             return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
         with open_virtual_use(

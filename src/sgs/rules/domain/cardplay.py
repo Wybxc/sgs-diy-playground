@@ -782,6 +782,17 @@ class CommitAssistedCard(Action["CommittedCard"]):
         if effective_offer_operation is not expected_offer_operation:
             msg = "response-assistance provider operation does not match its declaration"
             raise RuleViolation(msg)
+        from .cardrequest import response_permitted
+
+        # Check both sides against the originating request. In particular a
+        # permitted provider cannot override a prohibition on the recipient.
+        provider_request = self.request.for_provider(
+            self.provider, allowed_names, effective_offer_operation
+        )
+        if not response_permitted(ctx, self.request) or not response_permitted(
+            ctx, provider_request
+        ):
+            raise RuleViolation("assisted response is not permitted for the user or provider")
         helper_request = replace(self.request, names=allowed_names, allow_assistance=False)
         if not spec.when(
             state,

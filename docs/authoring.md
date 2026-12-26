@@ -74,6 +74,12 @@
 
 设计背景见 [一名武将一个类](adr/0002-general-as-a-class.md)、[领域操作](adr/0003-domain-operations-and-typed-settlement.md)、[技能上下文](adr/0004-skill-context-invocation-and-authoring-direction.md)和[统一 Effect 解释器](adr/0007-unified-effect-interpreter-cutover.md)。
 
+## 响应中插入其他效果
+
+要声明响应限制，采用 `@skill.response_rule` 或有作用域的 `ResponseRuleModifier`。声明协助用 `@skill.response_assist`。生产入口在询问前检查受助者，提交时按各自的操作检查双方。协助别人打出和替别人使用可以有不同的操作类型。能力作者不需要访问同伴手牌或模拟支付。
+
+[组合测试](../tests/test_response_interruption.py)把判定后新增的禁止、判定中非终局离场、即时终局、支付后被取走和护驾权限分别验证。设计带前置判定的响应时，先区分“已付出的事实”和“仍能执行的后续步骤”。示例中红色结果可成立，但受限者不能再生成闪。
+
 ## 嵌套结算后的授予检查
 
 技能确认后的一次 `await` 可能触发其他规则。若下一步要保存属于本次授予的进度，先检查 `self.holds_current_grant`。同名技能被重新授予时，`self.has_skill(self.skill)` 仍为真，新实例有自己的进度。以[仁德](../generals/liu_bei.py)为例，交牌之后可以这样分开处理进度和已成立的收益。

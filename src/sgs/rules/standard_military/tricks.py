@@ -1023,6 +1023,10 @@ async def resolve_area_response_trick(
                     )
                 )
                 continue
+            # A failed attempt may itself have removed the responder.
+            # Keep this effect in the ledger, then advance to the next target.
+            if not _is_living_positive(state, target):
+                continue
             damage = (
                 await rules._deal_production_damage(
                     user,

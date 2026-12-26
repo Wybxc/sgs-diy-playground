@@ -4,6 +4,7 @@
 
 **状态快照：2026-12-27。** 这不是实时的门禁结果；新提交后以实际 `uv run sgs-gate`、证据台账和 CI 为准。
 
+- [响应中断](../../docs/references/bahamut-rules.md#判定中离场和协助响应权限)已补齐判定后生成、非终局离场、实体闪材料及护驾双向权限。13 个生产组合场景通过，原 24 局逐条不变。新取的[协助响应开发样本](../../experiments/results/trace_cases/assisted_response/README.md)暴露了敌方替主公付款的策略问题，先按[固定对照](../../experiments/plans/defensive_assistance.md)复核。
 - [双材料无懈](../../experiments/results/trace_cases/multimaterial_nullification/README.md)补齐 v17 结算摘要及离线牌面、技能名。1227618 的 #4843 现在能回查胜论实例 18 与两张材料。24 对开发局的 4314 次决策、初末状态及结果相同。
 - [工作区门禁](../../docs/coverage-gate.md#台账格式与证据绑定)要求规则与审阅摘要、完整符号和测试列表、实际运行记录。旧格式非空占位声明被拒绝。仍需独立审结历史清单中的范围问题。
 - [规则测试执行记录](../../docs/coverage-gate.md#运行证据)绑定全部 131 项全责引用及 97 条审查引用。CI 运行整个测试套件，核对参数展开及每阶段结果。该记录只说明相应代码和测试通过了验证，不产生正式强度结论。
