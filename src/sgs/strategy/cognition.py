@@ -156,6 +156,9 @@ class ResponseLikelihoodQuery:
     beneficiary: PlayerId | None = None
     response_to: str | None = None
     response_progress: ResponseProgress | None = None
+    # The declared target of the requested use can be the assisting player.
+    # Public only where the request explicitly disclosed it.
+    use_target: PlayerId | None = None
 
     def involved_players(self) -> tuple[PlayerId, ...]:
         players: list[PlayerId] = [self.responder]
@@ -163,6 +166,8 @@ class ResponseLikelihoodQuery:
             players.append(self.source)
         if self.beneficiary is not None:
             players.append(self.beneficiary)
+        if self.use_target is not None:
+            players.append(self.use_target)
         return tuple(dict.fromkeys(players))
 
 

@@ -120,7 +120,7 @@ class PublicResourceModel:
     stable typed action semantics rather than skill names or localized labels.
     """
 
-    version: str = "5"
+    version: str = "6"
     rescue_hostility_threshold: float = 0.10
     nullify_hostility_threshold: float = 0.10
     target_pressure_weight: float = 3.0
@@ -133,8 +133,11 @@ class PublicResourceModel:
     plan_consecutive_responses: bool = True
     plan_defensive_assistance: bool = True
     plan_active_resources: bool = True
+    avoid_funding_self_attack: bool = True
 
     def __post_init__(self) -> None:
+        if type(self.avoid_funding_self_attack) is not bool:
+            raise TypeError("avoid_funding_self_attack must be a bool")
         if not isinstance(self.plan_consecutive_responses, bool):
             raise TypeError("plan_consecutive_responses must be a bool")
         if not isinstance(self.plan_active_resources, bool):
@@ -181,6 +184,7 @@ class PublicResourceModel:
             "plan_consecutive_responses": self.plan_consecutive_responses,
             "plan_defensive_assistance": self.plan_defensive_assistance,
             "plan_active_resources": self.plan_active_resources,
+            "avoid_funding_self_attack": self.avoid_funding_self_attack,
             "response_plan_max_payments": MAX_PAYMENTS,
             "response_plan_max_branches": MAX_BRANCHES,
             "rescue_hostility_threshold": float(self.rescue_hostility_threshold),

@@ -163,7 +163,7 @@ def test_public_resource_model_uses_only_visible_faces_or_public_hand_counts() -
     assert model.target_pressure_applies("过河拆桥")
     assert not model.target_pressure_applies("无中生有")
     assert model.manifest()["model_id"] == "sgs.public-resources"
-    assert model.manifest()["version"] == "5"
+    assert model.manifest()["version"] == "6"
 
     with pytest.raises(ValueError, match="version"):
         PublicResourceModel(version=" ")
@@ -330,10 +330,10 @@ def test_resource_model_changes_attack_target_and_discard_retention_without_labe
 def test_policy_versions_track_effective_resource_and_response_configuration() -> None:
     base_model = PublicResourceModel()
     tuned_model = PublicResourceModel(target_pressure_weight=4.0)
-    assert base_model.version == tuned_model.version == "5"
+    assert base_model.version == tuned_model.version == "6"
     assert base_model.manifest() != tuned_model.manifest()
     assert base_model.source != tuned_model.source
-    assert base_model.source.startswith("sgs.public-resources@5#")
+    assert base_model.source.startswith("sgs.public-resources@6#")
     assert len(base_model.source.rsplit("#", 1)[1]) == 12
 
     base = CognitiveStructuredPolicy(resource_model=base_model)
@@ -344,7 +344,7 @@ def test_policy_versions_track_effective_resource_and_response_configuration() -
     )
 
     assert len({base.version, tuned.version, stricter_gate.version}) == 3
-    assert "+resource:sgs.public-resources@5" in base.version
+    assert "+resource:sgs.public-resources@6" in base.version
     assert "+response_gate:0.35" in base.version
     assert "+response_gate:0.6" in stricter_gate.version
 

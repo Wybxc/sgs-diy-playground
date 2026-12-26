@@ -127,7 +127,7 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     assert type(policy).__name__ == "DongZhuoRecommendedPolicy"
     assert policy.policy_id == DongZhuoRecommendedPolicy.policy_id
     assert policy.version.startswith("4+8+10@")
-    assert "+resource:sgs.public-resources@5#" in policy.version
+    assert "+resource:sgs.public-resources@6#" in policy.version
     assert "+response_gate:0.35" in policy.version
     assert SGS_STRATEGY.name == "diy.user-design.dong-zhuo.strategy"
     bound = seat_policy_factory(

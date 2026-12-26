@@ -246,6 +246,12 @@ Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀�
 
 `response_gate.mode=defensive_assistance` 的 `assistance` 字段记录受益人、关系值、阈值和依据。身份是全知分析端的分层标签。查[八人测试](../tests/test_defensive_assistance.py)可见如何交换其他人的隐藏身份和牌面并要求策略解释不变。用 `PublicResourceModel(plan_defensive_assistance=False)` 单独消融此判断，见[预先约定的对照](../experiments/plans/defensive_assistance.md)。
 
+### 协助者也是攻击目标
+
+资源模型 v6 在可选支付中读取 `ResponseLikelihoodQuery.use_target`。它表示已经公开的使用目标，与请求别人出牌的 `beneficiary` 分开。付款者为别人打出杀，且所有选项一致指向付款者本人，才会触发默认拒绝。相同请求涉及多种杀时 `name` 可以为空。缺少共同目标、强制支付、普通防御和其他人的目标不套用此偏好。
+
+能够利用受击收益的原创技能可以在 `ResponseLikelihoodQuery` 中提供更具体的估值。作者贡献优先，策略解释会标明实际采用的来源。默认判断使用 `response_gate.mode=avoid_funding_self_attack`，`declared_use` 中分列使用者和目标。用 `PublicResourceModel(avoid_funding_self_attack=False)` 消融。拒绝不能阻止其他角色继续支付，见[实战证据](../experiments/results/declared_assistance/README.md)与[交换隐藏信息的生产测试](../tests/test_declared_assistance.py)。
+
 ## 边界与验证
 
 规则定义合法性，策略仅决定合法选项的偏好。扩展在同一进程运行，不是不可信 Python 代码的安全沙箱。

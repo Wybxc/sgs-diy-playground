@@ -1,4 +1,4 @@
-"""Trace-only evidence for defensive payments on another player's behalf."""
+"""Trace-only evidence for defensive payments and assistance with a declared attack."""
 
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ def _menu(row: DecisionRecord, invocation: InvocationRecord) -> dict[str, Commit
                     a.source_player,
                     a.response_to,
                     a.response_progress,
+                    a.use_target,
                 )
                 for a in menu.values()
             }
@@ -77,13 +78,15 @@ def _selected(
 
 def _confirm(row: dict[str, Any], action: CommitCardActionView, event: EventRecord) -> None:
     p = event.payload
+    targeted = "declared_target" in row
     if (
         event.actor != row["beneficiary"]
         or p.get("player") != row["beneficiary"]
         or p.get("provided_by") != row["player"]
         or p.get("assisting_skill") != row["skill"]
         or p.get("assisting_instance") != row["instance"]
-        or p.get("operation") != "play"
+        or p.get("operation") != ("use" if targeted else "play")
+        or (targeted and p.get("declared_target") != row["declared_target"])
         or p.get("name") != action.name
         or p.get("materials") != row["selected_materials"]
         or p.get("virtual") is not action.virtual
@@ -96,11 +99,13 @@ def _confirm(row: dict[str, Any], action: CommitCardActionView, event: EventReco
     row["materials"] = list(p["materials"])
 
 
-def _collect(document: TraceDocument) -> list[dict[str, Any]]:
+def _collect(document: TraceDocument, *, targeted: bool = False) -> list[dict[str, Any]]:
     roles, players, generals = identity_seats(document)
     active: dict[int, InvocationRecord] = {}
     pending: dict[int, tuple[dict[str, Any], CommitCardActionView]] = {}
     paid: set[int] = set()
+    opening: dict[int, tuple[dict[str, Any], CommitCardActionView]] = {}
+    targets: dict[int, int] = {}
     declined: dict[int, list[dict[str, Any]]] = {}
     invitations: set[tuple[int, int]] = set()
     outside: set[int] = set()
@@ -113,7 +118,7 @@ def _collect(document: TraceDocument) -> list[dict[str, Any]]:
                     raise ValueError(f"duplicate invocation at {record.seq}")
                 active[key] = record
             elif record.status in ("completed", "terminated", "failed"):
-                if key in pending:
+                if key in pending or key in opening:
                     raise ValueError(f"missing provider commitment before {record.seq}")
                 active.pop(key, None)
             continue
@@ -129,7 +134,10 @@ def _collect(document: TraceDocument) -> list[dict[str, Any]]:
                 raise ValueError(f"invalid assistance origin at {record.seq}")
             menu = _menu(record, invocation)
             offered = next(iter(menu.values()))
-            if offered.purpose not in ("evade", "slash_play"):
+            eligible = ("slash_use",) if targeted else ("evade", "slash_play")
+            if offered.purpose not in eligible:
+                if key in declined:
+                    raise ValueError(f"assistance purpose changed at {record.seq}")
                 outside.add(key)
                 continue
             if (
@@ -139,7 +147,7 @@ def _collect(document: TraceDocument) -> list[dict[str, Any]]:
                 or invocation.owner not in roles
                 or key in outside
             ):
-                raise ValueError(f"inconsistent defensive assistance at {record.seq}")
+                raise ValueError(f"inconsistent assistance at {record.seq}")
             choice = _selected(record, menu)
             player = players[str(record.player)]
             seat = player["seat"]
@@ -165,6 +173,23 @@ def _collect(document: TraceDocument) -> list[dict[str, Any]]:
                 "commit": None,
                 "materials": [],
             }
+            if targeted:
+                target = offered.use_target
+                if (
+                    target is None
+                    or target not in roles
+                    or target == invocation.owner
+                    or targets.setdefault(key, target) != target
+                ):
+                    raise ValueError(f"missing or inconsistent use target at {record.seq}")
+                row.update(
+                    declared_target=target,
+                    target_role=roles[target],
+                    target_general=generals[players[str(target)]["seat"] - 1]
+                    if generals
+                    else players[str(target)]["name"],
+                    opened=None,
+                )
             rows.append(row)
             if choice is not None:
                 pending[key] = row, choice
@@ -190,9 +215,33 @@ def _collect(document: TraceDocument) -> list[dict[str, Any]]:
             _confirm(row, action, record)
             row["commit"] = locate_event(document, record).to_dict()
             paid.add(key)
+            if targeted:
+                opening[key] = row, action
             for earlier in declined.pop(key, []):
                 earlier["later_payment_seq"] = record.seq
-    if pending:
+        if (
+            targeted
+            and record.timing == "card_use.opened"
+            and record.payload.get("provided_by") is not None
+            and key not in outside
+        ):
+            if key is None or key not in opening:
+                raise ValueError(f"unlinked assisted use at {record.seq}")
+            row, action = opening.pop(key)
+            payload = record.payload
+            if (
+                payload.get("provided_by") != row["player"]
+                or payload.get("user") != row["beneficiary"]
+                or payload.get("operation") != "use"
+                or payload.get("name") != action.name
+                or payload.get("materials") != row["materials"]
+                or payload.get("targets") != [row["declared_target"]]
+                or type(payload.get("card_use")) is not int
+            ):
+                raise ValueError(f"assisted use differs from declared payment at {record.seq}")
+            row["opened"] = locate_event(document, record).to_dict()
+            row["card_use"] = payload["card_use"]
+    if pending or opening:
         raise ValueError("unterminated provider choice")
     return rows
 
@@ -212,16 +261,41 @@ def assistance_metrics(rows: list[dict[str, Any]]) -> dict[str, int]:
     }
 
 
+def declared_metrics(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """One opportunity per offered payment. A later helper may cover a refusal."""
+    paid = [row for row in rows if row["commit"] is not None]
+    own = [row for row in rows if row["player"] == row["declared_target"]]
+    paid_own = [row for row in own if row["commit"] is not None]
+    return {
+        "opportunities": len(rows),
+        "offered_against_self": len(own),
+        "paid_against_self": len(paid_own),
+        "self_materials": sum(len(r["materials"]) for r in paid_own),
+        "declined_self_then_covered": sum(r["later_payment_seq"] is not None for r in own),
+        "paid_against_others": len(paid) - len(paid_own),
+        "materials": sum(len(r["materials"]) for r in paid),
+    }
+
+
+def declared_assistance_report(document: TraceDocument) -> dict[str, Any]:
+    """Link the disclosed recipient to the provider, commitment and initial use."""
+    return _report(document, targeted=True)
+
+
 def defensive_assistance_report(document: TraceDocument) -> dict[str, Any]:
+    return _report(document, targeted=False)
+
+
+def _report(document: TraceDocument, *, targeted: bool) -> dict[str, Any]:
     """Expose the observed opportunity denominator separately from payment."""
 
     base = {
-        "schema": "sgs.defensive-assistance/1",
+        "schema": "sgs.declared-assistance/1" if targeted else "sgs.defensive-assistance/1",
         "game_id": document.game_id,
         "seed": document.seed,
     }
     try:
-        rows = _collect(document)
+        rows = _collect(document, targeted=targeted)
     except (ValueError, KeyError, TypeError, IndexError) as error:
         return {
             **base,
@@ -230,7 +304,8 @@ def defensive_assistance_report(document: TraceDocument) -> dict[str, Any]:
             "metrics": None,
             "windows": [],
         }
-    return {**base, "status": "observed", "metrics": assistance_metrics(rows), "windows": rows}
+    metrics = declared_metrics(rows) if targeted else assistance_metrics(rows)
+    return {**base, "status": "observed", "metrics": metrics, "windows": rows}
 
 
 def render_assistance(reports: list[dict[str, Any]]) -> str:

@@ -4,6 +4,7 @@
 
 **状态快照：2026-12-27。** 这不是实时的门禁结果；新提交后以实际 `uv run sgs-gate`、证据台账和 CI 为准。
 
+- [已声明的攻击目标](../../experiments/results/declared_assistance/README.md)进入策略响应查询。默认不代付指向自己的攻击，专属估值优先。64 对原创混合开发实战中此类支付从 20 次降至 0 次，有 6 次其他人接手。公开目标、材料、实际使用及询问均可追溯。
 - [选将对照留出段](../../experiments/results/reference_draft/README.md#观测结果) 64 对初始牌和身份相同，128 局均重演一致。主公选择末两项从 0 增至 27 局，抽样适用范围改变。109 局决胜、19 局删失。保留 47 对两侧均决胜的标识、逐局摘要、原始样本与同批轨迹的多指标报告。
 - [受检参考池](../../docs/experiments.md#受检参考池) `sgs-study` 先后两次核对发布，只接入完整参考池和自然随机身份，沿用生产解释器。记录逐局摘要、策略版本、私选和分配，支持同发布重演与只读报告。[CI 实测](../../experiments/verify_reference_smoke.py)走真实门禁，核对决胜、删失、篡改拒绝及[首次出牌机会](../../experiments/metrics/first_play.py)。
 - [真实八人选将](../../experiments/results/reference_draft/README.md)已接入开发批量、重演和只读报告。32 局实际覆盖参考池 25 人，28 局正常结束、4 局触顶。256 席全选首项，100 次动作缺少策略语义。已登记[位置偏好对照](../../experiments/plans/reference_draft.md)，随后核查协助与宝物决策。

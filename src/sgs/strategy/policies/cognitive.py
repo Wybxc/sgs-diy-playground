@@ -100,9 +100,15 @@ class PolicyResponseGate:
     sources: tuple[str, ...]
     payment_counts: tuple[tuple[str, int], ...] = ()
     assistance: DefensiveAssistance | None = None
+    declared_use: tuple[int, int] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            **(
+                {"declared_use": {"user": self.declared_use[0], "target": self.declared_use[1]}}
+                if self.declared_use is not None
+                else {}
+            ),
             **({"payment_counts": dict(self.payment_counts)} if self.payment_counts else {}),
             **({"assistance": self.assistance.to_dict()} if self.assistance else {}),
             "mode": self.mode,
@@ -560,17 +566,22 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 action.source_player,
                 action.response_to,
                 action.response_progress,
+                action.use_target,
             )
             for action in actions
         }
         if len(identities) != 1:
             return None
         first = actions[0]
-        # Several Slash faces may be eligible for the very same defensive
-        # assistance. Never infer one common name from an arbitrary first row.
+        # Several Slash faces may be eligible for the same assisted play
+        # or use. Never infer one common name from an arbitrary first row.
         names = {action.name for action in actions}
         if len(names) > 1 and not (
-            first.purpose == "slash_play" and first.beneficiary not in (None, first.player)
+            first.beneficiary not in (None, first.player)
+            and (
+                first.purpose == "slash_play"
+                or (first.purpose == "slash_use" and first.use_target is not None)
+            )
         ):
             return None
         return ResponseLikelihoodQuery(
@@ -582,6 +593,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             beneficiary=None if first.beneficiary is None else PlayerId(first.beneficiary),
             response_to=first.response_to,
             response_progress=first.response_progress,
+            use_target=None if first.use_target is None else PlayerId(first.use_target),
         )
 
     def _resource_response_preference(
@@ -644,8 +656,33 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                         return Selection("none")
                     inner = self._select(observation, request, choice.children[0])
                     return Selection("some", items=(inner,))
-                preference = self._resource_response_preference(observation, query)
                 model = self._resource_model
+                # An optional provider can see the declared use target. The
+                # answer concerns our payment, not whether the attack will hit.
+                if (
+                    model is not None
+                    and model.avoid_funding_self_attack
+                    and query.purpose == "slash_use"
+                    and query.operation == "play"
+                    and query.use_target == query.responder == observation.observer
+                    and query.beneficiary is not None
+                    and query.beneficiary != query.responder
+                    and query.beneficiary in observation.alive
+                    and query.responder in observation.alive
+                    and not choice.opaque_constraints
+                    and not choice.children[0].opaque_constraints
+                ):
+                    self._used_sources.add(model.source)
+                    self._current_response_gate = PolicyResponseGate(
+                        mode="avoid_funding_self_attack",
+                        accepted=False,
+                        score=None,
+                        threshold=None,
+                        sources=(model.source,),
+                        declared_use=(int(query.beneficiary), int(query.responder)),
+                    )
+                    return Selection("none")
+                preference = self._resource_response_preference(observation, query)
                 if preference is not None and model is not None:
                     self._used_sources.add(model.source)
                     assistance = preference if isinstance(preference, DefensiveAssistance) else None
