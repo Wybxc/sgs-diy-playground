@@ -70,6 +70,12 @@
 
 任务 1 与任务 2–4 可并行以开发模式验证；开发对局与候选证据不等于正式准入。未完成的真实规则义务不因某个实验跑通而消失。
 
+## 设计诊断与后续迭代
+
+[回放验收与实验迭代计划](../../docs/design-diagnostics.md)定义了从原创设计问题、自然对局、离群样本到对照验证的工作流。先推进 MVP 可实施项。历史语义仍有歧义时保留竞争解释与区分案例，继续验证不依赖争议条款的功能。
+
+优先扩展为离线图形化八人回放。须从同一份语义轨迹还原牌桌、技能代价与去向、决策选项和嵌套结算，支持从诊断报告直达稳定记录，并用真实浏览器复核。后续由实战中发现的规则、策略理解、样本独立性和可追溯性缺口决定优先级。界面或开发局验收均不改变正式准入条件。
+
 ## 证据入口
 
 - [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.modifier-denial-precedence`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-phases`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.acquired-skill-same-timing-evidence`、`review.skill-mark-departure-cleanup`、`review.qixi-converted-dismantle`、`review.qianxun-target-prohibition`、`review.lianying-atomic-hand-loss`、`review.guo-jia-yiji-evidence`、`review.zhuge-liang-guanxing-evidence`；明确各证据的窄范围。

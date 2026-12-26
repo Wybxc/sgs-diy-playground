@@ -8,6 +8,7 @@
 - [实验使用指南](experiments.md)：运行、策略加载、轨迹分析、配对实验和自定义指标。
 - [完整目标与 MVP 验收](goals.md)：长期产品要求、MVP 必须交付的能力和明确可延后项。
 - [MVP 推进表](../rulesets/standard-military/ROADMAP.md)：可核查的当前状态与关键路径。
+- [从设计问题回到八人牌局](design-diagnostics.md)涵盖回放验收、证据边界和后续实验迭代。
 
 ## 开发规则与原创扩展
 
