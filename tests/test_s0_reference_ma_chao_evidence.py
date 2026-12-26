@@ -512,3 +512,47 @@ def test_machao_counterfactual_mutations_are_rejected_by_same_oracles() -> None:
     assert "T5_OUTCOME" in _tieji_violations(
         replace(tieji, outcome_statuses=(BasicUseStatus.EVADED.value,))
     )
+
+
+def test_two_target_entries_for_the_same_player_do_not_share_a_judgment() -> None:
+    """sn=117/125: the second red result cannot prevent the first entry's Evade."""
+
+    from generals.da_qiao import LIULI, DaQiao
+    from tests.test_s0_reference_daqiao_liuli_evidence import _LiuliPolicy
+
+    transfer = _LiuliPolicy()
+
+    def choose(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        if request.context.reason.startswith(str(LIULI)):
+            return transfer(observation, request, view)
+        return _accept_first(observation, request, view)
+
+    runtime, recorder, ids = _runtime(
+        {1: (SLASH,), 2: ("桃",), 3: (EVADE, EVADE)},
+        seats=(1, 2, 3, 4),
+        book=_book(MaChao, DaQiao),
+        policy=ScriptedPolicy(choose),
+    )
+    state = runtime.state
+    _grant(state, P1, TIEJI)
+    _grant(state, P2, LIULI)
+    state.move_cards((_card_in_deck(state, "方天画戟"),), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    _put_draw_order(state, ("spade", "heart"))
+    enter_play(runtime, 1, 1)
+    rules = BasicCardRules(runtime)
+    outcome = drive(runtime, rules.use_slash_targets(P1, ids[1][0], (P2, P3)))
+    assert outcome.targets == (P3, P3)
+    assert [result.status for result in outcome.results] == [
+        BasicUseStatus.EVADED,
+        BasicUseStatus.DAMAGED,
+    ]
+    assert len(state.hand(P3)) == 1 and state.players[P3].health == 3
+    events = [record for record in recorder.ordered() if isinstance(record, EventRecord)]
+    specified = [record for record in events if record.timing == "card.target_specified"]
+    after = [record for record in events if record.timing == "card.target" and record.actor == P1]
+    assert len(specified) == len(after) == 2
+    assert specified[-1].seq < after[0].seq
+    assert [item.payload["card_effect"] for item in specified] == [e.id for e in outcome.effects]
+    assert len({item.payload["target_entry"] for item in specified}) == 2
+    assert not rule_effect_ledger(runtime).active
+    assert not state.invariant_violations()

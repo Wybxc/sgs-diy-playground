@@ -268,8 +268,13 @@ DYING_SETTLED: EventPattern[GameEvent] = EventPattern(DYING_SETTLED_EVENT, _deco
 HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
     HEALTH_CHANGED_EVENT, _decode_health_change
 )
+CARD_TARGET_SPECIFIED_EVENT = "card.target_specified"
+# The user has specified one final entry, after transfers and before any target-after windows.
+CARD_TARGET_SPECIFIED: EventPattern[GameEvent] = EventPattern(
+    CARD_TARGET_SPECIFIED_EVENT, _decode_event
+)
 CARD_TARGET_EVENT = "card.target"
-# One living target has been designated by a committed logical card use.
+# The recipient has become a target (成为目标后).
 CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
 CARD_TARGET_BECOMING_EVENT = "card.target_becoming"
 # One target entry has just become a target, before target-after windows.
@@ -299,6 +304,8 @@ __all__ = [
     "CARD_TARGET_BECOMING",
     "CARD_TARGET_BECOMING_EVENT",
     "CARD_TARGET_EVENT",
+    "CARD_TARGET_SPECIFIED",
+    "CARD_TARGET_SPECIFIED_EVENT",
     "CARD_TARGET_TRANSFERRED_EVENT",
     "CARD_USE_OPENED",
     "DAMAGE_AFTER",

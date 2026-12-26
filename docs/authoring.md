@@ -107,3 +107,7 @@
 通过只读的 `owner.draw_count` 复验需要调整额定摸牌数的代价。请在提供机会之前完成检查。无限攻击范围或无次数限制使用 `ModifierOp.UNLIMITED`，查询实际能否打到目标用 `in_attack_range`。生产查询区分无限和有限值。对同一数值类别的多项覆盖，优先取较高的 `(layer, priority)`，最高层级的相同值可重复，不同值会报告 `ModifierConflict` 及来源。不要依赖分配 ID、模块顺序或座次来选值。不同类别如何合成由具体规则键决定，禁止优先，详见[条款核对](references/bahamut-rules.md#修正组合与零摸牌代价)。
 
 如果响应数量修正只针对一次用牌，在 `apply_rule_effect` 同时指定 `correlation_use` 和相应的终止条件。前者只允许这次用牌的查询取到修正，后者决定何时释放记录。两者各自独立。杀与决斗确定响应数量时还没有单个目标效果 ID，使用 `card_effect` 级关联不会命中这些查询。示例见 [无双③](../generals/lv_bu.py) 和[嵌套决斗回归](../tests/test_s0_wushuang_clause3_evidence.py)。技能产生无材料决斗时，只允许仍在结算的上层用牌已提交的材料留在处理区。
+
+### 区分同一次用牌的多个目标
+
+`CARD_TARGET_BECOMING` 允许转移目标。转移结束后，使用者的“指定目标后”用 `CARD_TARGET_SPECIFIED`，目标的“成为目标后”沿用 `CARD_TARGET`。例如[铁骑](../generals/ma_chao.py)按杀的目标条目独立判定。两条目可能指向同一人，记录 `card_use` 和角色不足以区分它们。对逐目标结算的杀，`card_effect` 在指定时已分配，影响单条目响应应绑定这个 ID。只有真正开始该条目结算后才能响应它。

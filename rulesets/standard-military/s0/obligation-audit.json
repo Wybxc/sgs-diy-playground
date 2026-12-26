@@ -6984,7 +6984,7 @@
           "The standard/標 optional judgment clause is used; labeled variants such as the 界限突破 marker/choice version and the 1V1 version are excluded."
         ],
         "notes": [
-          "Only the target designated by the current CARD_TARGET window is checked; a non-owner using a Slash does not gain Ma Chao's 铁骑 opportunity."
+          "CARD_TARGET_SPECIFIED visits each final target entry before CARD_TARGET. After transfer, two entries for one recipient can have different judgments. Only the owner using the Slash can invoke."
         ]
       },
       "spec_complete": true,
@@ -6992,7 +6992,8 @@
         "status": "complete",
         "paths": [
           "generals.ma_chao:MaChao.tieji",
-          "sgs.rules.domain.patterns:CARD_TARGET",
+          "sgs.rules.domain.patterns:CARD_TARGET_SPECIFIED",
+          "sgs.rules.domain.carduse:CardUseLedger.reserve_target_effect",
           "sgs.rules.domain.ruleeffects:ResponseRuleModifier",
           "sgs.rules.domain.responsequery:evaluate_response_rules",
           "sgs.rules.standard_military.usage:_dispatch_card_targets",
@@ -7003,9 +7004,10 @@
       },
       "full_duty_tests": [
         "tests/test_s0_reference_ma_chao_evidence.py::test_tieji_full_duty_response_prohibition_and_target_scope_match_source_oracle",
+        "tests/test_s0_reference_ma_chao_evidence.py::test_two_target_entries_for_the_same_player_do_not_share_a_judgment",
         "tests/test_s0_reference_ma_chao_evidence.py::test_machao_counterfactual_mutations_are_rejected_by_same_oracles"
       ],
-      "oracle": "A test-local TiejiObservation oracle derived from the standard/標 wording checks real red/black/declined/revoked/non-owner and two-target production runs: per-target invocation statuses and judged suits, single committed-then-completed attribution, presence or absence of Evade/Bagua decisions, health and hand conservation, one applied/revoked forbid effect for a red target with no leak, and clean invariants; counterfactual response-window, effect-lifecycle and outcome mutations are rejected."
+      "oracle": "A test-local TiejiObservation oracle derived from the standard/標 wording checks real red/black/declined/revoked/non-owner and two-target production runs (including two entries for one recipient after 流离, black then red): per-target invocation statuses and judged suits, single committed-then-completed attribution, presence or absence of Evade/Bagua decisions, health and hand conservation, one applied/revoked forbid effect for a red target with no leak, and clean invariants; counterfactual response-window, effect-lifecycle and outcome mutations are rejected."
     },
     "general:std-general-14": {
       "interpretation_refs": ["interp.reference-metadata"],

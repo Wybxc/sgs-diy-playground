@@ -323,6 +323,7 @@ class CardUseLedger:
         self._terminal_probe = terminal_probe
         self._next_use = 0
         self._next_effect = 0
+        self._reserved: dict[tuple[CardUseId, int, PlayerId], CardEffectId] = {}
         self._uses: dict[CardUseId, CardUse] = {}
         self._effects: dict[CardEffectId, CardEffect] = {}
         self._effect_status: dict[CardEffectId, CardEffectStatus] = {}
@@ -636,6 +637,26 @@ class CardUseLedger:
             and (operation is None or use.logical.operation is operation)
         )
 
+    def reserve_target_effect(self, use: CardUse, order: int) -> CardEffectId:
+        """Identify a future target effect without opening a pending response window.
+
+        Tickets belong to entries, not players. A target transfer may leave
+        several distinct entries for the same player in the final list.
+        """
+
+        if self._uses.get(use.id) != use:
+            msg = "target effect needs a registered use"
+            raise ValueError(msg)
+        targets = self.current_targets(use.id)
+        if isinstance(order, bool) or not isinstance(order, int) or not 0 <= order < len(targets):
+            msg = "target effect needs a current entry"
+            raise ValueError(msg)
+        key = (use.id, order, targets[order])
+        if key not in self._reserved:
+            self._next_effect += 1
+            self._reserved[key] = CardEffectId(self._next_effect)
+        return self._reserved[key]
+
     def open_effect(
         self,
         use: CardUse,
@@ -672,10 +693,11 @@ class CardUseLedger:
         ):
             msg = f"invalid card-effect resolution {resolution!r}"
             raise ValueError(msg)
-        self._next_effect += 1
-        effect = CardEffect(
-            CardEffectId(self._next_effect), use.id, target, order, target_effect, resolution
-        )
+        reserved = None if target is None else self._reserved.pop((use.id, order, target), None)
+        if reserved is None:
+            self._next_effect += 1
+            reserved = CardEffectId(self._next_effect)
+        effect = CardEffect(reserved, use.id, target, order, target_effect, resolution)
         self._effects[effect.id] = effect
         self._effect_status[effect.id] = CardEffectStatus.PENDING
         self._pending.add(effect.id)

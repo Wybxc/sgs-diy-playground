@@ -121,3 +121,25 @@ def test_use_and_effect_resolution_links_validate_and_round_trip() -> None:
             ledger.open_use(_logical(), P1, resolution=bad)
         with pytest.raises(ValueError, match="invalid card-effect resolution"):
             ledger.open_effect(default_use, target=P1, resolution=bad)
+
+
+def test_reserved_target_effect_ids_do_not_open_early_response_windows() -> None:
+    ledger = CardUseLedger()
+    use = ledger.open_use(_logical("杀"), P1, targets=(P2, P2))
+    first = ledger.reserve_target_effect(use, 0)
+    second = ledger.reserve_target_effect(use, 1)
+    assert first != second and first == ledger.reserve_target_effect(use, 0)
+    with pytest.raises(ValueError, match="current entry"):
+        ledger.reserve_target_effect(use, -1)
+    nested = ledger.open_use(_logical("无懈可击", (CardId(2),)), P2)
+    with pytest.raises(ValueError, match="not pending"):
+        ledger.open_effect(nested, target_effect=second)
+    opened = ledger.open_effect(use, target=P2, order=0)
+    assert opened.id == first
+    interruption = ledger.open_effect(nested, target_effect=first)
+    assert interruption.id not in {first, second}
+    ledger.close_effect(interruption)
+    ledger.close_effect(opened)
+    later = ledger.open_effect(use, target=P2, order=1)
+    assert later.id == second
+    ledger.close_effect(later)

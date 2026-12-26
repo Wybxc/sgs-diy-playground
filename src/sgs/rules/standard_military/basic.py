@@ -81,6 +81,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from itertools import combinations
+from typing import ClassVar
 
 from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
@@ -759,6 +760,8 @@ async def _settle_slash_target(
 class SlashUsePlan:
     """Prepared one-target Slash use sharing normal and forced resolution."""
 
+    effect_per_target: ClassVar[bool] = True
+
     rules: ClosedPlayRules
     request: UseCardRequest
     face: str
@@ -852,6 +855,8 @@ class MultiTargetSlashOutcome:
 @dataclass(frozen=True, slots=True)
 class MultiTargetSlashUsePlan:
     """Prepared multi-target Slash use resolved target by target."""
+
+    effect_per_target: ClassVar[bool] = True
 
     rules: ClosedPlayRules
     request: UseCardRequest

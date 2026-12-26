@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from sgs.contracts.ids import CardUseId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, SkillId
 from sgs.rules.domain import (
-    CARD_TARGET,
+    CARD_TARGET_SPECIFIED,
+    CARD_USE_CLOSED_EVENT,
     SLASH_TARGET_EFFECT_SETTLED,
     BoundPlayer,
     ResponsePurpose,
@@ -56,11 +57,12 @@ class MaChao(General):
             reason="马术：你至其他角色的距离-1",
         )
 
-    @tieji_skill.trigger(CARD_TARGET.where(_is_owner_slash_target))
+    @tieji_skill.trigger(CARD_TARGET_SPECIFIED.where(_is_owner_slash_target))
     async def tieji(self: BoundPlayer, event: Any) -> None:
         payload = event.payload
         target_id = PlayerId(int(payload["target"]))
         use_id = CardUseId(int(payload["card_use"]))
+        effect_id = CardEffectId(int(payload["card_effect"]))
         if not await self.invoke(
             "是否发动【铁骑】进行判定？",
             accept_label="发动【铁骑】",
@@ -91,10 +93,14 @@ class MaChao(General):
                 reason="铁骑：此【杀】对此目标结算中不可使用【闪】",
             ),
             target=target,
-            correlation_use=use_id,
-            until=RuleEffectUntil(
-                SLASH_TARGET_EFFECT_SETTLED,
-                subject=target_id,
-                card_use=use_id,
+            correlation_effect=effect_id,
+            until=(
+                RuleEffectUntil(
+                    SLASH_TARGET_EFFECT_SETTLED,
+                    subject=target_id,
+                    card_use=use_id,
+                    card_effect=effect_id,
+                ),
+                RuleEffectUntil(CARD_USE_CLOSED_EVENT, card_use=use_id),
             ),
         )

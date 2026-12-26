@@ -24,6 +24,7 @@ from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId, SkillId
 from sgs.rules.domain import (
     CARD_TARGET_BECOMING_EVENT,
     CARD_TARGET_EVENT,
+    CARD_TARGET_SPECIFIED_EVENT,
     CARD_USE_CLOSED_EVENT,
     LogicalCard,
     RuleEffect,
@@ -530,6 +531,25 @@ async def _dispatch_card_targets[Plan](
     capture = getattr(plan, "capture_target_specification", None)
     if callable(capture):
         plan = capture(settlement)
+
+    for order, entry in enumerate(ledger.target_entries(use.id)):
+        if entry.target not in state.players or not state.players[entry.target].alive:
+            continue
+        if not (callable(checker) and checker(CARD_TARGET_SPECIFIED_EVENT, state)):
+            continue
+        facts = payload(entry, order)
+        facts["target_entry"] = entry.id
+        if getattr(plan, "effect_per_target", False):
+            facts["card_effect"] = int(ledger.reserve_target_effect(use, order))
+        await rules.runtime.dispatch(
+            CARD_TARGET_SPECIFIED_EVENT,
+            actor=use.user,
+            targets=(entry.target,),
+            source_card=source_card,
+            source_skill=logical.source_skill,
+            summary=f"{logical.name} specifies {state.players[entry.target].name}",
+            payload=facts,
+        )
 
     for order, entry in enumerate(ledger.target_entries(use.id)):
         target = entry.target
