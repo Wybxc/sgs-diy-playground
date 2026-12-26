@@ -427,6 +427,15 @@ class RuleEffect:
     correlation_effect: CardEffectId | None = None
     until: tuple[RuleEffectUntil, ...] = ()
 
+    def applies_to(
+        self, card_use: CardUseId | None, card_effect: CardEffectId | None = None
+    ) -> bool:
+        """Lifetime and scope are independent, even when uses are nested."""
+
+        return (self.correlation_use is None or self.correlation_use == card_use) and (
+            self.correlation_effect is None or self.correlation_effect == card_effect
+        )
+
 
 RuleEffectAction = Literal["applied", "revoked"]
 RuleEffectObserver = Callable[[RuleEffect, RuleEffectAction], None]
@@ -566,7 +575,14 @@ class RuleEffectLedger:
             for effect in self._active.values()
         )
 
-    def numeric_modifiers(self, key: str, *, subject: PlayerId) -> tuple[NumericRuleModifier, ...]:
+    def numeric_modifiers(
+        self,
+        key: str,
+        *,
+        subject: PlayerId,
+        card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
+    ) -> tuple[NumericRuleModifier, ...]:
         """Return active temporary numeric corrections for ``subject`` and ``key``."""
 
         return tuple(
@@ -575,10 +591,17 @@ class RuleEffectLedger:
             if effect.subject == subject
             and isinstance(effect.modifier, NumericRuleModifier)
             and effect.modifier.key == key
+            and effect.applies_to(card_use, card_effect)
         )
 
     def numeric_modifier_contributions(
-        self, key: str, *, state: GameState, subject: PlayerId
+        self,
+        key: str,
+        *,
+        state: GameState,
+        subject: PlayerId,
+        card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
     ) -> tuple[NumericModifierContribution, ...]:
         """Return active temporary numeric corrections with stable source identities."""
 
@@ -590,6 +613,7 @@ class RuleEffectLedger:
                 effect.subject != subject
                 or not isinstance(modifier, NumericRuleModifier)
                 or modifier.key != key
+                or not effect.applies_to(card_use, card_effect)
             ):
                 continue
             contributions.append(
@@ -616,12 +640,7 @@ class RuleEffectLedger:
             modifier = effect.modifier
             if not isinstance(modifier, ResponseRuleModifier):
                 continue
-            if effect.correlation_use is not None and query.card_use != effect.correlation_use:
-                continue
-            if (
-                effect.correlation_effect is not None
-                and query.card_effect != effect.correlation_effect
-            ):
+            if not effect.applies_to(query.card_use, query.card_effect):
                 continue
             if modifier.when is not None and not bool(modifier.when(query)):
                 continue
@@ -650,12 +669,7 @@ class RuleEffectLedger:
             modifier = effect.modifier
             if not isinstance(modifier, TargetRuleModifier):
                 continue
-            if effect.correlation_use is not None and query.card_use != effect.correlation_use:
-                continue
-            if (
-                effect.correlation_effect is not None
-                and query.card_effect != effect.correlation_effect
-            ):
+            if not effect.applies_to(query.card_use, query.card_effect):
                 continue
             if modifier.when is not None and not bool(modifier.when(query)):
                 continue
@@ -684,12 +698,7 @@ class RuleEffectLedger:
             modifier = effect.modifier
             if not isinstance(modifier, DamageRuleModifier):
                 continue
-            if effect.correlation_use is not None and query.source_use != effect.correlation_use:
-                continue
-            if (
-                effect.correlation_effect is not None
-                and query.source_effect != effect.correlation_effect
-            ):
+            if not effect.applies_to(query.source_use, query.source_effect):
                 continue
             if modifier.when is not None and not bool(modifier.when(query)):
                 continue

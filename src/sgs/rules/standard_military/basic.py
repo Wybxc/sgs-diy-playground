@@ -775,12 +775,13 @@ class SlashUsePlan:
     def capture_target_specification(self, settlement: CardUseSettlement) -> SlashUsePlan:
         """Freeze 无双① and similar immediate requirements before target-after."""
 
-        del settlement
         if self.evade_requirement is not None:
             return self
         return replace(
             self,
-            evade_requirement=self.rules.context.queries.slash_evade_count(self.request.user),
+            evade_requirement=self.rules.context.queries.slash_evade_count(
+                self.request.user, card_use=settlement.use.id
+            ),
         )
 
     async def resolve(self, settlement: CardUseSettlement) -> BasicUseOutcome:
@@ -795,7 +796,9 @@ class SlashUsePlan:
         target = targets[0]
         evade_requirement = self.evade_requirement
         if evade_requirement is None:
-            evade_requirement = rules.context.queries.slash_evade_count(user)
+            evade_requirement = rules.context.queries.slash_evade_count(
+                user, card_use=settlement.use.id
+            )
         outcome = await _settle_slash_target(
             rules,
             self.request,
@@ -870,7 +873,9 @@ class MultiTargetSlashUsePlan:
 
         if self.evade_requirements is not None:
             return self
-        requirement = self.rules.context.queries.slash_evade_count(self.request.user)
+        requirement = self.rules.context.queries.slash_evade_count(
+            self.request.user, card_use=settlement.use.id
+        )
         return replace(
             self,
             evade_requirements=tuple(requirement for _target in settlement.targets),
@@ -887,7 +892,7 @@ class MultiTargetSlashUsePlan:
         targets = settlement.targets
         captured = self.evade_requirements
         if captured is None or len(captured) != len(targets):
-            requirement = rules.context.queries.slash_evade_count(user)
+            requirement = rules.context.queries.slash_evade_count(user, card_use=settlement.use.id)
             captured = tuple(requirement for _target in targets)
         evade_requirements = list(captured)
         results: list[BasicUseOutcome] = []

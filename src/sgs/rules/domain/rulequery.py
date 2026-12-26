@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.ids import CardUseId, PlayerId, SkillId
 from sgs.engine.state import GameState
 
 from .errors import RuleViolation
@@ -86,11 +86,17 @@ class RuleQueryProvider(Protocol):
 
     def hand_limit(self, state: GameState, player: PlayerId) -> int: ...
 
-    def slash_evade_count(self, state: GameState, source: PlayerId) -> int: ...
+    def slash_evade_count(
+        self, state: GameState, source: PlayerId, *, card_use: CardUseId | None = None
+    ) -> int: ...
 
-    def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int: ...
+    def duel_slash_count(
+        self, state: GameState, opponent: PlayerId, *, card_use: CardUseId | None = None
+    ) -> int: ...
 
-    def duel_target_slash_count(self, state: GameState, target: PlayerId) -> int: ...
+    def duel_target_slash_count(
+        self, state: GameState, target: PlayerId, *, card_use: CardUseId | None = None
+    ) -> int: ...
 
     def response_contributions(
         self, state: GameState, query: ResponseQuery
@@ -281,7 +287,7 @@ class RuleQuery:
             return self._provider.hand_limit(self._state, player)
         return max(0, member.health)
 
-    def slash_evade_count(self, source: PlayerId) -> int:
+    def slash_evade_count(self, source: PlayerId, *, card_use: CardUseId | None = None) -> int:
         """Return how many consecutive Evades a Slash from ``source`` requires.
 
         Without an installed provider the base requirement is one. A rule set
@@ -296,13 +302,13 @@ class RuleQuery:
         if self._provider is None:
             count = 1
         else:
-            count = self._provider.slash_evade_count(self._state, source)
+            count = self._provider.slash_evade_count(self._state, source, card_use=card_use)
             if isinstance(count, bool) or not isinstance(count, int):
                 msg = "slash evade count provider must return an integer"
                 raise RuleViolation(msg)
         return max(1, count)
 
-    def duel_slash_count(self, opponent: PlayerId) -> int:
+    def duel_slash_count(self, opponent: PlayerId, *, card_use: CardUseId | None = None) -> int:
         """Return Slashes a Duel participant must play against ``opponent``.
 
         The modifier is queried on the opponent's own skills (for example 吕布's
@@ -317,13 +323,15 @@ class RuleQuery:
         if self._provider is None:
             count = 1
         else:
-            count = self._provider.duel_slash_count(self._state, opponent)
+            count = self._provider.duel_slash_count(self._state, opponent, card_use=card_use)
             if isinstance(count, bool) or not isinstance(count, int):
                 msg = "duel Slash count provider must return an integer"
                 raise RuleViolation(msg)
         return max(1, count)
 
-    def duel_target_slash_count(self, target: PlayerId) -> int:
+    def duel_target_slash_count(
+        self, target: PlayerId, *, card_use: CardUseId | None = None
+    ) -> int:
         """Return Slashes the Duel user must play against this target.
 
         This reads the target-side trigger contribution (for example 吕布's
@@ -338,7 +346,7 @@ class RuleQuery:
         if self._provider is None:
             count = 1
         else:
-            count = self._provider.duel_target_slash_count(self._state, target)
+            count = self._provider.duel_target_slash_count(self._state, target, card_use=card_use)
             if isinstance(count, bool) or not isinstance(count, int):
                 msg = "duel target Slash count provider must return an integer"
                 raise RuleViolation(msg)

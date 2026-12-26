@@ -28,10 +28,12 @@ from typing import Any
 import pytest
 
 from generals.lv_bu import WUSHUANG
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, SkillId
 from sgs.contracts.trace import InvocationRecord, RuleEffectRecord
+from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.authoring import CARD_TARGET, BoundPlayer, General, Skill
-from sgs.rules.domain import rule_effect_ledger
+from sgs.rules.domain import RuleViolation, rule_effect_ledger
+from sgs.rules.sdk import ModifierOp, ModifierSpec
 from sgs.rules.standard_military.basic import SLASH
 from sgs.rules.standard_military.tricks import DUEL, TrickCardRules, TrickUseStatus
 from tests.helpers import drive, enter_play
@@ -318,3 +320,77 @@ def test_wushuang_clause3_oracle_rejects_counterfactual_mutations() -> None:
     assert "trace-ledger-reconciles-applied-revoked-effects" in _observation_violations(
         replace(baseline, reconciled_ledger=False)
     )
+
+
+def test_target_requirement_survives_loss_but_cannot_cross_into_a_nested_duel() -> None:
+    """A later target trigger generates another Duel on the same, now ordinary, target."""
+
+    probe = SkillId("test.wushuang-clause3.nested")
+    seen: list[tuple[PlayerId, ...]] = []
+
+    async def nested(self: BoundPlayer, event: Any) -> None:
+        if event.actor != P1:
+            return
+        await self.revoke_skill(grant, message="外层已生效，内层无此技能")
+        result = await self.request_generated_card_use(self.player(P3), DUEL, (P2,))
+        # One Slash each, then P2 plays again and P3 cannot answer.
+        seen.append(tuple(item.player for item in result.outcome.duel_slashes))
+
+    extra = _probe_general("nested", probe, priority=-10, action=nested)
+    runtime, _basic, _recorder, ids = _runtime(
+        {1: (DUEL, SLASH), 2: (SLASH, SLASH, SLASH), 3: (SLASH,)},
+        seats=(1, 2, 3),
+        extra_generals=(extra,),
+    )
+    runtime.revoke_skill(P1, 1, reason="使用者无双仅用于初始化")
+    grant = runtime.grant_skill(P2, WUSHUANG)
+    runtime.grant_skill(P2, probe)
+    enter_play(runtime, 1, 1)
+    outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P2))
+    assert seen == [(P2, P3, P2)]
+    assert tuple(item.player for item in outcome.duel_slashes) == (P2, P1)
+    assert [runtime.state.players[p].health for p in (P1, P2, P3)] == [3, 4, 3]
+    assert rule_effect_ledger(runtime).active == ()
+    assert runtime.state.invariant_violations() == []
+
+
+def test_generated_use_cannot_treat_stale_or_uncommitted_processing_as_a_parent() -> None:
+    runtime, rules, _, ids = _runtime({1: (DUEL, SLASH), 2: ()})
+    enter_play(runtime, 1, 1)
+    drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P2))
+    for card in ids[1]:
+        runtime.state.move_cards((card,), ZoneRef(ZoneKind.PROCESSING))
+        before = runtime.state.snapshot()
+        with pytest.raises(RuleViolation, match="processing is not empty"):
+            rules.table.validate(generated=True)
+        assert runtime.state.snapshot() == before
+        runtime.state.move_cards((card,), ZoneRef(ZoneKind.DISCARD))
+
+
+@pytest.mark.parametrize(
+    "key", ["duel_target_slash_count", "duel_slash_count", "slash_evade_count"]
+)
+def test_numeric_use_scope_is_exact_and_disjoint_from_effect_ids(key: str) -> None:
+    runtime, rules, _, _ = _runtime({1: (), 2: ()})
+    context = rules.context
+    ledger = context.rule_effects
+    query = getattr(context.queries, key)
+    use = ModifierSpec(key, 0, 0, ModifierOp.ADD, 1)
+    effect = ModifierSpec(key, 0, 0, ModifierOp.ADD, 2)
+    drive(
+        runtime,
+        context.apply_rule_effect(
+            source="probe.use", subject=P2, modifier=use, correlation_use=CardUseId(1)
+        ),
+    )
+    drive(
+        runtime,
+        context.apply_rule_effect(
+            source="probe.effect", subject=P2, modifier=effect, correlation_effect=CardEffectId(1)
+        ),
+    )
+    assert query(P2) == query(P2, card_use=CardUseId(2)) == 1
+    assert query(P2, card_use=CardUseId(1)) == 2
+    assert ledger.numeric_modifiers(key, subject=P2) == ()
+    assert ledger.numeric_modifiers(key, subject=P2, card_use=CardUseId(1)) == (use,)
+    assert ledger.numeric_modifiers(key, subject=P2, card_effect=CardEffectId(1)) == (effect,)

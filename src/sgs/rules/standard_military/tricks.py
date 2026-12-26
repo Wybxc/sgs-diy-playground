@@ -828,7 +828,7 @@ async def resolve_duel_slashes(
     state = rules._state
     while True:
         required = (
-            rules.context.queries.duel_slash_count(other)
+            rules.context.queries.duel_slash_count(other, card_use=source_use)
             if required_slashes is None
             else required_slashes[responder]
         )
@@ -2568,11 +2568,11 @@ async def _resolve_duel_effect(
         # that grant's later loss, and is queried by its own target-side key.
         required_slashes = {
             target: (
-                rules.context.queries.duel_slash_count(user)
+                rules.context.queries.duel_slash_count(user, card_use=settlement.use.id)
                 if target_requirement is None
                 else target_requirement
             ),
-            user: rules.context.queries.duel_target_slash_count(target),
+            user: rules.context.queries.duel_target_slash_count(target, card_use=settlement.use.id),
         }
     else:
         required_slashes = {target: 1, user: 1}
@@ -2612,12 +2612,13 @@ class DuelUsePlan:
     def capture_target_specification(self, settlement: CardUseSettlement) -> DuelUsePlan:
         """Freeze 无双② for the Duel target before target-after triggers."""
 
-        del settlement
         if self.target_requirement is not None:
             return self
         return replace(
             self,
-            target_requirement=self.rules.context.queries.duel_slash_count(self.request.user),
+            target_requirement=self.rules.context.queries.duel_slash_count(
+                self.request.user, card_use=settlement.use.id
+            ),
         )
 
     async def resolve(self, settlement: CardUseSettlement) -> TrickUseOutcome:
@@ -2694,12 +2695,13 @@ class GeneratedDuelUsePlan:
     ) -> GeneratedDuelUsePlan:
         """Freeze 无双② for the Duel target before target-after triggers."""
 
-        del settlement
         if self.target_requirement is not None:
             return self
         return replace(
             self,
-            target_requirement=self.rules.context.queries.duel_slash_count(self.user),
+            target_requirement=self.rules.context.queries.duel_slash_count(
+                self.user, card_use=settlement.use.id
+            ),
         )
 
     async def resolve(self, settlement: GeneratedCardUseSettlement) -> GeneratedDuelUseOutcome:
@@ -2814,7 +2816,7 @@ class DuelCardRule:
         if request.operation is not CardOperation.USE:
             msg = "Duel card use requires the USE operation"
             raise rules.violation(msg)
-        rules._require_supported_table()
+        rules._require_supported_table(generated=True)
         if len(request.targets) != 1:
             msg = "Duel must target exactly one other living player"
             raise rules.violation(msg)

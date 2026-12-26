@@ -396,7 +396,13 @@ class StandardMilitaryQueryProvider:
         return None if self.runtime is None else self.runtime.triggers
 
     def _numeric_terms(
-        self, key: str, base: int, state: GameState, player: PlayerId
+        self,
+        key: str,
+        base: int,
+        state: GameState,
+        player: PlayerId,
+        *,
+        card_use: CardUseId | None = None,
     ) -> tuple[_NumericTerm, ...]:
         terms: list[_NumericTerm] = []
         rule_source = self._rule_source()
@@ -433,7 +439,7 @@ class StandardMilitaryQueryProvider:
         if self.runtime is not None:
             ledger = rule_effect_ledger(self.runtime)
             for contribution in ledger.numeric_modifier_contributions(
-                key, state=state, subject=player
+                key, state=state, subject=player, card_use=card_use
             ):
                 terms.append(
                     _NumericTerm(
@@ -448,12 +454,18 @@ class StandardMilitaryQueryProvider:
         return tuple(terms)
 
     def _resolve(
-        self, key: str, base: int, state: GameState, player: PlayerId
+        self,
+        key: str,
+        base: int,
+        state: GameState,
+        player: PlayerId,
+        *,
+        card_use: CardUseId | None = None,
     ) -> _NumericResolution:
         return _resolve_numeric_rule(
             key,
             base,
-            self._numeric_terms(key, base, state, player),
+            self._numeric_terms(key, base, state, player, card_use=card_use),
         )
 
     def response_contributions(
@@ -581,16 +593,22 @@ class StandardMilitaryQueryProvider:
             return 0
         return int(resolution.value)
 
-    def slash_evade_count(self, state: GameState, source: PlayerId) -> int:
-        resolution = self._resolve(SLASH_EVADE_COUNT_KEY, 1, state, source)
+    def slash_evade_count(
+        self, state: GameState, source: PlayerId, *, card_use: CardUseId | None = None
+    ) -> int:
+        resolution = self._resolve(SLASH_EVADE_COUNT_KEY, 1, state, source, card_use=card_use)
         return 1 if resolution.forbidden else int(resolution.value)
 
-    def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int:
-        resolution = self._resolve(DUEL_SLASH_COUNT_KEY, 1, state, opponent)
+    def duel_slash_count(
+        self, state: GameState, opponent: PlayerId, *, card_use: CardUseId | None = None
+    ) -> int:
+        resolution = self._resolve(DUEL_SLASH_COUNT_KEY, 1, state, opponent, card_use=card_use)
         return 1 if resolution.forbidden else int(resolution.value)
 
-    def duel_target_slash_count(self, state: GameState, target: PlayerId) -> int:
-        resolution = self._resolve(DUEL_TARGET_SLASH_COUNT_KEY, 1, state, target)
+    def duel_target_slash_count(
+        self, state: GameState, target: PlayerId, *, card_use: CardUseId | None = None
+    ) -> int:
+        resolution = self._resolve(DUEL_TARGET_SLASH_COUNT_KEY, 1, state, target, card_use=card_use)
         return 1 if resolution.forbidden else int(resolution.value)
 
 
@@ -1203,10 +1221,10 @@ class TableValidator:
     """Check structural completeness and closed-slice table compatibility.
 
     This component validates the *table*: a rule-content definition must exist
-    for every granted skill, no earlier paid commitment may still be pending in
-    processing, equipment zones may contain only one supported card per slot,
-    of supported delayed tricks (at most one of each name per player), while
-    removed zones must be empty. It deliberately does not decide
+    for every granted skill, processing must be empty except for paid
+    parent uses when validating a generated use. Each equipment slot and
+    delayed-trick name may occur at most once per player. Removed zones
+    must be empty. It deliberately does not decide
     whether a particular action is legal (phase, actor, hand, range, limits);
     those checks remain with each card/skill rule. Defined skills may coexist
     on the table and execute through the installed rule content and runtime
@@ -1224,7 +1242,7 @@ class TableValidator:
         self.runtime = runtime
         self.violation = violation
 
-    def validate(self) -> None:
+    def validate(self, *, generated: bool = False) -> None:
         """Reject table states outside the production slice without mutating."""
 
         state = self.runtime.state
@@ -1243,7 +1261,16 @@ class TableValidator:
                         "without a rule-content definition"
                     )
                     raise self.violation(msg)
-        if state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
+        pending = set(state.cards_in(ZoneRef(ZoneKind.PROCESSING)))
+        session = self.runtime.domain_session
+        if pending and generated and isinstance(session, RuleSession):
+            # Only a forced generated use can nest here. Neither a stale paid
+            # use nor an unrelated card in processing is a parent commitment.
+            frames = frozenset(
+                frame.id for frame in session.resolutions.stack if frame.kind == "card_use"
+            )
+            pending.difference_update(session.card_uses.active_materials(frames))
+        if pending:
             msg = "processing is not empty; an earlier paid commitment has not settled"
             raise self.violation(msg)
         for player in state.players:
@@ -1324,12 +1351,12 @@ class ClosedPlayRules:
             msg = "identity game has ended; no further action is accepted"
             raise self.violation(msg)
 
-    def _require_supported_table(self) -> None:
+    def _require_supported_table(self, *, generated: bool = False) -> None:
         self._require_active_identity_game()
         if self._state.current_player is None:
             msg = "card use requires an entered play phase"
             raise self.violation(msg)
-        self.table.validate()
+        self.table.validate(generated=generated)
 
     def _require_play_actor(self, user: PlayerId) -> None:
         self._require_active_identity_game()

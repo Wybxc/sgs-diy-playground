@@ -753,6 +753,16 @@ class CardUseLedger:
             raise RuleViolation(msg)
         self._committed_uses[committed.event_id] = use.id
 
+    def active_materials(self, frames: frozenset[ResolutionId]) -> frozenset[CardId]:
+        """Physical materials bound to paid uses on the live resolution stack."""
+
+        return frozenset(
+            card
+            for identity in self._committed_uses.values()
+            if (use := self._uses[identity]).resolution in frames
+            for card in use.logical.materials
+        )
+
     def has_commit_use(self, event_id: EventId) -> bool:
         """Whether a committed-card event has already entered a CardUse."""
 
