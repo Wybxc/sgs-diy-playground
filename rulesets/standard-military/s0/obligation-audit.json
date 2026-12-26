@@ -2119,26 +2119,38 @@
       ]
     },
     "interp.once-per-game-active-reacquisition": {
-      "status": "provisional",
+      "status": "confirmed",
       "basis": [
         {
           "source": "bahamut-2018.3-16",
-          "locator": "sn=110「技能」仅明确同名触发类技能；sn=113「限定技」标签允许任何技能",
-          "claim": "The source explicitly separates successive same-name trigger grants, but does not state an equally explicit active-skill lost/reacquired quota rule for this project."
+          "locator": "sn=112 二.1（按有无发动时机分类）；sn=115 A.6（出牌阶段内的闲置时间点）；sn=110「技能」；sn=113「限定技」",
+          "claim": "The historical trigger class comprises every skill with an activation timing, including a play-phase-only active skill. The play-phase wording names an idle timing. Each successive same-name grant is therefore a different skill. A once-per-game quota applies to that concrete skill, even if the SDK implements it with an active method only."
         }
       ],
-      "exceptions": [],
-      "cross_checks": [],
+      "exceptions": [
+        "This applies to activated abilities. The classification does not give a passive modifier a use counter or make a card's printed use limit into a skill quota."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.6 出牌阶段（青囊例）与 sn=112 二.1",
+          "result": "clarifies",
+          "detail": "An active play-phase ability cannot be invoked in a nested dying window within the same phase. Its activation timing is an idle point. The earlier reading conflated the SDK trigger decorator with the broader historical category."
+        },
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110 技能（木牛流马重获）；sn=123 木牛流马①及注67；sn=113 限定技",
+          "result": "corroborates",
+          "detail": "The rule for successive same-name trigger skills is illustrated with a play-only equipment action that can be used again upon reacquisition. The example directly demonstrates new skill identity, not a game-long quota. The separate limited label supplies that quota per skill."
+        }
+      ],
       "conformance_checks": [
-        "Production keeps the explicit engine contract 'one committed use per concrete grant' for active OncePerGame as well; tests document that behavior but do not claim it is a frozen official rule for active limited skills."
+        "tests/test_s0_active_reacquisition.py uses a play-only limited skill through generated actions and live execution. It tests turn changes, two holders, stale offers, loss, regrant and the three actual commits."
       ],
-      "open_questions": [
-        "When a non-trigger limited active skill is lost and later reacquired, does the official count follow the new concrete skill instance or a persistent character/skill-name usage record?"
-      ],
-      "competing_interpretations": [
-        "Grant-scoped reading: a newly acquired active skill starts with an unused once-per-game quota.",
-        "Persistent-capability reading: the character's earlier use of the same named limited active skill prevents a second game-wide use even after loss and reacquisition."
-      ],
+      "open_questions": [],
+      "competing_interpretations": [],
       "distinguishing_cases": [
         "Use an active OncePerGame skill, revoke that grant, grant the same SkillId again, and offer the active action again: grant-scoped allows one new use, persistent-capability suppresses it."
       ]
@@ -6440,7 +6452,7 @@
           "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears."
         ],
         "notes": [
-          "Concrete-grant framework/author counter cells and per-source additive marks are cleaned on revocation; additive/overwrite semantics and departed-source cleanup are covered by review.counter-grant-scope, review.grant-mark-cleanup and review.additive-mark-contributions. General-card card placement, full delayed/state effect-category lifetimes and the provisional non-trigger active reacquisition reading remain open."
+          "Concrete-grant framework/author counter cells and per-source additive marks are cleaned on revocation; additive/overwrite semantics and departed-source cleanup are covered by review.counter-grant-scope, review.grant-mark-cleanup and review.additive-mark-contributions. Play-only activated skills have an idle-point timing and follow the same grant rule. General-card card placement and full delayed/state effect-category lifetimes remain open."
         ]
       },
       "spec_complete": false,
@@ -6452,7 +6464,7 @@
           "sgs.rules.domain.ruleeffects:RuleEffectLedger"
         ],
         "remaining": [
-          "Complete general-card card placement, full delayed/state effect-category lifetimes and resolve the provisional non-trigger active reacquisition reading before freezing."
+          "Complete general-card card placement and full delayed/state effect-category lifetimes before freezing."
         ]
       },
       "full_duty_tests": [],

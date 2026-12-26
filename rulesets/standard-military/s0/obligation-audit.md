@@ -12,13 +12,13 @@
 
 - Total `130`; source status `{'confirmed': 128, 'partial': 2}`; production status `{'complete': 128, 'partial': 2}`.
 - Spec complete `128`; production complete `128`; full-duty evidence entries `128`.
-- Normative interpretation status: `confirmed=128`, `not_reviewed=1`, `provisional=1`; implementation conformance tests do not by themselves establish fidelity to the source. Ready-for-freeze requires confirmed shared interpretation records with cross-checks and no open ambiguity.
-- Shared interpretation records: `confirmed=74`, `provisional=1`.
-- Source-fidelity cross-check kinds: `independent_source=2`, `section_cross_reference=64`, `version_comparison=11`, `worked_example=24`; results: `clarifies=3`, `corroborates=89`, `version_difference_excluded=9`. 74 interpretation record(s) carry a non-conformance fidelity anchor; 13 include an independent source or explicit version comparison. Production conformance observations are kept separate and never satisfy the source-fidelity check.
+- Normative interpretation status: `confirmed=129`, `not_reviewed=1`; implementation conformance tests do not by themselves establish fidelity to the source. Ready-for-freeze requires confirmed shared interpretation records with cross-checks and no open ambiguity.
+- Shared interpretation records: `confirmed=75`.
+- Source-fidelity cross-check kinds: `independent_source=2`, `section_cross_reference=65`, `version_comparison=11`, `worked_example=25`; results: `clarifies=4`, `corroborates=90`, `version_difference_excluded=9`. 75 interpretation record(s) carry a non-conformance fidelity anchor; 13 include an independent source or explicit version comparison. Production conformance observations are kept separate and never satisfy the source-fidelity check.
 - Readiness counts: `blocked_source=2`, `ready_for_freeze=128`.
 - Ready-for-freeze IDs: `card-rule:万箭齐发, card-rule:丈八蛇矛, card-rule:乐不思蜀, card-rule:五谷丰登, card-rule:仁王盾, card-rule:借刀杀人, card-rule:八卦阵, card-rule:兵粮寸断, card-rule:决斗, card-rule:南蛮入侵, card-rule:古锭刀, card-rule:大宛, card-rule:寒冰剑, card-rule:方天画戟, card-rule:无中生有, card-rule:无懈可击, card-rule:朱雀羽扇, card-rule:杀, card-rule:桃, card-rule:桃园结义, card-rule:火攻, card-rule:火杀, card-rule:爪黄飞电, card-rule:白银狮子, card-rule:的卢, card-rule:紫骍, card-rule:绝影, card-rule:藤甲, card-rule:诸葛连弩, card-rule:贯石斧, card-rule:赤兔, card-rule:过河拆桥, card-rule:酒, card-rule:铁索连环, card-rule:闪, card-rule:闪电, card-rule:雌雄双股剑, card-rule:雷杀, card-rule:青釭剑, card-rule:青龙偃月刀, card-rule:顺手牵羊, card-rule:骅骝, card-rule:麒麟弓, counter:turn-phase-lifecycle, general:std-general-01, general:std-general-02, general:std-general-03, general:std-general-04, general:std-general-05, general:std-general-06, general:std-general-07, general:std-general-08, general:std-general-09, general:std-general-10, general:std-general-11, general:std-general-12, general:std-general-13, general:std-general-14, general:std-general-15, general:std-general-16, general:std-general-17, general:std-general-18, general:std-general-19, general:std-general-20, general:std-general-21, general:std-general-22, general:std-general-23, general:std-general-24, general:std-general-25, mode:eight-player:death-consequences, mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory, modifier:official-keys-and-scope, skill:std-general-01:奸雄, skill:std-general-01:护驾, skill:std-general-02:反馈, skill:std-general-02:鬼才, skill:std-general-03:刚烈, skill:std-general-04:突袭, skill:std-general-05:裸衣, skill:std-general-06:天妒, skill:std-general-06:遗计, skill:std-general-07:倾国, skill:std-general-07:洛神, skill:std-general-08:仁德, skill:std-general-08:激将, skill:std-general-09:武圣, skill:std-general-10:咆哮, skill:std-general-11:空城, skill:std-general-11:观星, skill:std-general-12:龙胆, skill:std-general-13:铁骑, skill:std-general-13:马术, skill:std-general-14:奇才, skill:std-general-14:集智, skill:std-general-15:制衡, skill:std-general-15:救援, skill:std-general-16:奇袭, skill:std-general-17:克己, skill:std-general-18:苦肉, skill:std-general-19:反间, skill:std-general-19:英姿, skill:std-general-20:国色, skill:std-general-20:流离, skill:std-general-21:谦逊, skill:std-general-21:连营, skill:std-general-22:枭姬, skill:std-general-22:结姻, skill:std-general-23:急救, skill:std-general-23:青囊, skill:std-general-24:无双, skill:std-general-25:离间, skill:std-general-25:闭月, timing:attribute-and-linked-chain, timing:card-use-windows, timing:damage-windows, timing:death-and-terminal, timing:delayed-trick-judgment, timing:draw-and-deck-recycle, timing:dying-interruption, timing:dynamic-skill-membership, timing:inserted-and-multi-target, timing:nullification-and-invalidity, timing:trigger-order, timing:turn-phases`.
-- Candidate review map: `93` reviews `evidence_insufficient=1`, `fixed_deviation=47`, `implementation_missing=1`, `pass_narrow=44`; candidate reviews never promote a partially audited obligation by themselves.
-- Cross-obligation blockers: `evidence:no_full_duty_tests=2`, `evidence:no_independent_oracle=2`, `interpretation:interp.once-per-game-active-reacquisition:provisional=1`, `interpretation:not_reviewed=1`, `production:partial=2`, `source:partial=2`, `spec_incomplete=2`.
+- Candidate review map: `94` reviews `evidence_insufficient=1`, `fixed_deviation=48`, `implementation_missing=1`, `pass_narrow=44`; candidate reviews never promote a partially audited obligation by themselves.
+- Cross-obligation blockers: `evidence:no_full_duty_tests=2`, `evidence:no_independent_oracle=2`, `interpretation:not_reviewed=1`, `production:partial=2`, `source:partial=2`, `spec_incomplete=2`.
 
 ## Groups
 
@@ -31,7 +31,7 @@
 | `reference-skills` | 40 | ready_for_freeze=40 | skill:std-general-01:奸雄, skill:std-general-01:护驾, skill:std-general-02:反馈, skill:std-general-02:鬼才, skill:std-general-03:刚烈, skill:std-general-04:突袭, skill:std-general-05:裸衣, skill:std-general-06:天妒, skill:std-general-06:遗计, skill:std-general-07:倾国, skill:std-general-07:洛神, skill:std-general-08:仁德, skill:std-general-08:激将, skill:std-general-09:武圣, skill:std-general-10:咆哮, skill:std-general-11:空城, skill:std-general-11:观星, skill:std-general-12:龙胆, skill:std-general-13:铁骑, skill:std-general-13:马术, skill:std-general-14:奇才, skill:std-general-14:集智, skill:std-general-15:制衡, skill:std-general-15:救援, skill:std-general-16:奇袭, skill:std-general-17:克己, skill:std-general-18:苦肉, skill:std-general-19:反间, skill:std-general-19:英姿, skill:std-general-20:国色, skill:std-general-20:流离, skill:std-general-21:谦逊, skill:std-general-21:连营, skill:std-general-22:枭姬, skill:std-general-22:结姻, skill:std-general-23:急救, skill:std-general-23:青囊, skill:std-general-24:无双, skill:std-general-25:离间, skill:std-general-25:闭月 | 21 |
 | `shared-turn-trigger` | 7 | ready_for_freeze=7 | timing:card-use-windows, timing:delayed-trick-judgment, timing:draw-and-deck-recycle, timing:dynamic-skill-membership, timing:inserted-and-multi-target, timing:trigger-order, timing:turn-phases | 21 |
 | `shared-damage-dying-death` | 5 | ready_for_freeze=5 | timing:attribute-and-linked-chain, timing:damage-windows, timing:death-and-terminal, timing:dying-interruption, timing:nullification-and-invalidity | 18 |
-| `shared-modifiers-counters` | 4 | blocked_source=2, ready_for_freeze=2 | counter:turn-phase-lifecycle, modifier:official-keys-and-scope | 13 |
+| `shared-modifiers-counters` | 4 | blocked_source=2, ready_for_freeze=2 | counter:turn-phase-lifecycle, modifier:official-keys-and-scope | 14 |
 
 ## Ready-for-freeze obligations
 
@@ -177,7 +177,7 @@
 | `reference-skills` | none | baseline roster and full reference content remain unfrozen |
 | `shared-turn-trigger` | none | — |
 | `shared-damage-dying-death` | none | — |
-| `shared-modifiers-counters` | blocked_source=2 | evidence:no_full_duty_tests=2, evidence:no_independent_oracle=2, interpretation:interp.once-per-game-active-reacquisition:provisional=1, interpretation:not_reviewed=1, production:partial=2, source:partial=2, spec_incomplete=2 |
+| `shared-modifiers-counters` | blocked_source=2 | evidence:no_full_duty_tests=2, evidence:no_independent_oracle=2, interpretation:not_reviewed=1, production:partial=2, source:partial=2, spec_incomplete=2 |
 
 ## Declared source versions
 
@@ -836,14 +836,14 @@
 - Distinguishing case: Two grants on one character each receive their own quota; revoking one leaves the other; a new grant may activate once even after the old instance used its quota; two different activation entries on the same grant cannot both spend the same game-wide quota.
 - Conformance observation: Production counter scenarios verify independent quotas across two grants and characters, shared quota across activation entries of one grant, and distinct limits after trigger-skill loss and reacquisition.
 
-### `interp.once-per-game-active-reacquisition` — `provisional`
+### `interp.once-per-game-active-reacquisition` — `confirmed`
 
-- Basis: `bahamut-2018.3-16` sn=110「技能」仅明确同名触发类技能；sn=113「限定技」标签允许任何技能 — The source explicitly separates successive same-name trigger grants, but does not state an equally explicit active-skill lost/reacquired quota rule for this project.
-- Open question: When a non-trigger limited active skill is lost and later reacquired, does the official count follow the new concrete skill instance or a persistent character/skill-name usage record?
-- Competing interpretation: Grant-scoped reading: a newly acquired active skill starts with an unused once-per-game quota.
-- Competing interpretation: Persistent-capability reading: the character's earlier use of the same named limited active skill prevents a second game-wide use even after loss and reacquisition.
+- Basis: `bahamut-2018.3-16` sn=112 二.1（按有无发动时机分类）；sn=115 A.6（出牌阶段内的闲置时间点）；sn=110「技能」；sn=113「限定技」 — The historical trigger class comprises every skill with an activation timing, including a play-phase-only active skill. The play-phase wording names an idle timing. Each successive same-name grant is therefore a different skill. A once-per-game quota applies to that concrete skill, even if the SDK implements it with an active method only.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; clarifies]: sn=115 A.6 出牌阶段（青囊例）与 sn=112 二.1 — An active play-phase ability cannot be invoked in a nested dying window within the same phase. Its activation timing is an idle point. The earlier reading conflated the SDK trigger decorator with the broader historical category.
+- Source cross-check [worked_example; `bahamut-2018.3-16`; corroborates]: sn=110 技能（木牛流马重获）；sn=123 木牛流马①及注67；sn=113 限定技 — The rule for successive same-name trigger skills is illustrated with a play-only equipment action that can be used again upon reacquisition. The example directly demonstrates new skill identity, not a game-long quota. The separate limited label supplies that quota per skill.
+- Exception: This applies to activated abilities. The classification does not give a passive modifier a use counter or make a card's printed use limit into a skill quota.
 - Distinguishing case: Use an active OncePerGame skill, revoke that grant, grant the same SkillId again, and offer the active action again: grant-scoped allows one new use, persistent-capability suppresses it.
-- Conformance observation: Production keeps the explicit engine contract 'one committed use per concrete grant' for active OncePerGame as well; tests document that behavior but do not claim it is a frozen official rule for active limited skills.
+- Conformance observation: tests/test_s0_active_reacquisition.py uses a play-only limited skill through generated actions and live execution. It tests turn changes, two holders, stale offers, loss, regrant and the three actual commits.
 
 ### `interp.wushuang-duplicate-replacement` — `confirmed`
 
@@ -1153,7 +1153,7 @@
 ## Machine-checked bindings
 
 - Catalog digest `3026f2e9870695801c28fa5fdf4eaa94cfec955a9a7bf8fecaee0497c12d75f0`.
-- Audit policy digest `aed6279f34be0cd3674b35ddcaeedd55da1a1ffa48b29578c77f5693b79e880f`.
-- Review-map digest `b5123169eb80f5d0ba1df7c7908ea779eb7f40aecc504a199279f939986477b3`.
+- Audit policy digest `01c2e336c532e136cfa379383a0f249c8838ac5a0fc59740b33b65fd7383a9b1`.
+- Review-map digest `a0dad5cdcccdf34da426a08015e2682ae1dee6607f76be8680cadfb98d48f52a`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle and confirmed normative interpretation, and all referenced review-map links resolve. Shared interpretation records separate versioned source-fidelity cross-checks from production conformance observations; a confirmed interpretation needs a source-level anchor and an explicit distinguishing case, and unresolved contradictions block confirmation.
 - Each entry records SHA-256 digests of its referenced production and full-duty test source files. A semantic code or test change therefore makes the checked-in report stale until it is explicitly regenerated and reviewed.

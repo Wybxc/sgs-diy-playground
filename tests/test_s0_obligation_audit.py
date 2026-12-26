@@ -243,7 +243,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 130
-    assert report["summary"]["candidate_reviews_total"] == 93
+    assert report["summary"]["candidate_reviews_total"] == 94
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
@@ -640,8 +640,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
     assert report["sources"]["fallwaterhouse-2012-04-27"]["role"] == (
         "independent-historical-cross-check"
     )
-    assert report["summary"]["interpretation_records"] == {"confirmed": 74, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 74
+    assert report["summary"]["interpretation_records"] == {"confirmed": 75}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 75
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 13
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
@@ -651,13 +651,15 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
             assert details["distinguishing_cases"], interpretation_id
         assert all(item["kind"] != "implementation_trace" for item in details["cross_checks"])
 
-    provisional = report["interpretations"]["interp.once-per-game-active-reacquisition"]
-    assert provisional["status"] == "provisional"
-    assert provisional["cross_checks"] == []
-    assert provisional["source_fidelity_anchor_count"] == 0
-    assert provisional["conformance_checks"]
-    assert provisional["competing_interpretations"]
-    assert provisional["distinguishing_cases"]
+    active = report["interpretations"]["interp.once-per-game-active-reacquisition"]
+    assert active["status"] == "confirmed"
+    assert {check["kind"] for check in active["cross_checks"]} == {
+        "section_cross_reference",
+        "worked_example",
+    }
+    assert active["source_fidelity_anchor_count"] == 2
+    assert not active["open_questions"]
+    assert active["conformance_checks"] and not active["competing_interpretations"]
     assert report["formal_admission"]["status"] == "blocked"
     assert report["formal_admission"]["required"] == 130
     assert report["formal_admission"]["covered"] == 0

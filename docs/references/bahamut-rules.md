@@ -192,3 +192,11 @@
 - **完整伤害事件编号窗口（`sn=118 H/J`、`sn=120` 脚注 31、`sn=123`、`sn=112` 一.1；2026-12-21）。** `sn=118 H` 的伤害事件先列伤害结算开始前❶/❷，再列结算开始时❶-❸、造成伤害时❶/❷、受到伤害时❶-❸、造成伤害后/受到伤害后共十个结算内时点与伤害结算结束后的连环节点，且所有时点不因来源已死亡、无来源或受伤角色已死亡而不生成（即时终局终止全部结算除外）。`sn=118 J` 与 `sn=120` 脚注 31 把最终伤害值确定放在扣减体力之前/stage 之后，实际扣减为 `min{当前体力, 最终伤害值}` 并以零为界另行记录实际扣减；`sn=123` 把古锭刀放在造成伤害时❶、麒麟弓/寒冰剑放在❷、藤甲②放在受到伤害时❷、白银狮子①放在受到伤害时❸。生产共享伤害管线据此发布 `damage.settlement.before`（1/2）、`damage.settlement.start`（1/2/3）、兼容编辑窗 `damage.before`、`damage.caused`（1/2）、`damage.received`（1/2/3）、`damage.caused.after`、`damage.after`（受到伤害后）与 `damage.settled`（伤害结算结束/连环触发）；编号窗口仅在存在活跃授予声明时发布，处理器收到 `DamageEditor`（前段）或只读 `Damage`（后段）。同编号时点先派发作者武将技能，再由规则档案执行装备效果；古锭刀在造成伤害时❶检查目标无手牌加 1，麒麟弓/寒冰剑在❷处理（寒冰剑防止后不再进入受到伤害时及之后窗口），藤甲在受到伤害时❷增加火焰伤害，白银狮子在❸封顶为 1。目标在前序窗口已非终局死亡时，后续编号窗口仍为存活观察者发布，但死者不再扣减体力、进入濒死或提供防具效果；最终值确定后的 `damage.finalized` 是青釭剑防具失效的终止节点。伤害转移（如天香）与池外技能不在本批；同机跨角色类别排序仍属 `timing:trigger-order`。独立窗口/数量/决策时点观测器与反事实变异见 `tests/test_s0_damage_window_evidence.py`，既有 `tests/test_s0_damage_finalization_evidence.py`、`tests/test_s0_reference_weapon_evidence.py`、`tests/test_s0_chain_evidence.py`、`tests/test_rule_damage_dead_participants.py` 与濒死/终局回归保持绑定；`timing:damage-windows` 达到候选 `ready_for_freeze`，正式 gate 仍为 `blocked`、`required=130`、`covered=0`。
 - 本轮的可维护审阅映射见 [S0 共享结算审阅映射](../../rulesets/standard-military/s0/review-map.candidate.json)。其中每项只标注窄范围核验或已修复偏差，不等同于 130 条正式覆盖，也不冻结任何 manifest。
 
+
+### 出牌阶段主动技与限定额度
+
+2026-12-27 重新核对历史稿后，修正上文对“非触发主动技”的理解。[第二章二.1](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=112)以有无发动时机分类。[身份局出牌阶段与青囊例](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=115)把出牌阶段简写具体定位在其闲置时间点。只有主动入口的技能也有发动时机，属于历史稿中的触发类。SDK 的主动和触发装饰器只区分程序入口。
+
+[同名技能规则](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=110)直接以失去后重获的[木牛流马①](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123)为例。这个例子支持按具体授予区分技能身份，整局次数上限另由[限定技定义](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=113)给出。由两者合读，同一主动限定技的使用额度不会跨回合重置，真正撤销后新获得的实例有自己的额度。这个推论不改变无发动时机的静态修正，也不重置角色的用牌历史。
+
+[生产回归](../../tests/test_s0_active_reacquisition.py)使用无触发入口的主动限定技。先前角色或阶段改变后仍能提交保存的动作，修复后明确拒绝且不扣次。仍须分别验证武将牌上的置牌和独立效果的生命周期。

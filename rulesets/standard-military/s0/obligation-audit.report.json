@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3026f2e9870695801c28fa5fdf4eaa94cfec955a9a7bf8fecaee0497c12d75f0",
-  "policy_digest": "aed6279f34be0cd3674b35ddcaeedd55da1a1ffa48b29578c77f5693b79e880f",
-  "review_map_digest": "b5123169eb80f5d0ba1df7c7908ea779eb7f40aecc504a199279f939986477b3",
+  "policy_digest": "01c2e336c532e136cfa379383a0f249c8838ac5a0fc59740b33b65fd7383a9b1",
+  "review_map_digest": "a0dad5cdcccdf34da426a08015e2682ae1dee6607f76be8680cadfb98d48f52a",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -2179,27 +2179,39 @@
       ]
     },
     "interp.once-per-game-active-reacquisition": {
-      "status": "provisional",
+      "status": "confirmed",
       "basis": [
         {
           "source": "bahamut-2018.3-16",
-          "locator": "sn=110「技能」仅明确同名触发类技能；sn=113「限定技」标签允许任何技能",
-          "claim": "The source explicitly separates successive same-name trigger grants, but does not state an equally explicit active-skill lost/reacquired quota rule for this project."
+          "locator": "sn=112 二.1（按有无发动时机分类）；sn=115 A.6（出牌阶段内的闲置时间点）；sn=110「技能」；sn=113「限定技」",
+          "claim": "The historical trigger class comprises every skill with an activation timing, including a play-phase-only active skill. The play-phase wording names an idle timing. Each successive same-name grant is therefore a different skill. A once-per-game quota applies to that concrete skill, even if the SDK implements it with an active method only."
         }
       ],
-      "cross_checks": [],
-      "source_fidelity_anchor_count": 0,
-      "exceptions": [],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.6 出牌阶段（青囊例）与 sn=112 二.1",
+          "result": "clarifies",
+          "detail": "An active play-phase ability cannot be invoked in a nested dying window within the same phase. Its activation timing is an idle point. The earlier reading conflated the SDK trigger decorator with the broader historical category."
+        },
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110 技能（木牛流马重获）；sn=123 木牛流马①及注67；sn=113 限定技",
+          "result": "corroborates",
+          "detail": "The rule for successive same-name trigger skills is illustrated with a play-only equipment action that can be used again upon reacquisition. The example directly demonstrates new skill identity, not a game-long quota. The separate limited label supplies that quota per skill."
+        }
+      ],
+      "source_fidelity_anchor_count": 2,
+      "exceptions": [
+        "This applies to activated abilities. The classification does not give a passive modifier a use counter or make a card's printed use limit into a skill quota."
+      ],
       "conformance_checks": [
-        "Production keeps the explicit engine contract 'one committed use per concrete grant' for active OncePerGame as well; tests document that behavior but do not claim it is a frozen official rule for active limited skills."
+        "tests/test_s0_active_reacquisition.py uses a play-only limited skill through generated actions and live execution. It tests turn changes, two holders, stale offers, loss, regrant and the three actual commits."
       ],
-      "open_questions": [
-        "When a non-trigger limited active skill is lost and later reacquired, does the official count follow the new concrete skill instance or a persistent character/skill-name usage record?"
-      ],
-      "competing_interpretations": [
-        "Grant-scoped reading: a newly acquired active skill starts with an unused once-per-game quota.",
-        "Persistent-capability reading: the character's earlier use of the same named limited active skill prevents a second game-wide use even after loss and reacquisition."
-      ],
+      "open_questions": [],
+      "competing_interpretations": [],
       "distinguishing_cases": [
         "Use an active OncePerGame skill, revoke that grant, grant the same SkillId again, and offer the active action again: grant-scoped allows one new use, persistent-capability suppresses it."
       ]
@@ -3145,26 +3157,24 @@
     },
     "spec_complete": 128,
     "interpretation_status": {
-      "confirmed": 128,
-      "not_reviewed": 1,
-      "provisional": 1
+      "confirmed": 129,
+      "not_reviewed": 1
     },
     "interpretation_records": {
-      "confirmed": 74,
-      "provisional": 1
+      "confirmed": 75
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 2,
-      "section_cross_reference": 64,
+      "section_cross_reference": 65,
       "version_comparison": 11,
-      "worked_example": 24
+      "worked_example": 25
     },
     "interpretation_cross_check_results": {
-      "clarifies": 3,
-      "corroborates": 89,
+      "clarifies": 4,
+      "corroborates": 90,
       "version_difference_excluded": 9
     },
-    "interpretations_with_source_fidelity_anchor": 74,
+    "interpretations_with_source_fidelity_anchor": 75,
     "interpretations_with_independent_source_cross_check": 13,
     "production_complete": 128,
     "full_duty_evidence_entries": 128,
@@ -3298,17 +3308,16 @@
       "timing:trigger-order",
       "timing:turn-phases"
     ],
-    "candidate_reviews_total": 93,
+    "candidate_reviews_total": 94,
     "candidate_review_statuses": {
       "evidence_insufficient": 1,
-      "fixed_deviation": 47,
+      "fixed_deviation": 48,
       "implementation_missing": 1,
       "pass_narrow": 44
     },
     "blocker_counts": {
       "evidence:no_full_duty_tests": 2,
       "evidence:no_independent_oracle": 2,
-      "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
       "interpretation:not_reviewed": 1,
       "production:partial": 2,
       "source:partial": 2,
@@ -3599,7 +3608,7 @@
         "counter:turn-phase-lifecycle",
         "modifier:official-keys-and-scope"
       ],
-      "candidate_review_count": 13
+      "candidate_review_count": 14
     }
   },
   "cross_cutting_reviews": {
@@ -4536,7 +4545,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/basic.py": "bb050202c7c4e397d124e151e00c39a470cf0b1e3ae477ff63574bf7979c6933",
             "src/sgs/rules/standard_military/usage.py": "1010cf48d133532c6f0aea6921c901ae2af1fe77ad58175fcf5f58e03f15b142"
           },
@@ -5744,7 +5753,7 @@
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/domain/cardrequest.py": "6aa4af4920a11d9fa095671b0615fb3813d50769027cd4a266735b2922f5743a",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/basic.py": "bb050202c7c4e397d124e151e00c39a470cf0b1e3ae477ff63574bf7979c6933",
             "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
@@ -6062,7 +6071,7 @@
         "oracle": "A test-local FangtianObservation oracle derived from the all-hand +2 target-cap and multi-target order clauses checks real production action spaces and executions: attack range 4, seven single/pair/triple tuples with only Slash in hand, three singles after an extra hand card, three-target maximum and fourteen tuples across five players, ordinary range-one singles without the weapon, one shared CardUse/use count across three ordered effects, one consumed Slash limit, reverse-order pre-commit rejection, material conservation and invariants; counterfactual extra-hand, use-count and order-rejection mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/basic.py": "bb050202c7c4e397d124e151e00c39a470cf0b1e3ae477ff63574bf7979c6933"
           },
           "test_sources": {
@@ -6562,7 +6571,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/basic.py": "bb050202c7c4e397d124e151e00c39a470cf0b1e3ae477ff63574bf7979c6933",
             "src/sgs/rules/standard_military/usage.py": "1010cf48d133532c6f0aea6921c901ae2af1fe77ad58175fcf5f58e03f15b142"
           },
@@ -6994,7 +7003,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/basic.py": "bb050202c7c4e397d124e151e00c39a470cf0b1e3ae477ff63574bf7979c6933",
             "src/sgs/rules/standard_military/usage.py": "1010cf48d133532c6f0aea6921c901ae2af1fe77ad58175fcf5f58e03f15b142"
           },
@@ -8864,7 +8873,7 @@
             "src/sgs/rules/domain/interpreter.py": "903020e34455630bb8ea006e3255ba34dd9a827037460483a24fd4adf568dcf3",
             "src/sgs/rules/domain/player.py": "ac7b76b542c413b1fbb1bf56b7050b7e1d33ab8be4790cf3391c9fcfbd4f79b2",
             "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911"
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
           "test_sources": {
             "tests/test_s0_reference_liu_bei_rende_evidence.py": "63243ea289431a04cea6d71fb68a1728f90a1c83b980699d94d7f97102a83675"
@@ -8977,7 +8986,7 @@
             "src/sgs/rules/domain/interpreter.py": "903020e34455630bb8ea006e3255ba34dd9a827037460483a24fd4adf568dcf3",
             "src/sgs/rules/domain/player.py": "ac7b76b542c413b1fbb1bf56b7050b7e1d33ab8be4790cf3391c9fcfbd4f79b2",
             "src/sgs/rules/domain/skill.py": "9ed320eb885712791077cffe0031bb7201c53e4d73579cbc7e5d1ee9487d61ef",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/basic.py": "bb050202c7c4e397d124e151e00c39a470cf0b1e3ae477ff63574bf7979c6933",
             "src/sgs/rules/standard_military/usage.py": "1010cf48d133532c6f0aea6921c901ae2af1fe77ad58175fcf5f58e03f15b142"
           },
@@ -9495,7 +9504,7 @@
             "src/sgs/rules/domain/rulequery.py": "6915fe4df355a282ec83ea592c7ac51a66f5a0fb51e3ae957cd3ff4e3f14a8ec",
             "src/sgs/rules/domain/targetquery.py": "b9b3cc5ab683fdf498d8bbc7303d3a06a8a5a943c1566ab9d95632b6714eccf1",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/usage.py": "1010cf48d133532c6f0aea6921c901ae2af1fe77ad58175fcf5f58e03f15b142"
           },
           "test_sources": {
@@ -10182,7 +10191,7 @@
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911"
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
           "test_sources": {
             "tests/test_phase_usage_limits.py": "c02e4f9b506a56a8e4c5e015a1501abd79da6130990f64860f2c21914f145514",
@@ -10696,7 +10705,7 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/dying.py": "bc1d1567b28a42d8f412343c582021188c538eaca6bd3161a1bc2836cbd0a212",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911"
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
           "test_sources": {
             "tests/test_huang_gai.py": "a93f5f4a8f349ebbb5ae8b58108047c51ce7f4b9dd03e1ffc791aab0415ccf76",
@@ -10920,7 +10929,7 @@
             "src/sgs/rules/domain/player.py": "ac7b76b542c413b1fbb1bf56b7050b7e1d33ab8be4790cf3391c9fcfbd4f79b2",
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911"
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
           "test_sources": {
             "tests/test_s0_reference_general_evidence.py": "82ed8096398d98146b364a7bd62cabce222c53b80e95d9081a73ef5ade22c661",
@@ -11310,7 +11319,7 @@
             "generals/lu_xun.py": "797c0c5d8089de28213bb046d883394314c85dceb7abf276506129944bd9f462",
             "src/sgs/rules/domain/rulequery.py": "6915fe4df355a282ec83ea592c7ac51a66f5a0fb51e3ae957cd3ff4e3f14a8ec",
             "src/sgs/rules/domain/targetquery.py": "b9b3cc5ab683fdf498d8bbc7303d3a06a8a5a943c1566ab9d95632b6714eccf1",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/usage.py": "1010cf48d133532c6f0aea6921c901ae2af1fe77ad58175fcf5f58e03f15b142"
           },
           "test_sources": {
@@ -11532,7 +11541,7 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911"
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
           "test_sources": {
             "tests/test_s0_reference_sun_shangxiang_evidence.py": "f144cac529dc8b9d9b2037891dcb74d1b031925f77d9561316a0e06dbe237a1c",
@@ -11615,7 +11624,7 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/patterns.py": "7e230a83c491f4f4cd6f1232a3393f9308bf16f054c1ab076570836a19ee8908",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911",
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4"
           },
           "test_sources": {
@@ -11821,7 +11830,7 @@
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
             "src/sgs/engine/runtime.py": "acf07f835ddb1b98b7ce2b50b2e2729254c53b445d1e7e27e256077de0844f74",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
-            "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911"
+            "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
           "test_sources": {
             "tests/test_phase_usage_limits.py": "c02e4f9b506a56a8e4c5e015a1501abd79da6130990f64860f2c21914f145514",
@@ -14570,7 +14579,7 @@
           "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears."
         ],
         "notes": [
-          "Concrete-grant framework/author counter cells and per-source additive marks are cleaned on revocation; additive/overwrite semantics and departed-source cleanup are covered by review.counter-grant-scope, review.grant-mark-cleanup and review.additive-mark-contributions. General-card card placement, full delayed/state effect-category lifetimes and the provisional non-trigger active reacquisition reading remain open."
+          "Concrete-grant framework/author counter cells and per-source additive marks are cleaned on revocation; additive/overwrite semantics and departed-source cleanup are covered by review.counter-grant-scope, review.grant-mark-cleanup and review.additive-mark-contributions. Play-only activated skills have an idle-point timing and follow the same grant rule. General-card card placement and full delayed/state effect-category lifetimes remain open."
         ],
         "blockers": []
       },
@@ -14580,7 +14589,7 @@
         "interp.once-per-game-active-reacquisition",
         "interp.skill-grant-mark-cleanup"
       ],
-      "interpretation_status": "provisional",
+      "interpretation_status": "confirmed",
       "production": {
         "status": "partial",
         "paths": [
@@ -14589,10 +14598,18 @@
           "sgs.rules.domain.ruleeffects:RuleEffectLedger"
         ],
         "remaining": [
-          "Complete general-card card placement, full delayed/state effect-category lifetimes and resolve the provisional non-trigger active reacquisition reading before freezing."
+          "Complete general-card card placement and full delayed/state effect-category lifetimes before freezing."
         ]
       },
       "candidate_reviews": [
+        {
+          "id": "review.active-grant-reacquisition",
+          "status": "fixed_deviation",
+          "evidence_tests": [
+            "tests/test_s0_active_reacquisition.py::test_play_only_limited_skill_is_counted_by_concrete_grant",
+            "tests/test_s0_active_reacquisition.py::test_stale_active_offer_cannot_spend_quota_outside_owners_play"
+          ]
+        },
         {
           "id": "review.additive-mark-contributions",
           "status": "pass_narrow",
@@ -14637,7 +14654,6 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
-        "interpretation:interp.once-per-game-active-reacquisition:provisional",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",

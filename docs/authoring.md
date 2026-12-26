@@ -18,7 +18,7 @@
 
 次数范围由声明决定：`OncePerTurn()` 按具体回合、`OncePerPhase()` 按进入的具体阶段、`OncePerGame()` 按整局计。拒绝发动不扣次，提交后失败不退款；同一回合内插入的新出牌阶段是新的阶段实例，可重置 `OncePerPhase()`，不会重置 `OncePerTurn()`。
 
-`GeneralDef.skills` 是该武将的全部已编译／可引用技能，`GeneralDef.initial_skills` 才是开局实际授予的初始技能；`General.compile()` 默认令二者相同，扩展可显式排除觉醒后或他人授予才获得的衍生技能。`OncePerGame()` 的计数按具体技能授予实例保存，同一实例的多个发动入口共享整局额度，不同角色或新授予实例互相独立；这一失去后重新获得的口径目前已由触发类限定技的历史依据支持，非触发主动技的同类裁定仍列为待确认，不应把测试通过当作该裁定已冻结。
+`GeneralDef.skills` 是该武将的全部已编译／可引用技能，`GeneralDef.initial_skills` 才是开局实际授予的初始技能；`General.compile()` 默认令二者相同，扩展可显式排除觉醒后或他人授予才获得的衍生技能。`OncePerGame()` 的计数按具体技能授予实例保存，同一实例的多个发动入口共享整局额度，不同角色或新授予实例互相独立；出牌阶段主动技也有发动时机，适用同一计数身份。生产出牌入口在提交时复验当前角色和阶段，不能复用别人的回合或已失去授予的选项。详见[历史条款核对](references/bahamut-rules.md#出牌阶段主动技与限定额度)。
 
 需要让其他角色选择隐藏手牌时，使用绑定的 `select_hidden_hand_card(source, prompt=...)`；它返回规则侧实体 `CardId`，策略只见不含牌面、花色或 ID 的隐藏选项。随后可用 `reveal_hand_card(card, from_player=source, ...)` 和 `obtain_hand_card(card, from_player=source, ...)` 分别展示、获得该牌；两者都经统一解释器复验牌仍在来源手牌、参与者可继续结算后再执行，前一个事件或终局不会被视为后一步已成功。
 

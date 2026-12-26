@@ -239,6 +239,20 @@ def _active_actions(rules: ClosedPlayRules, player: PlayerId) -> tuple[UseActive
     return tuple(actions)
 
 
+def _require_play_phase(rules: ClosedPlayRules, player: PlayerId) -> None:
+    state = rules._state
+    actor = state.players.get(player)
+    if (
+        actor is None
+        or not actor.alive
+        or actor.health <= 0
+        or state.current_player != player
+        or state.current_phase != "play"
+    ):
+        msg = "play actions require the current player's entered play phase"
+        raise rules.violation(msg)
+
+
 async def execute_play_action(rules: ClosedPlayRules, player: PlayerId, action: PlayAction) -> None:
     """Execute one non-EndPlay action from a generated play action space."""
 
@@ -259,6 +273,7 @@ async def execute_play_action(rules: ClosedPlayRules, player: PlayerId, action: 
         if action.player != player:
             msg = "an active skill action must belong to the acting player"
             raise rules.violation(msg)
+        _require_play_phase(rules, player)
         triggers = rules.runtime.triggers
         requests = getattr(triggers, "active_requests", None)
         definition_lookup = getattr(triggers, "definition", None)
@@ -285,17 +300,7 @@ async def execute_play_action(rules: ClosedPlayRules, player: PlayerId, action: 
 def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpace[PlayAction]:
     """Build the legal play-phase action space for the current player."""
 
-    state = rules._state
-    actor = state.players.get(player)
-    if (
-        actor is None
-        or not actor.alive
-        or actor.health <= 0
-        or state.current_player != player
-        or state.current_phase != "play"
-    ):
-        msg = "play actions require the current player's entered play phase"
-        raise rules.violation(msg)
+    _require_play_phase(rules, player)
     rules._require_active_identity_game()
     rules.table.validate()
     actions: list[PlayAction] = [EndPlay(player)]

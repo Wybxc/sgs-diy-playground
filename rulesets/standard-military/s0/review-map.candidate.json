@@ -1830,6 +1830,27 @@
       ]
     },
     {
+      "id": "review.active-grant-reacquisition",
+      "obligation": "counter:grant-instance-scope",
+      "constraint": "An active play-phase entry may commit only during its living owner's play phase. A limited grant has a single game-wide quota, independent of another holder or a newly acquired grant.",
+      "source_locator": "bahamut-2018.3-16 sn=112 二.1, sn=115 A.6, sn=110 技能, sn=113 限定技, sn=123 木牛流马①",
+      "implementation": [
+        "sgs.rules.standard_military.actions:generate_play_actions",
+        "sgs.rules.standard_military.actions:execute_play_action",
+        "sgs.rules.sdk.registry:RuleBook.active_requests",
+        "sgs.engine.runtime:GameRuntime._consume_usage_counter"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_active_reacquisition.py::test_play_only_limited_skill_is_counted_by_concrete_grant",
+        "tests/test_s0_active_reacquisition.py::test_stale_active_offer_cannot_spend_quota_outside_owners_play"
+      ],
+      "status": "fixed_deviation",
+      "note": "A saved active offer with a permissive author predicate could execute after the phase or player changed. Execution now checks the same phase and living actor as generation before revalidating the concrete grant and current offer. The replayable invocation stream distinguishes each actual commit.",
+      "remaining": [
+        "This narrow test does not resolve the other card-placement and effect-category lifetime questions."
+      ]
+    },
+    {
       "id": "review.counter-grant-scope",
       "obligation": "counter:grant-instance-scope",
       "constraint": "Each concrete granted instance of a same-named trigger skill is a distinct skill identity. Two simultaneously held same-name grants can each receive an opportunity and charge their own turn-limit counter in the same timing, and after each commits it is independently suppressed for the rest of that turn. Revoking one grant removes that instance's future opportunities and its stored framework/author counter cells while preserving another grant's counter. Re-acquiring the same-name skill allocates a new instance with a fresh counter rather than reusing a revoked instance's state; advancing to a new turn expires the remaining active instances' turn-scoped limits independently.",
@@ -1849,7 +1870,7 @@
         "tests/test_trigger_limits.py::test_limited_trigger_failure_after_invoke_commit_keeps_charge_and_blocks_reentry"
       ],
       "status": "pass_narrow",
-      "note": "The selected historical baseline distinguishes same-name trigger skills held simultaneously or successively by one character and states that same-name skills owned by different characters are independent. Production identifies trigger participation by player, skill id, concrete grant instance and declaration id; its turn limit and author counter keys include that instance. The independent evidence module derives an eligibility/counter model from instance identities and turn usage alone, drives the real recursive interpreter with two same-name grants, then revokes one, regrants the same skill, and advances the turn. It verifies two independent commits in one window, separate suppression after each commit, survival and retained charge of the remaining grant when the first is revoked, physical removal of the revoked instance's counter and expiry cells without touching the surviving grant, a fresh identity/counter for the regrant while the surviving grant stays suppressed, and renewed independent eligibility next turn. Additive multi-source mark ownership and removal are covered separately by review.additive-mark-contributions. Full-duty obligation evidence remains open because general-card card placement, complete delayed/state effect categories and the provisional non-trigger active reacquisition reading are unresolved.",
+      "note": "The selected historical baseline distinguishes same-name trigger skills held simultaneously or successively by one character and states that same-name skills owned by different characters are independent. Production identifies trigger participation by player, skill id, concrete grant instance and declaration id; its turn limit and author counter keys include that instance. The independent evidence module derives an eligibility/counter model from instance identities and turn usage alone, drives the real recursive interpreter with two same-name grants, then revokes one, regrants the same skill, and advances the turn. It verifies two independent commits in one window, separate suppression after each commit, survival and retained charge of the remaining grant when the first is revoked, physical removal of the revoked instance's counter and expiry cells without touching the surviving grant, a fresh identity/counter for the regrant while the surviving grant stays suppressed, and renewed independent eligibility next turn. Additive multi-source mark ownership and removal are covered separately by review.additive-mark-contributions. Full-duty obligation evidence remains open because general-card card placement and complete delayed/state effect categories are unresolved.",
       "remaining": [
         "sn=112 and sn=118 distinguish skill-derived cards, marks and delayed/state effects when a skill is lost or its owner dies; attributed mark and counter cleanup is covered by review.grant-mark-cleanup, review.counter-grant-scope and review.additive-mark-contributions, while general-card card placement and other effect-category lifetimes remain open.",
         "Status-skill and equipment-skill instance independence, same-name trigger skills spread across different owners, and official per-turn/per-phase count definitions remain outside this narrow witness.",
@@ -2011,10 +2032,10 @@
         "tests/test_s0_mark_contributions_evidence.py::test_mark_contribution_counterfactuals_are_rejected_by_same_oracle"
       ],
       "status": "pass_narrow",
-      "note": "sn=112 and sn=118 require cleanup by concrete producing skill and by deceased actor, not blanket deletion of unrelated state. Production now exposes add_mark for independent contributions alongside set_mark's absolute overwrite. Runtime keeps exact per-MarkSource values, removes only one revoked grant's contribution on every character, preserves unattributed core values and other grants through add/subtract/overwrite, and death cleanup removes both the deceased's own marks and all contributions sourced by the deceased. Core snapshot state records per-contribution rows. Independent test-local expectations derive every total and surviving source set from literal increments, overwrites, revocation/death rules and real mandatory triggers; counterfactual mutations of initial totals, source sets, trace rows, overwrite, base state, revocation or death cleanup are rejected. This narrow witness does not claim general-card card placement, every legacy delayed/state effect category, or resolution of the provisional non-trigger active limited-skill reacquisition reading.",
+      "note": "sn=112 and sn=118 require cleanup by concrete producing skill and by deceased actor, not blanket deletion of unrelated state. Production now exposes add_mark for independent contributions alongside set_mark's absolute overwrite. Runtime keeps exact per-MarkSource values, removes only one revoked grant's contribution on every character, preserves unattributed core values and other grants through add/subtract/overwrite, and death cleanup removes both the deceased's own marks and all contributions sourced by the deceased. Core snapshot state records per-contribution rows. Independent test-local expectations derive every total and surviving source set from literal increments, overwrites, revocation/death rules and real mandatory triggers; counterfactual mutations of initial totals, source sets, trace rows, overwrite, base state, revocation or death cleanup are rejected. This narrow witness does not claim general-card card placement, every legacy delayed/state effect category, or the separate active-skill check.",
       "remaining": [
         "General-card attached-card placement/cleanup and every legacy delayed/state effect category remain outside this witness.",
-        "The non-trigger active limited-skill reacquisition reading remains provisional and blocks full formal freezing independently.",
+        "The play-phase active-skill reading is checked separately in review.active-grant-reacquisition.",
         "The historical baseline and candidate manifests remain unfrozen; this narrow verification is candidate evidence, not formal coverage or admission of counter:grant-instance-scope."
       ],
       "independent_expectations": [
@@ -5530,7 +5551,7 @@
     "Dead owners are excluded from shared triggers and revoked grants now clear their attributed scalar marks, but stored grants/counters remain stored and additive multi-source mark ownership is not represented.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
-    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence, while modifier-conflict and active limited reacquisition remain source-blocked.",
+    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence, while modifier conflict remains source-blocked.",
     "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries remains open.",
     "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
     "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",
