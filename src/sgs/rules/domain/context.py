@@ -160,6 +160,11 @@ class _DomainQueryView:
             for player in sorted(self._query_state().players.values(), key=lambda item: item.seat)
         )
 
+    def in_own_turn(self, player: PlayerId) -> bool:
+        self._query_guard()
+        state = self._query_state()
+        return bool(state.current_player == player and state.turn_scope_active)
+
     def is_current_player(self, player: PlayerId) -> bool:
         self._query_guard()
         return bool(self._query_state().current_player == player)
@@ -203,7 +208,7 @@ class _DomainQueryView:
         state = self._query_state()
         return (
             state.players[player].alive
-            and state.current_player == player
+            and self.in_own_turn(player)
             and state.current_phase == "play"
         )
 

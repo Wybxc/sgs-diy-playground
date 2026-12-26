@@ -274,4 +274,6 @@ class TurnScheduler:
         return tuple(job.phase_id for job in created)
 
     def insert_extra_turn(self, player: PlayerId, *, new_round: bool = False) -> None:
-        self._extra_turns.append((player, new_round))
+        """Insert immediately after the current turn and before earlier insertions."""
+
+        self._extra_turns.appendleft((player, new_round))

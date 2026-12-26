@@ -125,6 +125,12 @@ def convert(self: BoundPlayer, use: str) -> tuple[VirtualCard, ...]:
 
 [原创技能的迁移记录](proposals/author-workflow.md#第一组迁移)保留旧候选的相对顺序。谋刺先枚举装备区再枚举 `self.view_as_hand`。胜论按花色分组后用 `itertools.combinations` 枚举二元组。转授后由接收者生成自己的材料，授予者没有代为读取的权限。
 
+## 区分当前座位和回合内条件
+
+- `actor.is_current_player()` 只看当前座位。判断“你的回合内”用 `actor.in_own_turn()`，判断“你的回合外”取反。在身份局中，回合开始后第 6 个时点起进入回合内，回合结束前第 7 个时点起离开。嵌套的技能询问和视为也要遵守这一时段。[华佗急救](../generals/hua_tuo.py)在两侧真实救援的[回归场景](../tests/test_s0_turn_scope_evidence.py)可直接用于验证作者规则。
+- 策略观察把 `active_player` 和 `turn_scope_active` 分开。后者未知时，不要单靠座位猜测合法性，取运行时实际提供的候选。
+- `await self.schedule_extra_turn(target)` 把目标的额外回合插到当前回合之后。同一回合先后授予甲、乙，接下来依次是乙、甲、原定下家。额外回合默认不提高轮数。`new_round=True` 是作者显式选择的实验变体。
+
 ## 武将翻面
 
 在技能里读取 `target.turned_over`，用 `await target.turn_over()` 翻转一次。动作执行时重新检查角色仍在场，翻面后可触发 `GENERAL_TURNED_OVER`。若有嵌套翻转，事件的 `payload["turned_over"]` 记录当次结果，恢复执行后须重新读取角色的即时状态。朝向会保留到下一次翻面，赋予翻面能力的技能被移除不会撤销它。

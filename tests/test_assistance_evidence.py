@@ -131,13 +131,18 @@ def test_controlled_pair_follows_alternative_helpers_without_relabeling_the_firs
     assert not report["admitted"] and report["stage"] == "development"
     assert all(x["consistent"] for x in report["replay_verification"]["variants"].values())
     [pair] = report["pairs"]
-    assert pair["included"] and pair["first_difference"] == 1653
+    # v18 records the opening and closing of turn scopes before this choice.
+    # The v17 archive below keeps its own exact seq and is never rewritten.
+    assert pair["included"] and pair["first_difference"] == 1668
     for arm in ("baseline", "planned"):
         row = pair[arm]
         raw = (tmp_path / row["trace_path"]).read_bytes()
         assert sha256(raw).hexdigest() == row["sha256"]
         saved = document_from_json(raw.decode())
+        assert saved.schema_version == 18
         assert defensive_assistance_report(saved)["windows"] == row["windows"]
+        changed = next(d for d in saved.decisions if d.seq == pair["first_difference"])
+        assert (changed.decision_id, changed.invocation_id, changed.player) == (121, 19, 4)
     before, after = pair["baseline"], pair["planned"]
     assert before["metrics"]["rebel_to_lord"] == 2
     assert after["metrics"]["rebel_to_lord"] == 0
@@ -198,3 +203,8 @@ def test_preregistered_assistance_archive(
             assert observed == {k: game[k] for k in observed}
             documents.append(doc)
         assert first_choice_difference(documents[0], documents[1]) == pair["first_difference"]
+        if pair["seed"] == 1227634:
+            assert pair["first_difference"] == 1653
+            for doc in documents:
+                change = next(d for d in doc.decisions if d.seq == 1653)
+                assert (change.decision_id, change.invocation_id, change.player) == (121, 19, 4)

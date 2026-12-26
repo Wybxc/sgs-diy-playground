@@ -299,6 +299,15 @@ class SetPhaseContextEffect(Effect[None]):
     turn_number: int
     player: PlayerId
     phase: str
+    turn_scope_active: bool = True
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SetTurnScopeEffect(Effect[None]):
+    """Change timing eligibility without advancing a phase or expiring its charges."""
+
+    active: bool
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -379,6 +388,7 @@ EngineEffect = (
     | AddMarkEffect
     | LeaveFieldEffect
     | SetPhaseContextEffect
+    | SetTurnScopeEffect
     | InsertExtraTurnEffect
     | RecordInvocationDecisionEffect
     | RecordDeclinedInvocationEffect
@@ -416,6 +426,7 @@ __all__ = [
     "SetMarkEffect",
     "SetPhaseContextEffect",
     "SetRoleEffect",
+    "SetTurnScopeEffect",
     "ShuffleZoneEffect",
     "TerminateGameEffect",
 ]

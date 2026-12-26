@@ -399,9 +399,10 @@ def document_from_dict(data: dict[str, Any]) -> TraceDocument:
     # v15 adds ownerless storage and distinct equipment entries.
     # v16 binds logical names and original use IDs to judge-zone entries.
     # v17 includes offline catalogs and complete delayed nullification payments.
+    # v18 separates the current seat from the active in-turn skill scope.
     # Preserve the recorded schema. Never synthesize missing zones for old games.
     version = data["schema_version"]
-    if type(version) is not int or version not in (12, 13, 14, 15, 16, SCHEMA_VERSION):
+    if type(version) is not int or not 12 <= version <= SCHEMA_VERSION:
         msg = f"unsupported trace schema version {version}, expected 12 through {SCHEMA_VERSION}"
         raise ValueError(msg)
     scenario = dict(data.get("scenario", {}))
@@ -411,6 +412,16 @@ def document_from_dict(data: dict[str, Any]) -> TraceDocument:
         raise ValueError("trace schema does not match its provenance")
     if version >= 17:
         validate_catalogs(scenario)
+    if version >= 18 and isinstance(schemas, dict):
+        for key in ("initial_state", "final_state"):
+            snapshot = data[key]
+            if key == "final_state" and snapshot is None:
+                continue
+            if (
+                not isinstance(snapshot, dict)
+                or type(snapshot.get("turn_scope_active")) is not bool
+            ):
+                raise ValueError(f"{key} requires a boolean turn_scope_active")
     return TraceDocument(
         game_id=str(data["game_id"]),
         rules_version=str(data["rules_version"]),

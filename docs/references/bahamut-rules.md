@@ -320,3 +320,8 @@
 按 [sn=115 身份模式 A.6](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=115) 第 5 槽和 [sn=113 回合、终止](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=113) 的额外回合例，角色到达该点时若武将牌背面朝上，翻回后本回合剩余时机均不发生。额外回合也会消耗这次翻面。与中途离场有别，终止不进入回合结束前各时点。依据 [sn=114 翻面](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=114) 和 [sn=118 牌状态改变后](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=118)，翻面自身可引起嵌套结算。
 
 项目将回合持续期清理与时机分开，终止时回收两个回合边界的限时效果，不发布结束事件。当前参考池无同槽竞争技能。自编槽位监听器先结算，随后检查实时状态。将来引入同槽的指定优先关系时需另校。本裁决不涉及其他模式的暗将或叠置。[证据](../../tests/test_s0_turn_over_evidence.py)
+
+
+## 回合内时段与多次授予额外回合
+
+[sn=115 A.6](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=115)分别规定回合开始后第 6 个时点、回合结束前第 7 个时点的资格切换。以 [sn=127 标准华佗](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=127)的急救作区分，在当前座位仍相同的 9 个时点引入濒死事件，观察正式响应中的红色材料能否转化和实际承诺。按 [sn=113 额外回合例 1](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=113)，同一回合第二个额外回合取得者先行动，两个额外回合均排在下一额定回合前。[测试与反例](../../tests/test_s0_turn_scope_evidence.py)

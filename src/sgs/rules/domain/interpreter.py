@@ -50,6 +50,7 @@ from sgs.engine.effects import (
     SetMarkEffect,
     SetPhaseContextEffect,
     SetRoleEffect,
+    SetTurnScopeEffect,
     ShuffleZoneEffect,
     TerminateGameEffect,
 )
@@ -344,7 +345,15 @@ class RuleInterpreter:
         if isinstance(effect, LeaveFieldEffect):
             return Delegate(runtime._run_leave_field(effect), trusted, unwind)
         if isinstance(effect, SetPhaseContextEffect):
-            runtime.set_phase_context(effect.turn_number, effect.player, effect.phase)
+            runtime.set_phase_context(
+                effect.turn_number,
+                effect.player,
+                effect.phase,
+                turn_scope_active=effect.turn_scope_active,
+            )
+            return Immediate(None)
+        if isinstance(effect, SetTurnScopeEffect):
+            runtime.set_turn_scope(effect.active)
             return Immediate(None)
         if isinstance(effect, InsertExtraTurnEffect):
             try:

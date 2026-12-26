@@ -32,7 +32,7 @@ class HuaTuo(General):
 
     @jijiu_skill.view_as(material_count=1)
     def jijiu(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
-        if use != "play" or self.is_current_player():
+        if use != "play" or self.in_own_turn():
             return ()
         proposed: list[VirtualCard] = []
         for card in self.view_as_cards:

@@ -1,15 +1,15 @@
 {
   "schema": "sgs.s0.rule-test-evidence/1",
   "inputs": {
-    "src/sgs": "ee8811f7897e025379e7db677e03f9dfb65035858c8f3ace1b67751314e434e4",
-    "generals": "f6b004be29bff827b80496e0ad27922047a153a7cc878ca5d859d06d9199e5bf",
-    "tests": "0112a5cddc8afcaf0b9bd1f4818768fd5a149bed782533ebdb6444cc62669986",
-    "audit": "0d574f9c52089aed22189384ffd53901358cf8434d44f3fa704463087de73041",
+    "src/sgs": "16cdb06d412b34e8dd4187ffc0ed2535032018b9c59cd4135938db129410d89e",
+    "generals": "6cac57f5a913e7d6046ca748d36fe8c14ed5559d05aca940ecc03dd285bdc5ea",
+    "tests": "9e935c62bdfe2f2bf28ac2f8c13b68abfc429ec6570eb32a774518c34fd82125",
+    "audit": "b71a6f946abfad6d0f20e8f060a31077d55fe342f2110bad7abf41aa16d2baa8",
     "runner": "d1cbb424a880d44590a5c067cc18bf1adb5b16b9d6deb24a67cae8922de681a5"
   },
   "full_duty": {
-    "functions": 764,
-    "cases": 907
+    "functions": 766,
+    "cases": 917
   },
   "additional_review": {
     "functions": 138,
@@ -724,6 +724,16 @@
     "tests/test_s0_turn_phase_evidence.py::test_skipped_final_phase_still_closes_its_turn_once_without_phase_boundaries",
     "tests/test_s0_turn_phase_lifecycle_evidence.py::test_production_turn_and_phase_limits_match_independent_lifecycle_oracle",
     "tests/test_s0_turn_phase_lifecycle_evidence.py::test_turn_phase_lifecycle_counterfactual_mutations_are_rejected_by_same_oracle",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern0-1-False]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern1-5-False]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern2-6-True]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern3-9-True]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern4-None-True]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern5-1-True]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern6-6-True]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern7-7-False]",
+    "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor[pattern8-None-False]",
+    "tests/test_s0_turn_scope_evidence.py::test_latest_extra_turn_precedes_earlier_grants_without_advancing_round",
     "tests/test_s0_turn_timing_catalog_evidence.py::test_before_start_skip_suppresses_phase_timings_but_preserves_turn_boundaries",
     "tests/test_s0_turn_timing_catalog_evidence.py::test_complete_turn_timing_catalog_matches_independent_order_oracle",
     "tests/test_s0_turn_timing_catalog_evidence.py::test_departure_during_turn_start_slot_jumps_to_turn_end_before_once",

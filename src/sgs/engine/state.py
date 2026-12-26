@@ -254,6 +254,9 @@ class GameState:
         self.turn_number = 0
         self.current_player: PlayerId | None = None
         self.current_phase: str | None = None
+        # Seat order can already have an anchor outside that character's
+        # in-turn skill window. Only the installed rules open and close it.
+        self.turn_scope_active = False
         self.counters: dict[tuple[PlayerId, int, str], int] = {}
         # Engine metadata for framework-consumed counters: (scope, marker).
         # A "turn" entry expires when ``turn_number`` advances to a new marker.
@@ -651,6 +654,7 @@ class GameState:
             "turn": self.turn_number,
             "current_player": self.current_player,
             "current_phase": self.current_phase,
+            "turn_scope_active": self.turn_scope_active,
             "counters": [
                 [player, instance, name, value]
                 for (player, instance, name), value in self.counters.items()

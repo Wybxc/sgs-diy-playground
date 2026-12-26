@@ -181,6 +181,8 @@ async def run_game(
         }
         for slot in TURN_BEFORE_END_SLOTS:
             if slot == TURN_BEFORE_END_SLOTS[-1]:
+                if state.turn_scope_active:
+                    await runtime.set_turn_scope_effect(False)
                 await wrap_runtime_context(runtime).signal_rule_event(
                     RuleEffectEvent(TURN_BEFORE_END_EVENT, subject=player)
                 )
@@ -348,7 +350,9 @@ async def run_game(
             turns_started += 1
             progress.turns_started = turns_started
         started_turns.add(job.turn_id)
-        await runtime.set_phase_context_effect(job.turn_id, job.player, job.phase)
+        await runtime.set_phase_context_effect(
+            job.turn_id, job.player, job.phase, turn_scope_active=not new_turn
+        )
         payload = {
             "player": int(job.player),
             "phase": job.phase,
@@ -360,6 +364,8 @@ async def run_game(
             turn_aborted = False
             turn_context = wrap_runtime_context(runtime)
             for slot in TURN_AFTER_START_SLOTS:
+                if slot == 6:
+                    await runtime.set_turn_scope_effect(True)
                 if not _has_observable_trigger(runtime, TURN_AFTER_START_EVENT):
                     if slot > 5 or not turn_context.is_turned_over(job.player):
                         break
@@ -396,6 +402,10 @@ async def run_game(
                     break
             if turn_aborted:
                 continue
+            if not state.turn_scope_active:
+                # No listener needed the remaining start slots. The duration
+                # boundary still precedes all phase opportunities.
+                await runtime.set_turn_scope_effect(True)
         scheduler.begin_before_start(job)
         try:
             await runtime.dispatch(

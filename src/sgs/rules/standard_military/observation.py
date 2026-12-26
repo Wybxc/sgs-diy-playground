@@ -200,6 +200,7 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
         turn=state.turn_number,
         phase=state.current_phase or "",
         active_player=state.current_player,
+        turn_scope_active=state.turn_scope_active,
         alive=tuple(player.id for player in state.alive_players()),
         players=tuple(views),
         public_events=tuple(

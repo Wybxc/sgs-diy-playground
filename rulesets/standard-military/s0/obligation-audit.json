@@ -277,6 +277,16 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=115 第四章一.A.6 回合開始後❺；sn=113「回合」額外回合例與「終止」；sn=114「翻面」；sn=118 牌狀態改變後",
           "claim": "At identity turn-after-start slot 5, restore a face-down general to face up, settle the orientation change and terminate this turn. No remaining start slots, phases, skip, before-end or turn-end trigger windows occur. This includes an extra turn. Preserve other queued turns and the normal seat cursor. A flip before the check can change eligibility."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 第四章一.A.6 回合開始後❻、回合結束前❼；sn=113「回合」及「於回合內/外」",
+          "claim": "The current seat anchors ordering throughout. Its owner's in-turn conditions apply from after-start slot 6 until immediately before before-end slot 7. Earlier and later triggers, including nested responses, count as outside the character's turn. Termination at 5 never opens this scope."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113「回合」額外回合例 1",
+          "claim": "When multiple extra turns are granted, insert the latest immediately after the current turn, before earlier grants. Each has its own turn identifier but leaves the rated cursor and round unchanged."
         }
       ],
       "exceptions": [
@@ -298,11 +308,19 @@
           "locator": "sn=113 額外回合例、終止；sn=115 A.6 回合開始後❺",
           "result": "corroborates",
           "detail": "The face-down extra-turn example resumes the next scheduled turn. The definition of termination suppresses subsequent timings, unlike a character departure which can still open the ending windows."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=127 華佗（標）急救、sn=113 回合內/外、sn=115 A.6 ❻/❼",
+          "result": "corroborates",
+          "detail": "A real outside-turn conversion makes the skill-scope boundary testable independently of the actor that anchors ordering."
         }
       ],
       "conformance_checks": [
         "Production run_game tests observe all nine turn-after-start slots, all seven turn-end-before slots, six-phase draw split ordering, before-start skipping, scheduled judge-phase skipping, early current-player departure from both a phase and turn.after_start slot 1, slot-7 turn-scoped effect revocation, and compiled ZhouYu/XuChu handlers at their real draw-body timing on real interpreter/runtime paths.",
-        "Normal and extra turns, slot 4 flip, nested reversal, public observations, live status revalidation, queue cancellation and both scope expiries are tested by test_s0_turn_over_evidence."
+        "Normal and extra turns, slot 4 flip, nested reversal, public observations, live status revalidation, queue cancellation and both scope expiries are tested by test_s0_turn_over_evidence.",
+        "A nested dying rescue in nine start/phase/end windows observes a physical red material, the anchored character, public scope changes and whether the compiled 急救 commits. A two-grant skill observes the extra-turn order plus the following rated cycle."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -310,7 +328,8 @@
         "A living turn emits turn.after_start 1..9, then prepare/judge/draw/play/discard/end windows in order where draw has start 1, start 2 and draw_body before cards_drawn, then turn.before_end 1..7 and one turn.end.",
         "A turn-scoped RuleEffect remains active through slot 6 but is revoked after slot 6 and before the slot-7 event; a discard phase skipped in its before-start window emits no phase.start or phase.end.",
         "If the turn character dies during turn.after_start slot 1, slot 2..9 and all phases are suppressed and turn.before_end 1..7 plus one early turn.end run before the next living turn; the same continuation holds after nonterminal departure during an entered phase.",
-        "Restoring at slot 5 must never offer end-of-turn skills. Retire duration conditions without dispatching those windows. A face-up character after two earlier flips continues normally."
+        "Restoring at slot 5 must never offer end-of-turn skills. Retire duration conditions without dispatching those windows. A face-up character after two earlier flips continues normally.",
+        "A seat-one skill that grants turns to seats two then three at the end of its normal turn yields three, two, two (rated), three (rated) and one (new round)."
       ]
     },
     "interp.normal-trick-nullification-window": {
@@ -6173,12 +6192,14 @@
       ],
       "baseline": {
         "status": "confirmed",
-        "locator": "bahamut-2018.3-16 sn=115 A.6（身份模式回合六阶段与回合开始后❶–❾／回合结束前❶–❼）；sn=113 跳過階段；sn=118 O（回合内离场后回到原时机并收束回合）；sn=115 第四章一.A.6 回合開始後❺；sn=113「回合」額外回合例與「終止」；sn=114「翻面」；sn=118 牌狀態改變後",
+        "locator": "bahamut-2018.3-16 sn=115 A.6（身份模式回合六阶段与回合开始后❶–❾／回合结束前❶–❼）；sn=113 跳過階段；sn=118 O（回合内离场后回到原时机并收束回合）；sn=115 第四章一.A.6 回合開始後❺；sn=113「回合」額外回合例與「終止」；sn=114「翻面」；sn=118 牌狀態改變後；sn=115 第四章一.A.6 回合開始後❻、回合結束前❼；sn=113「回合」及「於回合內/外」",
         "conditions": [
           "A normal turn opens turn-after-start slots 1..9 and then visits prepare, judge, draw, play, discard and end phases in that order. Each entered phase exposes before-start, start and end windows; the draw phase distinguishes start 1 (phase.start), start 2 (phase.draw_start.secondary) and the draw body (phase.draw_body) before its draw operation. Newly granted eligible triggers participate in a still-open timing.",
           "A before-start skip consumes the phase without phase.start/body/end; a scheduled phase skip emits no phase windows, and remaining queued phases of a departed current character emit no further boundaries or skip work. A nonterminal departure during an open event before turn-end-before 1 first finishes that event, then suppresses any remaining turn-start slots and phases and reaches the same turn-end-before sequence as a normal turn.",
-          "At turn end, living characters receive turn-end-before slots 1..7 and exactly one turn.end boundary; the established turn-scoped effect timing expires at the start of slot 7, before that slot's triggers, and the next living turn's after-start windows begin only after turn.end.",
-          "At identity turn-after-start slot 5, restore a face-down general to face up, settle the orientation change and terminate this turn. No remaining start slots, phases, skip, before-end or turn-end trigger windows occur. This includes an extra turn. Preserve other queued turns and the normal seat cursor. A flip before the check can change eligibility."
+          "At an uninterrupted turn end, living characters receive turn-end-before slots 1..7 and exactly one turn.end boundary; the established turn-scoped effect timing expires at the start of slot 7, before that slot's triggers, and the next living turn's after-start windows begin only after turn.end.",
+          "At identity turn-after-start slot 5, restore a face-down general to face up, settle the orientation change and terminate this turn. No remaining start slots, phases, skip, before-end or turn-end trigger windows occur. This includes an extra turn. Preserve other queued turns and the normal seat cursor. A flip before the check can change eligibility.",
+          "The current seat anchors ordering throughout. Its owner's in-turn conditions apply from after-start slot 6 until immediately before before-end slot 7. Earlier and later triggers, including nested responses, count as outside the character's turn. Termination at 5 never opens this scope.",
+          "When multiple extra turns are granted, insert the latest immediately after the current turn, before earlier grants. Each has its own turn identifier but leaves the rated cursor and round unchanged."
         ],
         "exceptions": [
           "Extra phases from immediate skill effects are not inserted into the scheduler flow and are not used by the selected reference set; extra turns remain separate turns with the same catalog.",
@@ -6213,7 +6234,12 @@
           "sgs.rules.domain.player:BoundPlayer.turn_over",
           "sgs.rules.domain.patterns:GENERAL_TURNED_OVER",
           "sgs.engine.scheduler:TurnScheduler.terminate_current_turn",
-          "sgs.rules.standard_military.observation:build_production_observation"
+          "sgs.rules.standard_military.observation:build_production_observation",
+          "sgs.rules.domain.player:BoundPlayer.in_own_turn",
+          "sgs.engine.runtime:GameRuntime.set_turn_scope",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.engine.scheduler:TurnScheduler.insert_extra_turn",
+          "sgs.rules.domain.player:BoundPlayer.schedule_extra_turn"
         ],
         "remaining": []
       },
@@ -6237,9 +6263,11 @@
         "tests/test_s0_turn_over_evidence.py::test_nested_flip_before_slot_five_rechecks_actual_state",
         "tests/test_s0_turn_over_evidence.py::test_restoration_terminates_only_the_current_extra_turn",
         "tests/test_s0_turn_over_evidence.py::test_cancel_pending_phases_discards_scheduled_skips_but_preserves_extra_turns",
-        "tests/test_s0_turn_over_evidence.py::test_unavailable_after_death_and_saved_action_revalidates_before_mutation"
+        "tests/test_s0_turn_over_evidence.py::test_unavailable_after_death_and_saved_action_revalidates_before_mutation",
+        "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor",
+        "tests/test_s0_turn_scope_evidence.py::test_latest_extra_turn_precedes_earlier_grants_without_advancing_round"
       ],
-      "oracle": "tests/test_s0_turn_timing_catalog_evidence.py derives the expected event sequence, trigger slot calls, draw-body-before-cards_drawn ordering, one turn.end, skipped-window omissions, turn.after_start departure continuation and slot-7 rule-effect revocation from sn=115 A.6, sn=113 and sn=118 O without calling production helpers; full-loop tests exercise compiled ZhouYu/XuChu draw-body skills, and existing turn-phase evidence independently checks six-phase order, turn round trip and early departure; test_s0_turn_over_evidence.py distinguishes termination from departure and skip via exact positive and negative window sequences, status, duration and queue assertions"
+      "oracle": "tests/test_s0_turn_timing_catalog_evidence.py derives the expected event sequence, trigger slot calls, draw-body-before-cards_drawn ordering, one turn.end, skipped-window omissions, turn.after_start departure continuation and slot-7 rule-effect revocation from sn=115 A.6, sn=113 and sn=118 O without calling production helpers; full-loop tests exercise compiled ZhouYu/XuChu draw-body skills, and existing turn-phase evidence independently checks six-phase order, turn round trip and early departure; test_s0_turn_over_evidence.py distinguishes termination from departure and skip via exact positive and negative window sequences, status, duration and queue assertions; test_s0_turn_scope_evidence.py separates seat and in-turn conditions via the compiled rescue in nine real windows and checks recorded state patches; a separate compiled skill tests two concrete insertions and the next normal round"
     },
     "timing:delayed-trick-judgment": {
       "interpretation_refs": [
@@ -7862,16 +7890,18 @@
     "skill:std-general-23:急救": {
       "interpretation_refs": [
         "interp.view-as-consuming-context",
-        "interp.wooden-ox-storage-permission"
+        "interp.wooden-ox-storage-permission",
+        "interp.turn-phase-timing-catalog"
       ],
       "baseline": {
         "status": "confirmed",
-        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）急救；sn=117 專題四（宣告使用時改變實體牌選擇標準）；sn=127 標準標記（你的一張紅色牌）",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）急救；sn=117 專題四（宣告使用時改變實體牌選擇標準）；sn=127 標準標記（你的一張紅色牌）；sn=115 第四章一.A.6 回合開始後❻、回合結束前❼；sn=113「回合」及「於回合內/外」",
         "conditions": [
           "Outside the owner's own turn, when the owner declares a formal USE of Peach, the owner may optionally change the physical-card selection standard to one red card they own. The standard/標 wording does not restrict that red card to the hand, so red hand and equipment materials are eligible.",
           "Actual production dying rescues using a red hand card for self and a red equipment card for another living role recover one health, consume the red material, preserve the virtual Peach source skill 急救 and grant instance, and create no synthetic skill InvocationRecord.",
           "Conversion is unavailable during the owner's own turn, for PLAY requests, or for a different logical card. Black cards and physical Peach are not emitted as 急救 conversions; declining the optional conversion leaves the material untouched, and a missing or revoked grant closes the conversion.",
-          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change.",
+          "The current seat anchors ordering throughout. Its owner's in-turn conditions apply from after-start slot 6 until immediately before before-end slot 7. Earlier and later triggers, including nested responses, count as outside the character's turn. Termination at 5 never opens this scope."
         ],
         "exceptions": [],
         "notes": [
@@ -7896,7 +7926,11 @@
           "sgs.rules.domain.skill:ReadOnlySkillContext",
           "sgs.rules.domain.player:BoundPlayer.view_as_hand",
           "sgs.rules.sdk.registry:RuleBook._virtual_cards",
-          "sgs.rules.sdk.types:ViewAsCapability"
+          "sgs.rules.sdk.types:ViewAsCapability",
+          "sgs.rules.domain.player:BoundPlayer.in_own_turn",
+          "sgs.engine.runtime:GameRuntime.set_turn_scope",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.standard_military.loop:run_game"
         ],
         "remaining": []
       },
@@ -7904,9 +7938,10 @@
         "tests/test_s0_reference_general_evidence.py::test_jijiu_full_duty_dying_rescues_match_source_oracle",
         "tests/test_s0_reference_general_evidence.py::test_jijiu_scope_negatives_decline_and_revocation_stay_closed",
         "tests/test_s0_reference_general_evidence.py::test_jijiu_oracle_rejects_counterfactual_mutations",
-        "tests/test_reference_stored_conversions.py::test_jijiu_can_rescue_from_storage_without_losing_the_treasure"
+        "tests/test_reference_stored_conversions.py::test_jijiu_can_rescue_from_storage_without_losing_the_treasure",
+        "tests/test_s0_turn_scope_evidence.py::test_jijiu_in_nested_dying_uses_skill_window_not_seat_anchor"
       ],
-      "oracle": "A test-local JijiuObservation oracle checks production dying settlement for self-rescue with a red hand card and other-role rescue with red equipment: rescuer/victim identity, one red owned material consumed, one-health recovery, virtual USE attribution to 急救, virtual card_committed trace without synthetic invocation, and clean invariants. Separate production negatives cover own-turn use, black/physical-Peach/other-card filtering, PLAY exclusion, optional decline and revoked grants; counterfactual mutations exercise each oracle code. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder."
+      "oracle": "A test-local JijiuObservation oracle checks production dying settlement for self-rescue with a red hand card and other-role rescue with red equipment: rescuer/victim identity, one red owned material consumed, one-health recovery, virtual USE attribution to 急救, virtual card_committed trace without synthetic invocation, and clean invariants. Separate production negatives cover own-turn use, black/physical-Peach/other-card filtering, PLAY exclusion, optional decline and revoked grants; counterfactual mutations exercise each oracle code. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder.; test_s0_turn_scope_evidence.py separates seat and in-turn conditions via the compiled rescue in nine real windows and checks recorded state patches"
     },
     "skill:std-general-23:青囊": {
       "interpretation_refs": ["interp.phase-and-draw-quota"],

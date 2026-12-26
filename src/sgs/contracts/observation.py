@@ -10,7 +10,7 @@ from .ids import CardId, PlayerId
 # or placing a physical card face down on a general.
 TURNED_OVER_MARK = ("general", "turned_over")
 
-OBSERVATION_SCHEMA_VERSION = "sgs.observation/4"
+OBSERVATION_SCHEMA_VERSION = "sgs.observation/5"
 
 
 @dataclass(frozen=True)
@@ -116,6 +116,8 @@ class Observation:
     discard: tuple[VisibleCard, ...] = ()
     processing: tuple[VisibleCard, ...] = ()
     deck_count: int = 0
+    turn_scope_active: bool | None = None
+    """Whether the active seat is inside its own turn. None if not recorded."""
 
 
 @dataclass(frozen=True)

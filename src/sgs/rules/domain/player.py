@@ -217,6 +217,12 @@ class BoundPlayer:
             )
         )
 
+    def in_own_turn(self) -> bool:
+        """Is this character inside the ruleset's in-turn skill window?"""
+
+        self._context._ensure_open()
+        return self._context.in_own_turn(self.id)
+
     def is_current_player(self) -> bool:
         """Whether this actor is the current turn player, regardless of phase."""
 

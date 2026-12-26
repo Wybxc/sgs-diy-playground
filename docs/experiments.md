@@ -102,7 +102,9 @@ v17 的八人生产轨迹附带 `scenario.card_catalog`（按目标牌堆次序�
 
 [胜论的双材料无懈](../experiments/results/trace_cases/multimaterial_nullification/README.md)展示 `delayed_trick.resolved.nullifications` 的变化。每条按承诺顺序保存 `card_use.opened` 的用牌信息、`card_effect`、`effect_resolution`、`target_effect` 和最终是否生效。用 `materials` 查付款，旧 `card` 只标识首张。旧轨迹若只有单张摘要，不能假定实际只付了一张。
 
-`document_from_json` 可读取 v12–17，保留记录原版，不向历史快照补造仓廪、置入或效果 ID。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
+v18 在快照及状态差分中记录布尔值 `turn_scope_active`，与合法观察 `sgs.observation/5` 对齐。座次锚点 `current_player` 在回合开始与结束窗口都可能存在，而“回合内”条件只在[对应时段](authoring.md#区分当前座位和回合内条件)满足。读取旧记录时该字段未知。回合边界新增状态记录会改变后续序号，跨版本不能按相同序号配对。
+
+`document_from_json` 可读取 v12–18，保留记录原版，不向历史快照补造仓廪、置入或效果 ID。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
 
 [延时锦囊与原创胜论](../experiments/results/trace_cases/delayed_placement/README.md)提供 24 对跨实现回归的决策索引、四对完整轨迹和逐条检查命令。从 1227322 的胜论实例 16 可核对，一处多余的无懈询问怎样改变后续转化材料。该归档只允许明示的 v15 到 v16 初始结构迁移，正式门禁和普通配对要求不变。
 

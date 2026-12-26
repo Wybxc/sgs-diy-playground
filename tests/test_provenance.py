@@ -38,7 +38,7 @@ def test_implementation_provenance_binds_sources_deck_and_schemas() -> None:
         assert isinstance(value, str) and len(value) == 64
         int(value, 16)
     assert first["target_manifest_status"] == "structure-locked-effects-pending"
-    assert first["schemas"] == {"trace": 17, "observation": "sgs.observation/4"}
+    assert first["schemas"] == {"trace": 18, "observation": "sgs.observation/5"}
 
     cards = build_target_deck()
     changed = (replace(cards[0], rank=2 if cards[0].rank != 2 else 3), *cards[1:])
@@ -156,4 +156,18 @@ def test_offline_catalogs_bind_physical_faces_and_preserve_legacy_absence() -> N
     raw["schema_version"] = scenario["provenance"]["schemas"]["trace"] = 16
     legacy = document_from_dict(raw)
     assert "card_catalog" not in legacy.scenario and "skill_catalog" not in legacy.scenario
-    assert implementation_provenance()["schemas"]["trace"] == 17
+    assert implementation_provenance()["schemas"]["trace"] == 18
+
+
+def test_turn_scope_schema_rejects_missing_or_numeric_flags_without_inferring_older_scopes() -> (
+    None
+):
+    document = run_development_game(DevelopmentConfig(seed=566, max_phases=1)).trace
+    for key in ("initial_state", "final_state"):
+        raw = document_to_dict(document)
+        raw[key] = {**raw[key], "turn_scope_active": 1}
+        with pytest.raises(ValueError, match="turn_scope_active"):
+            document_from_dict(raw)
+        del raw[key]["turn_scope_active"]
+        with pytest.raises(ValueError, match="turn_scope_active"):
+            document_from_dict(raw)

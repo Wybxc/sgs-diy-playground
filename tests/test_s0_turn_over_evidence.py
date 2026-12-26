@@ -180,8 +180,8 @@ def test_restoration_terminates_only_the_current_extra_turn() -> None:
     runtime.grant_skill(P3, PROBE_SKILL)
     context = wrap_runtime_context(runtime)
     drive(runtime, TurnOver(P2).execute(context))
-    runtime.scheduler.insert_extra_turn(P2)
     runtime.scheduler.insert_extra_turn(P3)
+    runtime.scheduler.insert_extra_turn(P2)
     result = drive(runtime, run_game(runtime, max_phases=6))
     assert result.turns_started == 2 and result.phases_played == 6
     assert runtime.scheduler.turns_started == [(1, P2, 0, True), (2, P3, 0, True)]

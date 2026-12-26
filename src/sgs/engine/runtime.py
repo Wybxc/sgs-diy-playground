@@ -70,6 +70,7 @@ from .effects import (
     SetMarkEffect,
     SetPhaseContextEffect,
     SetRoleEffect,
+    SetTurnScopeEffect,
     ShuffleZoneEffect,
     TerminateGameEffect,
 )
@@ -1158,7 +1159,9 @@ class GameRuntime:
         )
         return cards
 
-    def set_phase_context(self, turn_number: int, player: PlayerId, phase: str) -> None:
+    def set_phase_context(
+        self, turn_number: int, player: PlayerId, phase: str, *, turn_scope_active: bool = True
+    ) -> None:
         """Publish scheduler turn/phase and expire prior-scope framework usages.
 
         A turn id is a distinct turn instance. Starting one clears the declared
@@ -1171,11 +1174,14 @@ class GameRuntime:
         """
 
         self.require_mutation("set_phase_context")
+        if type(turn_scope_active) is not bool:
+            raise ValueError("turn_scope_active must be a boolean")
 
         def apply() -> None:
             self.state.turn_number = turn_number
             self.state.current_player = player
             self.state.current_phase = phase
+            self.state.turn_scope_active = turn_scope_active
             self.state.equipment_charges.clear()
 
         self._mutate(f"enter phase {phase}", apply)
@@ -1183,14 +1189,28 @@ class GameRuntime:
         self._expire_usages()
 
     def set_phase_context_effect(
-        self, turn_number: int, player: PlayerId, phase: str
+        self, turn_number: int, player: PlayerId, phase: str, *, turn_scope_active: bool = True
     ) -> SetPhaseContextEffect:
         return SetPhaseContextEffect(
             turn_number=turn_number,
             player=player,
             phase=phase,
+            turn_scope_active=turn_scope_active,
             _origin=self._effect_origin,
         )
+
+    def set_turn_scope(self, active: bool) -> None:
+        self.require_mutation("set_turn_scope")
+        if type(active) is not bool or self.state.current_player is None:
+            raise ValueError("a turn scope needs a current player and a boolean state")
+
+        def apply() -> None:
+            self.state.turn_scope_active = active
+
+        self._mutate("open turn scope" if active else "close turn scope", apply)
+
+    def set_turn_scope_effect(self, active: bool) -> SetTurnScopeEffect:
+        return SetTurnScopeEffect(active, _origin=self._effect_origin)
 
     def skip_current_phase(self, reason: str) -> None:
         """Skip the current phase while its before-start decision window is open."""
