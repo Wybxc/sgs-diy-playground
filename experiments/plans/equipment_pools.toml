@@ -1,0 +1,33 @@
+schema = "sgs.equipment-pools/1"
+catalog = "../environments/catalog.toml"
+stream = 1228599
+packs = ["reference", "cao", "guo", "dong"]
+strategies = ["cao", "guo", "dong"]
+background = [
+    "standard.da_qiao", "standard.liu_bei", "standard.guan_yu",
+    "standard.ma_chao", "standard.hua_tuo", "standard.huang_gai",
+    "standard.zhuge_liang", "standard.si_ma_yi", "standard.zhang_fei",
+    "standard.huang_yue_ying", "diy.user_design.guo_jia", "diy.user_design.dong_zhuo",
+]
+default_weight = 18
+training_weights = [18, 0, 36]
+bootstrap_seed = 1228598
+replicates = 10000
+
+[budget]
+phases = 384
+actions = 1000
+effects = 50000
+
+[seeds]
+development = [1228601, 1228608]
+training = [1228701, 1228756]
+evaluation = [1229001, 1229112]
+
+[candidates]
+original = "diy.user_design.cao_cao"
+reference = "standard.cao_cao"
+
+[pools]
+evasion = ["standard.zhao_yun", "standard.zhen_ji"]
+equipment = ["standard.gan_ning", "standard.sun_shang_xiang"]
