@@ -125,7 +125,7 @@
       "status": "pass_narrow",
       "note": "The production protocol has a controlled material-less generated-use request for skill-caused uses: it carries an active skill invocation id, a generated_by SkillId, no physical materials/source-conversion fields, and a session-issued VirtualUseAuthorization; the selected card-use rule supplies plan_generated and shares dispatch/effect closure with normal uses. 离间 works with real hand/equipment cost, live type-filtered male candidates, distinct legal target choices, once-per-concrete-phase gating, actual Duel response/damage and causal invocation trace, while physical Duel cards remain untouched. Static skill, temporary rule-effect and equipment capabilities contribute pure typed target-legality decisions in deterministic order; deny outranks permit, all card-use planners revalidate targets before commitment, and 离间 filters A/B pairs and generated Duel submission with the same query. The sn=117 empty-hand 空城 example is covered by a test-local production skill with sn=125's exact condition, so empty-handed 诸葛亮 is excluded as B but remains available as A against another male; the separate standard 空城 general obligation is not claimed complete.",
       "remaining": [
-        "The actual standard 诸葛亮 general definition and 观星 remain a separate blocked reference-pool obligation; this review verifies target-rule composition with an independent test-local rule carrying 空城's exact empty-hand condition.",
+        "The production Kongcheng and Guanxing definitions are checked by review.zhuge-liang-kongcheng and review.zhuge-liang-guanxing-evidence.",
         "The ruleset remains candidate-not-locked and formal admission remains blocked/0-of-130; ready-for-freeze evidence is not formal coverage.",
         "Converted/material-bearing Duel offers and other cards' generated-use handlers remain their own card/skill obligations."
       ],
@@ -266,7 +266,7 @@
       "status": "fixed_deviation",
       "note": "Previously resolve_basic_dying always passed card_name='桃' to recovery even when the committed dying response was Wine method ②. A minimal production counterexample granted a Peach-only +1 recovery rule and let a dying character self-use Wine: the old path asked the recovery query with 桃, recovered 2 and failed the independent expected 1-point self-rescue; the new path passes response.logical.name=酒 and recovers exactly 1 while real Peach rescue still queries 桃. The same production batch adds source-derived full-duty oracles for 闪, 桃 and 酒 covering accepted/declined physical Evade responses, active and dying Peach, self-only dying Wine, turn-scoped Wine method ①, all three Slash faces, consumption on Evade, and rejection-before-mutation negatives.",
       "remaining": [
-        "This review records the Wine/Peach attribution fix and the three narrow card obligations; it does not freeze the whole basic-card group or the Slash/Slash-face obligations whose material-less target/creation paths remain open.",
+        "For generated, physical and converted Slash uses and elemental faces, see card-rule:杀, card-rule:火杀 and card-rule:雷杀. This review covers only Wine/Peach attribution and the Evade, Peach and Wine duties.",
         "Converted/virtual providers such as 急救, 龙胆 and 八卦阵 remain governed by their own skill/equipment obligations; their shared response path is regression-covered rather than redefined here.",
         "The historical baseline and candidate manifests remain unfrozen and formal coverage remains 0/130."
       ],
@@ -660,8 +660,8 @@
       "status": "pass_narrow",
       "note": "Narrow checks confirm distinct commit/use frames and response ordering for supported cards; target addition/removal and complete deferred-window timing are not claimed.",
       "remaining": [
-        "Targets added, removed or changed during target windows are outside the current closed slice.",
-        "Separate start/end sub-windows for every card type are not modeled one-to-one."
+        "For this pool see review.daqiao-liuli-target-transfer, review.wushuang-target-specification, review.wushuang-clause3-target-after and test_s0_declared_target_evidence. New skills changing target membership need their own timing and eligibility checks.",
+        "For use-specific boundaries see review.card-use-window-matrix and the placement-only delayed use in timing:delayed-trick-judgment. Unused extension points are not additional events in this protocol."
       ]
     },
     {
@@ -785,8 +785,8 @@
       "status": "fixed_deviation",
       "note": "Previously a two-material converted response committed both physical cards through the shared CommitCard kernel and CardUse, but NullificationUse, DuelSlash, and area-response outcome records retained only materials[0]. The production response records now carry additional_materials and a materials property returning the complete tuple; synthetic two-material response sources drive the real nullification, Duel, and Archery paths and verify state conservation, outcome tuples, and CardUse identity. Existing single-material positional constructions remain compatible.",
       "remaining": [
-        "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries is not part of this narrow fix.",
-        "The concurrent basic-card WIP may add other response outcome records that must follow the same complete-materials contract."
+        "Delayed Nullification now retains the entire linked use and material sequence, including the converted two-card response. See timing:delayed-trick-judgment and test_delayed_special_use. For ordinary Duel and Nullification see test_rule_multi_material_response_records. Older trace summaries remain incomplete.",
+        "For individual basic responses see the card-specific and shared assistance duties. New response outcomes must preserve the complete ordered material list."
       ]
     },
     {
@@ -827,9 +827,9 @@
       "status": "fixed_deviation",
       "note": "Linked elemental follow-up previously used target-relative seat order; it now anchors from the current turn player and stops on terminal closure while preserving already-completed insertion steps. Dying and nullification response anchors also move to the next living seat when the recorded current turn player has left play, instead of rejecting an otherwise valid response window. Multi-target trick loops previously opened effects, choices, armor queries or results for a target already killed by an earlier nested resolution, or continued executing a target killed inside its own nullification window; they now preserve the immutable committed target list but skip dead targets both before and immediately after each nullification window in 南蛮/万箭、五谷、铁索和桃园. Terminal closure inside nullification also stops nested chains without opening later events; the corresponding 南蛮/万箭/桃园/铁索/五谷 outcome is now UNAVAILABLE instead of a completed RESOLVED/HARVESTED status while retaining partial target results already completed. For 五谷丰登, a terminal refill now returns UNAVAILABLE with no revealed cards, and a terminal reveal move reports only the cards actually moved to processing; it no longer claims a completed harvest after immediate terminal interruption.",
       "remaining": [
-        "Dynamic target-list edits (adding/removing/replacing targets through skills) are not implemented.",
-        "The full historical dead-anchor bookkeeping across every multi-character mechanism is not yet audited; current shared helper covers dying, nullification and chain propagation.",
-        "Whether outer card-use cleanup after a terminal victory must be suppressed wholesale remains open; only continuation into later target processing is audited here."
+        "For this pool see review.daqiao-liuli-target-transfer, review.wushuang-target-specification, review.wushuang-clause3-target-after and test_s0_declared_target_evidence. New skills changing target membership need their own timing and eligibility checks.",
+        "The shared anchor and the departure of the active player are addressed by timing:trigger-order. This insertion review does not generalize to new modes.",
+        "Immediate victory excludes outer cleanup. See review.terminal-absorption-evidence and review.commit-interruption."
       ]
     },
     {
@@ -875,9 +875,9 @@
       "status": "fixed_deviation",
       "note": "Previously dispatch collected a one-shot trigger tuple at event open, so a skill granted or condition satisfied by an earlier same-timing trigger could not participate. The runtime now recollects after each completed invocation and suppresses only capabilities already executed for that event by player, skill, grant instance, order and handler identity. Removed grants are omitted before receiving an opportunity, while independent rule effects already produced still survive source loss.",
       "remaining": [
-        "Count-based skills that may execute the same capability multiple times in one timing, and official per-character priority ceilings, are not modeled by the once-per-event key.",
+        "For counted opportunities see EventPattern.up_to, tests/test_trigger_repetition.py and review.guo-jia-yiji-evidence. Actor priority is covered by review.trigger-order-evidence.",
         "Trigger predicates are now re-evaluated during a live window and must be read-only; mutable predicate side effects are not supported.",
-        "Granted marks on other players are not yet distinguished by source skill for death cleanup."
+        "See review.grant-mark-cleanup and review.additive-mark-contributions for source-owned mark removal, including marks on other seats."
       ]
     },
     {
@@ -988,7 +988,7 @@
       "note": "Dying rescue previously retained only materials[0]. It now preserves card compatibility plus additional_materials and a full materials property; all materials move to discard and remain in the CardUse record. Multi-material offers are checked and causal frames are verified; zero-material converted offers fail explicitly before movement or decisions.",
       "remaining": [
         "Material-less virtual rescue generation is not part of the current physical/convertible CardRequest contract and is intentionally unsupported.",
-        "Similar first-material summary fields in nullification/duel outcome records remain a local observability gap even though the underlying CardUse retains all materials."
+        "Delayed Nullification now retains the entire linked use and material sequence, including the converted two-card response. See timing:delayed-trick-judgment and test_delayed_special_use. For ordinary Duel and Nullification see test_rule_multi_material_response_records. Older trace summaries remain incomplete."
       ]
     },
     {
@@ -1042,7 +1042,7 @@
       "status": "fixed_deviation",
       "note": "Both cards previously limited target zones to hand and equipment despite the source/manifest wording. The target qualification, action proposal, and public choice now include judgment-area cards; moving them preserves material conservation and uses the public card face label. Resolution also rechecks that the target is still living after nullification instead of continuing into a dead character's now-empty zones. It now checks the user as well: if a nested nullification event kills the user, no choice is requested from the departed character and no target card is gained or discarded; the result is UNAVAILABLE with the nullification chain preserved and the committed card settled to discard.",
       "remaining": [
-        "Other unimplemented card/general content (for example 木牛流马) is outside this narrow fix; no formal card coverage is claimed."
+        "The treasure and its capacity, loss and as-hand interactions have their own card-rule:木牛流马 duty and review.wooden-ox-access-and-loss."
       ]
     },
     {
@@ -1072,7 +1072,7 @@
       "note": "The plan previously cached the target weapon and victim legality and reused them after nullification settlement. A synthetic trigger moving the weapon at nullification commit caused the discarded weapon to be pulled back into the user's hand, or caused a Slash prompt despite the missing weapon. Resolution now revalidates the exact live zone and range, reports UNAVAILABLE when neither operation can execute, and still evaluates the fallback transfer independently.",
       "remaining": [
         "Arbitrary skills changing targets, weapons or life during other card windows remain a broader dynamic-target audit rather than part of this narrow fix.",
-        "Other trick rules that cache commit-time targets still need equivalent per-operation revalidation review."
+        "See review.committed-card-main-lifecycle and the individual trick duties for commitment and per-effect checks. The explicit target restriction of the borrowed Slash is covered by test_s0_declared_target_evidence."
       ]
     },
     {
@@ -1276,8 +1276,8 @@
       "status": "pass_narrow",
       "note": "sn=118 O leave-field I.c names two clear sets. set_mark requests a typed SetMarkEffect whose MarkSource is bound to the open SkillContext owner/skill/instance, add_mark records independent per-grant contributions, and the interpreter/runtime revalidate provenance against the active invocation. Raw core marks such as chain or card-usage state remain unattributed. GameState snapshots both the single-source compatibility projection and per-source contributions; die cleanup clears all marks held by the deceased and subtracts every contribution sourced by the deceased from surviving holders, leaving unrelated living marks and other living-source contributions intact. The independent evidence checker derives these constraints from observed values, provenance rows, readback, closed-scope rejection and state-record ordering before death; counterfactual observations are rejected. General-card card placement and formal timing scope for every legacy skill remain outside this narrow claim.",
       "remaining": [
-        "Stored grants are not removed at leave-field cleanup; only mark cells are covered here, while revoked-grant counter cleanup is covered separately by review.counter-grant-scope.",
-        "Formal death-time/death-after skill windows and official skill-specific mark scope remain unfrozen."
+        "See review.death-window-evidence and review.grant-lifetime-on-interruption for the selected windows and cleanup. Only nonterminal departure reaches normal cleanup. The deceased cannot trigger unrelated nested events.",
+        "For source-owned counters and marks see review.counter-grant-scope, review.additive-mark-contributions and review.grant-mark-cleanup."
       ],
       "independent_expectations": [
         {
@@ -1521,8 +1521,8 @@
       "status": "fixed_deviation",
       "note": "Previously RuleBook.collect traversed every seated player without checking life and the runtime checked only grant existence, so an unconditional damage.after skill still received an opportunity and ran after its owner died from the triggering hit, and could be offered again on later damage. RuleBook now omits dead owners before evaluating predicates, and the runtime enforces the same participation boundary for custom sources before allocating any invocation.",
       "remaining": [
-        "Formal death-time and death-after skill windows remain unimplemented; the current low-level death event is not a claim about which skills are listed for those official timings.",
-        "Dead-owner grants and counters remain stored as inactive state rather than being removed or source-attributed during leave-field cleanup; direct non-trigger queries on dead owners are outside this narrow fix."
+        "See review.death-window-evidence and review.grant-lifetime-on-interruption for the selected windows and cleanup. Only nonterminal departure reaches normal cleanup. The deceased cannot trigger unrelated nested events.",
+        "Normal departure disposes of the stored grants and their cells. Revival and later restoration are not present in the selected pool."
       ]
     },
     {
@@ -1550,7 +1550,7 @@
       "note": "Single-target before-effect nested nullification and per-target cancellation are supported by source and tests. A commitment that triggers immediate terminal closure now returns before recursive nullification or discarding, leaving committed cards untouched and preventing post-terminal events. The source's online-order caveat and multi-version/National-version clauses are not merged.",
       "remaining": [
         "National-war 无懈可击, non-card nullification effects and out-of-pool skill invalidity predicates remain outside the selected identity-mode scope.",
-        "The delayed-trick judgment trace summary keeps the legacy first-card field; typed NullificationUse/CardUse records retain all materials and the rule result is unaffected. This instrumentation compatibility boundary does not change the settlement obligation."
+        "Delayed Nullification now retains the entire linked use and material sequence, including the converted two-card response. See timing:delayed-trick-judgment and test_delayed_special_use. For ordinary Duel and Nullification see test_rule_multi_material_response_records. Older trace summaries remain incomplete."
       ]
     },
     {
@@ -1633,8 +1633,8 @@
       "status": "fixed_deviation",
       "note": "Previously a terminal victory in the main card's card_committed window did not stop trick plans from opening card_effect frames, drawing/revealing/damaging targets or later moving the committed card. A commit-triggered move of the main card could likewise be undone by a final discard that pulled it from its new zone. All supported trick and delayed-trick plans now check terminal closure and processing material ownership before opening effects and revalidate before final disposal. A synthetic commit event that kills the lord now returns UNAVAILABLE with no post-victory card_effect frame; moving the main card to another player's hand now raises a rule violation and leaves that hand, processing and discard unchanged.",
       "remaining": [
-        "Basic-card plans and their converted-card commit paths are partly in concurrent WIP and were not edited by this commit.",
-        "A terminal trigger on cards_moved during CommitCard still permits its subsequent card_committed fact event; that commit-fact contract remains a separate open item.",
+        "See review.commit-interruption for basic and converted paths, including assistance.",
+        "Immediate victory in cards_moved suppresses card_committed. Historical movements remain factual. See review.commit-interruption.",
         "Nullification triggered during a main trick use is checked by its own response-lifecycle entry; full delayed-window dynamic target changes beyond these synthetic cases remain open."
       ]
     },
@@ -1679,8 +1679,8 @@
       "status": "fixed_deviation",
       "note": "Previously a terminal victory during Iron Chain recast's discard move still entered the draw action, which raised a post-terminal RuleViolation instead of ending settlement. A terminal victory during a refill move still allowed the actual draw, and a terminal victory inside the draw's cards_moved event still opened cards_drawn. The recast plan now returns its factual discard with no draw; draw_with_recycle returns an empty draw after terminal refill; and runtime draw_cards returns the cards already moved without dispatching the later cards_drawn fact. A nonterminal death of the recasting user during the discard move previously also reached draw_with_recycle and failed as a dead-player draw; the recast plan now checks the user's living state after the move and returns the factual discard with drawn=(). The same check in runtime draw_cards now suppresses cards_drawn when the drawing player dies during the cards_moved event itself. All paths preserve the already-applied movement and stop later settlement.",
       "remaining": [
-        "Each card-use plan still needs a pre-effect terminal check after its card_committed window; this entry only covers the audited recast/draw/refill chain.",
-        "A terminal trigger on cards_moved during CommitCard still permits the later card_committed fact event; whether that event should be retained as a commit fact or suppressed needs a dedicated contract decision."
+        "The shared interpreter interrupts a live commitment before later effects. See review.terminal-absorption-evidence and review.committed-card-main-lifecycle.",
+        "The movement case is checked independently by review.commit-interruption including a live bystander-death control."
       ]
     },
     {
@@ -1758,7 +1758,7 @@
       "status": "fixed_deviation",
       "note": "Previously the primary target kept its chain mark through dying/after, propagation started after the target rather than the current turn player, all marks were blanket-cleared at the end, and propagation reused the finalized damage value even when it exceeded current health. The victim now resets immediately before HP deduction, nonterminal lethal still propagates, only participants captured at trigger time are processed, and propagation uses the victim's actual health reduction; later chained characters keep their status. The chain-eligibility snapshot was also taken at damage entry instead of at the historical HP-deduction step, so before-window changes were ignored; it is now captured after the editable before-window immediately before deduction.",
       "remaining": [
-        "Exact source treatment when participants change during nested reactions is narrower than the full historical rule set; current behavior captures at chain-trigger time.",
+        "The captured source is subject to the live source exception in timing:attribute-and-linked-chain. See review.chain-evidence for the production regression.",
         "See review.chain-evidence for causal source_effect and the live source exception."
       ]
     },
@@ -1834,7 +1834,7 @@
       "status": "pass_narrow",
       "note": "The historical conflict principle explicitly gives denial precedence over affirmation. The independent evidence module constructs denial at layer 0 / priority 0 and affirmative SET/ADD at layer 5 / priority 100, inserts the affirmative grant first, and checks canonical contribution ordering, retained forbidden reasons, zero effective Slash-limit and draw-count queries, absence of a legal Slash action, read-only state/record preservation, and restoration of the affirmative limits after revoking the prohibition. Counterfactual observations reject affirmative-overrides-denial, provider ignoring the forbidden flag, insertion-order provenance, query mutation, and a sticky prohibition. This verifies only the supported prohibition-over-affirmation rule, not the complete historical conflict hierarchy.",
       "remaining": [
-        "Positive-versus-positive conflict resolution, source-category priority and negative-value interaction across all official modifier keys remain unfrozen.",
+        "See modifier:composition-and-conflict for source priority and interactions. No selected pair has incompatible affirmative final values in the same category. Such extensions need their own adjudication.",
         "Modifier contribution metadata still exposes numerical edits after a prohibition; only the production forbidden flag is treated as authoritative in this narrow check."
       ],
       "independent_expectations": [
@@ -1920,7 +1920,7 @@
       "status": "pass_narrow",
       "note": "Only the listed narrow keys are claimed; the official scope table is still incomplete.",
       "remaining": [
-        "Full official ownership/scope for hand limit, damage modifiers and target legality is not implemented as one unified modifier model."
+        "See modifier:official-keys-and-scope and review.modifier-scope-full for the selected keys, owners and composition with ordinary target and damage checks."
       ]
     },
     {
@@ -3477,7 +3477,7 @@
       "note": "The evidence module derives the mutable-vs-immutable target expectations from the seat order and a synthetic inserted lethal damage in the first recipient's damage.after window, then drives the real production Savage Assault path. It checks that the committed target list keeps the later victim while result/effect frames exclude only that dead recipient and still include the later living target, that the nested death event is parented to the outer window and completes before the later target's effect opens, and that the physical card settles to discard without processing residue. Counterfactual witnesses reject dropping the committed victim, continuing a dead target, aborting the later living target, skipping its damage, resuming the outer effect before the nested death, unparenting the inserted trigger or leaking/discarding the material at the wrong time.",
       "remaining": [
         "This narrow oracle covers one physical Savage Assault with a four-seat synthetic inserted damage trigger; response/nullification windows, terminal closure and other multi-target cards are outside this specific oracle.",
-        "Dynamic target-list edits and complete historical target-list ownership rules remain unimplemented.",
+        "For this pool see review.daqiao-liuli-target-transfer, review.wushuang-target-specification, review.wushuang-clause3-target-after and test_s0_declared_target_evidence. New skills changing target membership need their own timing and eligibility checks.",
         "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole inserted-and-multi-target obligation."
       ],
       "independent_expectations": [
@@ -4409,7 +4409,7 @@
       "status": "pass_narrow",
       "note": "The production matrix oracle covers physical Slash with an Evade PLAY, multi-target 南蛮入侵 with a nested formal 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥. It independently checks formal opened facts, committed names, main and target-effect frame parents/order, nested response scope and settlement, nullification links, zone destinations, health and terminal closure, and rejects counterfactual mutations of those facts. Separate production paths reject reversed targets before any state or trace change and cover terminal closure during commit/response.",
       "remaining": [
-        "Target-list addition, removal and redirection during windows, card-specific start/end sub-windows and full same-timing skill/card/equipment priority remain separate obligations.",
+        "For this pool see review.daqiao-liuli-target-transfer, review.wushuang-target-specification, review.wushuang-clause3-target-after and test_s0_declared_target_evidence. New skills changing target membership need their own timing and eligibility checks. For priority see review.trigger-category-order. Card-specific use boundaries are checked by the individual card duties.",
         "The historical baseline and candidate manifests remain unfrozen; this complete common-window slice does not admit the whole standard-military ruleset."
       ],
       "independent_expectations": [
@@ -4960,7 +4960,7 @@
       "note": "Real production Slash runs via use_card exercise the compiled DaQiao trigger, shared target-becoming dispatch, the generic trusted TransferCardTarget action and live CardUseLedger target entries. LiuliObservation independently derives observed targets, effects, event ordering, decisions, invocations, health, cost movement and invariants from sn=126/sn=117 and scenario inputs and rejects counterfactual mutations. Scenarios include owner-vs-user range, 空城 live prohibition and recovery, duplicate multi-target entries in both stable orders, silver-lion equipment-loss recovery during cost, foreign grant holder, decline/no-resource/no-target skips and forged/stale/double-transfer rejection.",
       "remaining": [
         "Only standard/標 流离 is covered; other Da Qiao variants and unrelated target-adding/removing skills are outside this review.",
-        "A separate specified-target timing and cross-skill same-timing priority remain under timing:trigger-order; this review covers the becoming-target window ahead of the existing target-after event.",
+        "For designation and target-after sequencing see review.wushuang-target-specification and review.wushuang-clause3-target-after. Shared priority is reviewed under timing:trigger-order.",
         "The source excerpts do not separately illustrate discarding a range-granting weapon as the cost; production validates the combined activation before moving cost and fails closed if nested effects invalidate the replacement.",
         "The historical baseline and candidate manifests remain unfrozen; this pass does not admit standard-military."
       ],
@@ -5722,7 +5722,7 @@
       "status": "pass_narrow",
       "note": "Independent test-local formulas derive every expected distance, attack-range, hand-limit, draw-count, Slash-limit and trick-distance value from the literal sn=110 definitions and basic/equipment clauses without calling the production resolver. Real RuleContext queries, static skill grants, mounts and temporary RuleEffects exercise all formulas, subject isolation, read-only evaluation and effect expiry/revocation. The oracle rejects counterfactual mutations of override-vs-add precedence, floor-before-summing, base-vs-final hand-limit categories, zero-draw precedence, denial precedence, no-limit trick override, cross-subject leakage and query mutation. Positive-versus-positive conflict/tie semantics remain the separate modifier:composition-and-conflict obligation; this review adjudicates the official key formulas and their scopes.",
       "remaining": [
-        "The complete positive-versus-positive conflict hierarchy and source-category priority are tracked by modifier:composition-and-conflict and are not claimed frozen here.",
+        "See modifier:composition-and-conflict for source priority and interactions. No selected pair has incompatible affirmative final values in the same category. Such extensions need their own adjudication.",
         "Only the selected standard/標 pool's implemented keys are represented; no unprinted future key is invented.",
         "All manifests stay candidate-not-locked and the formal admission gate remains blocked at 0/130."
       ],
@@ -5847,7 +5847,7 @@
       "status": "pass_narrow",
       "note": "Real production dispatch in the new evidence module runs a same-timing bootstrap that revokes one grant and grants another; the removed skill records no opportunity, the newly granted skill records opportunity/start/commit/complete and consumes its own OncePerTurn, and the second dispatch in the turn is empty. A separate runtime revokes a static draw modifier while an independent RuleEffect from the same grant source remains active (+1 static and +2 independent: 2->3->5, source revoke ->4, own signal ->2) and records applied/revoked through RuleEffectRecord. A lethal damage run executes the dead owner's death-time probe once, then an ordinary timing dispatch records no dead-owner opportunity or invocation. Existing independent tests cover mark cleanup provenance and independent-effect survival. The same oracle rejects counterfactual late/doomed ordering, duplicate second activation, static/independent lifetime confusion and dead-owner leakage.",
       "remaining": [
-        "National-war hidden general-card flipping, cards placed beside a general card and named dying/turn skills outside the selected standard/標 pool are not modeled and are not claimed by this evidence.",
+        "Named placements and transferred cards have a separate review.named-general-placements. Concealed generals in other modes and named dying or turn skills outside the standard/標 pool require separate review.",
         "Continuous status-like effects are represented by grant-bound static contributions and independent triggered effects by RuleEffect records; the historical illustrated category chart itself was not separately transcribed.",
         "All manifests remain candidate-not-locked; formal admission remains blocked at 0/130."
       ],
@@ -6095,6 +6095,27 @@
           "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.commit-interruption",
+      "obligation": "timing:death-and-terminal",
+      "constraint": "Win checking during physical transfer precedes the next use or response fact. Immediate victory absorbs unfinished work including the commitment notification. Otherwise a bystander death settles its consequences and the use continues.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O (immediate victory and nonterminal death), sn=112 (inserted flow), sn=117 (use and material order)",
+      "implementation": [
+        "sgs.rules.domain.cardplay:CommitCard._execute",
+        "sgs.rules.domain.cardplay:CommitAssistedCard._execute",
+        "sgs.rules.domain.interpreter:RuleInterpreter",
+        "sgs.engine.runtime:GameRuntime._run_dispatch"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_commit_interruption.py::test_victory_on_trick_move_emits_no_later_commit",
+        "tests/test_s0_commit_interruption.py::test_slash_commit_depends_on_victory_not_just_nested_death"
+      ],
+      "status": "pass_narrow",
+      "note": "Twelve trick routes and physical, converted, assisted and assisted-conversion Slash use enter the production interpreter. The tests independently check movement, suppression, frame closure and identity result. Killing a rebel instead requires the nested reward, correct owner/provider, continuing damage and material disposal. This resolves the early movement-versus-commit question in review.committed-card-main-lifecycle and review.terminal-followup-consumption.",
+      "remaining": [
+        "Generated material-free uses do not emit a physical move and have their own use-window tests."
+      ]
     }
   ],
   "open_issues": [

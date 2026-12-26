@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "6732d5b9901a9a1d561404911e799a58e62608b21665e6f2707bd583ea2b91fc",
-  "policy_digest": "eb2ca79fefb3f3398b7e88b20ab9023ac59eb7f04f942a2a1fc768303f5dac0c",
+  "policy_digest": "7f05408c31a0477c9ebda2f2b9920190a4d3f0cef31bd238128793ef04e259b7",
   "applicability": {
     "inputs": 13,
     "digest": "7f15917b07d00719c409a538388b7c83f388b25e556df11d9013c0b00222a7ca",
@@ -14,7 +14,7 @@
       "EX": 4
     }
   },
-  "review_map_digest": "6166f32a1e2fe2733818fa83c241859d158c925b58c05c042191582fd5c0c938",
+  "review_map_digest": "914d53cb9ba3c66ed9939d5f22d800ed2d83227d836706f8537aa5374a3ef6a5",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The 44 historical card obligations cover the 161 physical ids of the ordered target. The 160-card list is a separate structural cross-check. The 木牛流马 entry has candidate production and interaction evidence. Formal credit requires the separate freeze and coverage process.",
@@ -3711,10 +3711,10 @@
       "timing:trigger-order",
       "timing:turn-phases"
     ],
-    "candidate_reviews_total": 97,
+    "candidate_reviews_total": 98,
     "candidate_review_statuses": {
       "fixed_deviation": 55,
-      "pass_narrow": 42
+      "pass_narrow": 43
     },
     "blocker_counts": {}
   },
@@ -3985,7 +3985,7 @@
         "timing:dying-interruption",
         "timing:nullification-and-invalidity"
       ],
-      "candidate_review_count": 18
+      "candidate_review_count": 19
     },
     "shared-modifiers-counters": {
       "title": "Shared modifiers, counters and grant identity",
@@ -14107,7 +14107,8 @@
         ],
         "notes": [
           "The common envelope is now backed by an independent production matrix oracle across physical Slash with Evade PLAY, multi-target 南蛮入侵 with nested 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥, plus existing terminal, response and trick-plan evidence.",
-          "Rechecked equipment replacement after aa8c6d1. The simultaneous movement now precedes loss reactions. Individual equipment capabilities retain separate obligations."
+          "Rechecked equipment replacement after aa8c6d1. The simultaneous movement now precedes loss reactions. Individual equipment capabilities retain separate obligations.",
+          "A terminal result inside cards_moved retains the movement and terminates that window. It suppresses the later card_committed and card_use.opened facts as well as effects and disposal. A nonterminal death of a bystander does not suppress the remaining use."
         ],
         "blockers": []
       },
@@ -14143,7 +14144,11 @@
           "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
           "sgs.rules.domain.carduse:CardUseLedger.open_effect",
-          "sgs.engine.state:JudgePlacement"
+          "sgs.engine.state:JudgePlacement",
+          "sgs.rules.domain.cardplay:CommitCard._execute",
+          "sgs.rules.domain.cardplay:CommitAssistedCard._execute",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.engine.runtime:GameRuntime._run_dispatch"
         ],
         "remaining": []
       },
@@ -14264,14 +14269,18 @@
           "tests/test_rule_equipment_revalidation.py::test_equip_revalidates_replacement_after_commit_event",
           "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
           "tests/test_delayed_special_use.py::test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck",
-          "tests/test_delayed_special_use.py::test_transferred_lightning_keeps_placement_and_opens_a_fresh_userless_effect"
+          "tests/test_delayed_special_use.py::test_transferred_lightning_keeps_placement_and_opens_a_fresh_userless_effect",
+          "tests/test_s0_commit_interruption.py::test_victory_on_trick_move_emits_no_later_commit",
+          "tests/test_s0_commit_interruption.py::test_slash_commit_depends_on_victory_not_just_nested_death"
         ],
-        "oracle": "The new matrix oracle derives scenario expectations from the selected source rules and known scenario inputs without calling production planners: formal opened facts, committed names, target/effect order, nested response scope, nullification target links, zone destinations, health and the strict use-frame -> move -> commit -> opened -> targets -> effects -> destination -> use-close ordering. It covers physical Slash with Evade PLAY, multi-target 南蛮入侵 with a nested 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥. Counterfactual mutations reject swapped/omitted opened facts, reordered targets/effects, wrong frame parents, PLAY/USE conflation, missing nested-settlement checks, bad nullification links, wrong destinations and ledger residue; separate production tests cover reversed pre-commit rejection and terminal absorption during commit/response. The sn=117 equipment replacement oracle requires a single movement with two destinations, no state with a vacant slot, and successful nested displacement, including the different final zones at terminal absorption and ordinary death. The placement matrix rejects an early card effect or missing destination. The special use opens a later userless effect before the only Nullify opportunity, with the same material.",
+        "oracle": "The new matrix oracle derives scenario expectations from the selected source rules and known scenario inputs without calling production planners: formal opened facts, committed names, target/effect order, nested response scope, nullification target links, zone destinations, health and the strict use-frame -> move -> commit -> opened -> targets -> effects -> destination -> use-close ordering. It covers physical Slash with Evade PLAY, multi-target 南蛮入侵 with a nested 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥. Counterfactual mutations reject swapped/omitted opened facts, reordered targets/effects, wrong frame parents, PLAY/USE conflation, missing nested-settlement checks, bad nullification links, wrong destinations and ledger residue; separate production tests cover reversed pre-commit rejection and terminal absorption during commit/response. The sn=117 equipment replacement oracle requires a single movement with two destinations, no state with a vacant slot, and successful nested displacement, including the different final zones at terminal absorption and ordinary death. The placement matrix rejects an early card effect or missing destination. The special use opens a later userless effect before the only Nullify opportunity, with the same material. The independent commit-interruption checks distinguish an applied hand-to-processing transfer from its later commitment notification. The nonterminal control requires the three-card reward and continuation against the original living target.",
         "binding": {
           "production_sources": {
             "src/sgs/engine/runtime.py": "837a44e90bc107cdfe90b07b093a369170b8d738d620e27f8d852ce42f6de8f1",
             "src/sgs/engine/state.py": "d84c486073726c6f597605d0603387ceff0b060b6d0e8ebbbe03d82726d9fe7d",
+            "src/sgs/rules/domain/cardplay.py": "6e0a635098d2c0cfe3ff7c2de0ce6bf899989c57fe75be1224ae609ea80a971e",
             "src/sgs/rules/domain/carduse.py": "d104335808de8d6b7b1c5528fb0b3fa946a9b0acd075377ae1eda10bdf8e2a27",
+            "src/sgs/rules/domain/interpreter.py": "71650c8b2e98199b95daaf5252ad893e86415b84fd9cdb6a9e652d8dc67b38a6",
             "src/sgs/rules/domain/resolution.py": "2d63eaedc719b89f3392827ae909a288ffd9d937579e4987fa0c46cfd845fc23",
             "src/sgs/rules/standard_military/basic.py": "c8ad6c847464df3f04feec20d6bb21d46f76cab042bc6f193385a88928880190",
             "src/sgs/rules/standard_military/delayed.py": "1a0046ccb0a1593bf009c725fb2511220a30fba226bcb3c723f86f2ceb0a11cc",
@@ -14290,6 +14299,7 @@
             "tests/test_rule_trick_commit_revalidation.py": "ef8175717453e403741b2553f05108cbea83e3d76b84d0777d3872b38e51ad10",
             "tests/test_s0_card_use_window_evidence.py": "2ceac743f331974e4f90cc2d151b0b5414308e6a61bf63d05d193cc3cba9b262",
             "tests/test_s0_card_use_window_matrix_evidence.py": "2cd4c1b3a24133b083049df3f0a28af93edbc0a219dc2fc69cc393ed895724dc",
+            "tests/test_s0_commit_interruption.py": "67b33889a1870adf0ccb4676131c2cfee366cf399bb62f59c13763bba506e276",
             "tests/test_s0_ordinary_nullify_evidence.py": "6bdaac1fdedc84a0eb6cab15ccd4497b776686859368ab812179115e964bae00",
             "tests/test_s0_reference_gan_ning_evidence.py": "e3002da0e018d4a8163e9c11de7665fb21a84b221a03b02e6c5d3fca9241f29f",
             "tests/test_standard_military_equipment.py": "c013dad2de694d2edd229377dd97af6dba18d677f59a75bb940ee84a7f3956b9",
@@ -15026,7 +15036,8 @@
           "The engine supplies generic timing windows and content determines which authored skills declare each timing; this obligation does not merge later-version skill lists into the selected standard/標 reference content."
         ],
         "notes": [
-          "Production uses typed DEATH_TIME, DEATH_BEFORE_LEAVE and DEATH_AFTER patterns and a per-event dead-owner allowance that the trigger registry and executor both enforce. The established trace timing string for the death-after window remains 'death'."
+          "Production uses typed DEATH_TIME, DEATH_BEFORE_LEAVE and DEATH_AFTER patterns and a per-event dead-owner allowance that the trigger registry and executor both enforce. The established trace timing string for the death-after window remains 'death'.",
+          "A terminal result inside cards_moved retains the movement and terminates that window. It suppresses the later card_committed and card_use.opened facts as well as effects and disposal. A nonterminal death of a bystander does not suppress the remaining use."
         ],
         "blockers": []
       },
@@ -15048,11 +15059,21 @@
           "sgs.rules.domain.patterns:DEATH_AFTER",
           "sgs.rules.standard_military.identity:confirm_identity_death",
           "sgs.rules.standard_military.identity:settle_identity_death",
-          "sgs.rules.standard_military.observation:build_production_observation"
+          "sgs.rules.standard_military.observation:build_production_observation",
+          "sgs.rules.domain.cardplay:CommitCard._execute",
+          "sgs.rules.domain.cardplay:CommitAssistedCard._execute"
         ],
         "remaining": []
       },
       "candidate_reviews": [
+        {
+          "id": "review.commit-interruption",
+          "status": "pass_narrow",
+          "evidence_tests": [
+            "tests/test_s0_commit_interruption.py::test_victory_on_trick_move_emits_no_later_commit",
+            "tests/test_s0_commit_interruption.py::test_slash_commit_depends_on_victory_not_just_nested_death"
+          ]
+        },
         {
           "id": "review.death-terminal",
           "status": "fixed_deviation",
@@ -15144,12 +15165,15 @@
           "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
           "tests/test_s0_death_window_evidence.py::test_death_window_counterfactual_mutations_are_rejected_by_same_oracle",
           "tests/test_s0_death_window_evidence.py::test_terminal_identity_victory_runs_before_death_windows_and_cleanup",
-          "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow"
+          "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow",
+          "tests/test_s0_commit_interruption.py::test_victory_on_trick_move_emits_no_later_commit",
+          "tests/test_s0_commit_interruption.py::test_slash_commit_depends_on_victory_not_just_nested_death"
         ],
-        "oracle": "tests/test_s0_death_window_evidence.py::_death_window_violations derives stage order, dead-owner event scope, nested-event noninheritance, cleanup/reward ordering and invocation statuses without calling production helpers; the terminal tests derive suppression directly from sn=118 O plus sn=112 insertion",
+        "oracle": "tests/test_s0_death_window_evidence.py::_death_window_violations derives stage order, dead-owner event scope, nested-event noninheritance, cleanup/reward ordering and invocation statuses without calling production helpers; the terminal tests derive suppression directly from sn=118 O plus sn=112 insertion. The independent commit-interruption checks distinguish an applied hand-to-processing transfer from its later commitment notification. The nonterminal control requires the three-card reward and continuation against the original living target.",
         "binding": {
           "production_sources": {
             "src/sgs/engine/runtime.py": "837a44e90bc107cdfe90b07b093a369170b8d738d620e27f8d852ce42f6de8f1",
+            "src/sgs/rules/domain/cardplay.py": "6e0a635098d2c0cfe3ff7c2de0ce6bf899989c57fe75be1224ae609ea80a971e",
             "src/sgs/rules/domain/dying.py": "60c829b676ded56da3b2bfbc5e27637bc5069d7025bc9090e59bf7c4f09d92d1",
             "src/sgs/rules/domain/interpreter.py": "71650c8b2e98199b95daaf5252ad893e86415b84fd9cdb6a9e652d8dc67b38a6",
             "src/sgs/rules/domain/patterns.py": "8b4311e21258c8fabc15c0c2aceda50253b20ac0984cead85b2b70a9952b8c6d",
@@ -15158,6 +15182,7 @@
             "src/sgs/rules/standard_military/observation.py": "2e01975fd03568f6c467a8a674ea08a581c11616d9befd1727febbc9e912449a"
           },
           "test_sources": {
+            "tests/test_s0_commit_interruption.py": "67b33889a1870adf0ccb4676131c2cfee366cf399bb62f59c13763bba506e276",
             "tests/test_s0_death_window_evidence.py": "c00a57f2fa5c28166036525dc3be273f75c143c288e6dc8eca57a46180641b24"
           }
         }
