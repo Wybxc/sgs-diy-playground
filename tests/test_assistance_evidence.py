@@ -10,12 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from experiments.response_pairs import _variants, paired_report
+from experiments.response_pairs import ARMS, _variants, paired_comparison, paired_report
 from experiments.run_defensive_assistance import STUDY
 from sgs.contracts.choice import Selection
 from sgs.contracts.trace import DecisionRecord, EventRecord, TraceDocument
 from sgs.simulation.assistance_evidence import defensive_assistance_report
 from sgs.simulation.development_cli import main
+from sgs.simulation.trace_integrity import first_choice_difference
 from sgs.trace.serde import document_from_json
 
 ARCHIVE = Path(__file__).parents[1] / (
@@ -146,3 +147,54 @@ def test_controlled_pair_follows_alternative_helpers_without_relabeling_the_firs
     assert first["later_payment_seq"] == next_helper["commit"]["seq"]
     assert next_helper["player"] == 5 and next_helper["commit"] is not None
     assert report["comparison"]["estimates"]["rebel_to_lord"]["mean_difference"] == -2
+
+
+@pytest.mark.parametrize(
+    ("stage", "digest", "excluded", "samples"),
+    (
+        (
+            "development",
+            "f37550942c33948ba28d087cf24ddd2d487031a924298a99e57e0a15f1d53007",
+            {1227649},
+            {1227634, 1227651},
+        ),
+        (
+            "evaluation",
+            "8c5e9445d4b9f49e22311920ad0ddc5d333aef15a5032c1aae63ff30b160a660",
+            {1227808, 1227810, 1227817, 1227830, 1227835, 1227839, 1227841, 1227846, 1227849},
+            {1227808, 1227818, 1227836, 1227863},
+        ),
+    ),
+)
+def test_preregistered_assistance_archive(
+    stage: str, digest: str, excluded: set[int], samples: set[int]
+) -> None:
+    directory = ARCHIVE.parents[2] / "defensive_assistance" / stage
+    raw = (directory / "summary.json").read_bytes()
+    assert sha256(raw).hexdigest() == digest
+    report = json.loads(raw)
+    assert report["stage"] == stage and not report["admitted"]
+    assert report["plan_sha256"] == sha256(STUDY.plan.read_bytes()).hexdigest()
+    assert set(STUDY.development).isdisjoint(STUDY.evaluation)
+    seeds = STUDY.evaluation if stage == "evaluation" else STUDY.development
+    pairs = report["pairs"]
+    assert tuple(p["seed"] for p in pairs) == seeds
+    assert {p["seed"] for p in pairs if not p["included"]} == excluded
+    assert report["comparison"] == paired_comparison(STUDY, pairs)
+    for pair in pairs:
+        assert pair["included"] == all(pair[a]["status"] == "observed" for a in ARMS)
+        if pair["seed"] not in samples:
+            continue
+        documents = []
+        for arm in ARMS:
+            game = pair[arm]
+            data = gzip.decompress((directory / (game["trace_path"] + ".gz")).read_bytes())
+            assert sha256(data).hexdigest() == game["sha256"]
+            doc = document_from_json(data.decode())
+            assert doc.seed == pair["seed"] and doc.game_id == game["game_id"]
+            assert doc.schema_version == 17 and doc.scenario["provenance"] == report["provenance"]
+            assert len(doc.records) == game["records"] and len(doc.decisions) == game["decisions"]
+            observed = defensive_assistance_report(doc)
+            assert observed == {k: game[k] for k in observed}
+            documents.append(doc)
+        assert first_choice_difference(documents[0], documents[1]) == pair["first_difference"]

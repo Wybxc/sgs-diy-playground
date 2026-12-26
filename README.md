@@ -49,6 +49,8 @@ uv run python -m sgs.simulation.development_cli replay \
 
 更多用法（加载扩展、策略、指标、配对实验与决策检查）见 [实验使用指南](docs/experiments.md)。
 
+[防御协助的配对实验](experiments/results/defensive_assistance/README.md)从一局反常支付出发，提供预先约定、64 对留出结果、原始轨迹和逐步定位。
+
 ## 原创武将示例
 
 原创武将扩展可以同时发布规则定义、推荐策略，以及供其他策略理解该武将的公共认知。规则与策略分别加载、独立版本化。
