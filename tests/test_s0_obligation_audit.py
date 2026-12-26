@@ -23,6 +23,7 @@ from sgs.experiment.obligation_audit import (
 ROOT = Path(__file__).resolve().parents[1]
 S0 = ROOT / "rulesets" / "standard-military" / "s0"
 READY_IDS = {
+    "card-rule:木牛流马",
     "card-rule:乐不思蜀",
     "card-rule:兵粮寸断",
     "card-rule:闪电",
@@ -244,7 +245,7 @@ def test_audit_expands_all_131_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 131
-    assert report["summary"]["candidate_reviews_total"] == 95
+    assert report["summary"]["candidate_reviews_total"] == 96
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:

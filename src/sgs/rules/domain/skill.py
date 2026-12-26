@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Literal
 
-from sgs.contracts.ids import InvocationId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
 
 from .context import RuleContext, _DomainQueryView
 from .errors import InvocationClosedError, RuleViolation
@@ -291,7 +291,15 @@ class ReadOnlySkillContext(_DomainQueryView):
     :class:`SkillContext` opened for an actual invocation.
     """
 
-    __slots__ = ("_instance", "_owner", "_runtime", "_skill", "_state", "_view_as_context")
+    __slots__ = (
+        "_instance",
+        "_owner",
+        "_runtime",
+        "_skill",
+        "_state",
+        "_view_as_context",
+        "_view_as_hand",
+    )
 
     def __init__(
         self,
@@ -301,6 +309,7 @@ class ReadOnlySkillContext(_DomainQueryView):
         skill: SkillId,
         instance: int,
         view_as_context: ViewAsContext | None = None,
+        view_as_hand: tuple[CardId, ...] | None = None,
         runtime: Any = None,
     ) -> None:
         self._state = state
@@ -309,6 +318,7 @@ class ReadOnlySkillContext(_DomainQueryView):
         self._skill = skill
         self._instance = instance
         self._view_as_context = view_as_context
+        self._view_as_hand = view_as_hand
 
     @property
     def owner(self) -> PlayerId:

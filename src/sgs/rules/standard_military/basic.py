@@ -1030,6 +1030,7 @@ class SlashCardRule:
                 state,
                 player,
                 "play",
+                context=rules.context,
                 view_as=ViewAsContext.proactive(),
             ):
                 if (

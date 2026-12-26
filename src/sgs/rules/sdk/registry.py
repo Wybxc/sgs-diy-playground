@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent, TriggerInvocation
@@ -325,10 +325,28 @@ class RuleBook:
         hand = set(state.hand(player))
         equipment = set(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player)))
         owned_materials = hand | equipment
+        storage = () if view_as is None else view_as.storage_for(player)
+        expanded = owned_materials.union(storage)
+        ordinary = replace(view_as, _storage=None) if storage and view_as is not None else view_as
         for instance, definition in self.grants(state, player):
-            if definition.view_as is None:
+            conversion = definition.view_as_capability
+            if conversion is None:
                 continue
-            for card in definition.view_as(state, player, instance, use, view_as):
+            size = conversion.material_count
+            query = ordinary if size is None else view_as
+            for card in conversion.provider(state, player, instance, use, query):
+                if not isinstance(card, VirtualCard):
+                    raise RuleDefinitionError(f"view-as {definition.id} returned a non-VirtualCard")
+                if card.material_count is not None and size != card.material_count:
+                    raise RuleDefinitionError(f"view-as {definition.id}: undeclared material_count")
+                if size is not None:
+                    if len(card.materials) != size:
+                        raise RuleDefinitionError(
+                            f"view-as {definition.id}: expected {size} materials, "
+                            f"got {len(card.materials)}"
+                        )
+                    if card.material_count is None:
+                        card = replace(card, material_count=size)
                 if card.use != use or card.source_skill != definition.id:
                     msg = f"view-as provider for {definition.id} returned an invalid card"
                     raise RuleDefinitionError(msg)
@@ -338,7 +356,8 @@ class RuleBook:
                 if not card.materials or len(set(card.materials)) != len(card.materials):
                     msg = f"view-as {definition.id} must use non-empty unique materials"
                     raise RuleDefinitionError(msg)
-                if not all(material in owned_materials for material in card.materials):
+                allowed = owned_materials if card.material_count is None else expanded
+                if not all(material in allowed for material in card.materials):
                     msg = (
                         f"view-as {definition.id} proposed materials outside the owner's "
                         "hand or equipment zone"
@@ -366,7 +385,8 @@ class RuleBook:
                 if not card.materials or len(set(card.materials)) != len(card.materials):
                     msg = f"view-as provider {key!r} must use non-empty unique materials"
                     raise RuleDefinitionError(msg)
-                if not all(material in owned_materials for material in card.materials):
+                allowed = owned_materials if card.material_count is None else expanded
+                if not all(material in allowed for material in card.materials):
                     msg = (
                         f"view-as provider {key!r} proposed materials outside the owner's "
                         "hand or equipment zone"

@@ -217,8 +217,17 @@ class VirtualCard:
     permission: UsePermission = field(default_factory=UsePermission)
     rule_effects: tuple[UseRuleEffect, ...] = ()
     source_equipment: CardId | None = None
+    # Declared by the provider, never inferred from one chosen tuple. A
+    # variable "all hand" conversion can also happen to have two materials.
+    material_count: int | None = None
 
     def __post_init__(self) -> None:
+        if self.material_count is not None and (
+            type(self.material_count) is not int
+            or self.material_count <= 0
+            or self.material_count != len(self.materials)
+        ):
+            raise ValueError("virtual card material_count must be positive and match its materials")
         if not isinstance(self.permission, UsePermission):
             raise ValueError("virtual card permission must be a UsePermission")
         if not isinstance(self.rule_effects, tuple) or any(
@@ -316,6 +325,13 @@ class ViewAsCapability:
     """One conversion provider compiled into a skill's capability tuple."""
 
     provider: ViewAsProvider = field(repr=False)
+    material_count: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.material_count is not None and (
+            type(self.material_count) is not int or self.material_count <= 0
+        ):
+            raise ValueError("view-as material_count must be a positive integer")
 
 
 # Canonical compiled content is an ordered tuple of orthogonal capabilities.
@@ -361,11 +377,13 @@ class SkillDef:
         return tuple(item for item in self.capabilities if isinstance(item, ModifierSpec))
 
     @property
+    def view_as_capability(self) -> ViewAsCapability | None:
+        return next((c for c in self.capabilities if isinstance(c, ViewAsCapability)), None)
+
+    @property
     def view_as(self) -> ViewAsProvider | None:
-        for item in self.capabilities:
-            if isinstance(item, ViewAsCapability):
-                return item.provider
-        return None
+        capability = self.view_as_capability
+        return None if capability is None else capability.provider
 
     @property
     def active(self) -> ActiveSpec | None:

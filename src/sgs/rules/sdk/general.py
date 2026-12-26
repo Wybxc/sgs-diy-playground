@@ -116,6 +116,7 @@ class _Capability:
     target_op: TargetRuleOp | None = None
     recovery_bonus: int = 0
     reason: str = ""
+    material_count: int | None = None
 
 
 @dataclass(slots=True)
@@ -261,17 +262,23 @@ def trigger(
     return decorate
 
 
-def _view_as_capability(stable_id: SkillId | None, name: str) -> _Capability:
-    return _Capability("view_as", stable_id, name)
+def _view_as_capability(
+    stable_id: SkillId | None, name: str, material_count: int | None
+) -> _Capability:
+    if material_count is not None and (type(material_count) is not int or material_count <= 0):
+        raise ContentError(
+            f"{stable_id or name}: view-as material_count must be a positive integer"
+        )
+    return _Capability("view_as", stable_id, name, material_count=material_count)
 
 
 def view_as(
-    skill_id: str | SkillId, display_name: str
+    skill_id: str | SkillId, display_name: str, *, material_count: int | None = None
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Shorthand for a single-capability skill: propose virtual cards."""
 
     stable_id, name = _skill_identity(skill_id, display_name)
-    capability = _view_as_capability(stable_id, name)
+    capability = _view_as_capability(stable_id, name, material_count)
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
@@ -713,8 +720,11 @@ class Skill:
 
         return decorate
 
-    def view_as(self) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-        capability = _view_as_capability(None, self._display_name)
+    def view_as(
+        self, *, material_count: int | None = None
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        """Declare fixed material count to enable the owner's view_as_hand."""
+        capability = _view_as_capability(None, self._display_name, material_count)
 
         def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
             return self._attach(raw, capability)
@@ -1019,7 +1029,9 @@ def _trigger_handler(
     return handle
 
 
-def _view_provider(raw: Callable[..., Any], skill: SkillId) -> ViewAsProvider:
+def _view_provider(
+    raw: Callable[..., Any], skill: SkillId, material_count: int | None
+) -> ViewAsProvider:
     def provider(
         state: Any,
         player: PlayerId,
@@ -1033,14 +1045,28 @@ def _view_provider(raw: Callable[..., Any], skill: SkillId) -> ViewAsProvider:
             skill=skill,
             instance=instance,
             view_as_context=view_as_context,
+            view_as_hand=(
+                None
+                if material_count is None
+                else state.hand(player)
+                + (view_as_context.storage_for(player) if view_as_context is not None else ())
+            ),
         )
         actor = BoundPlayer(PlayerRef(player), binding)
         for proposed in raw(actor, use):
             if not isinstance(proposed, VirtualCard):
                 msg = f"view-as provider for {skill} returned a non-VirtualCard value"
                 raise ContentError(msg)
+            if proposed.material_count is not None and proposed.material_count != material_count:
+                raise ContentError(f"{skill}: declare material_count on the view-as provider")
+            if material_count is not None and len(proposed.materials) != material_count:
+                raise ContentError(
+                    f"{skill}: view-as expected {material_count} materials for {proposed.name}, "
+                    f"got {len(proposed.materials)}"
+                )
             yield VirtualCard(
                 name=proposed.name,
+                material_count=material_count,
                 materials=proposed.materials,
                 use=proposed.use,
                 source_skill=skill,
@@ -1336,8 +1362,8 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 raise fail("a view-as provider must accept (self: BoundPlayer, use)")
             if view is not None:
                 raise fail("only one view-as method is allowed per skill")
-            view = _view_provider(raw, skill_id)
-            capabilities.append(ViewAsCapability(view))
+            view = _view_provider(raw, skill_id, capability.material_count)
+            capabilities.append(ViewAsCapability(view, capability.material_count))
         elif part == "modifier":
             if inspect.iscoroutinefunction(raw):
                 raise fail("a modifier declaration must be synchronous")

@@ -136,6 +136,7 @@ def logical_use_offers(
             state,
             player,
             "play",
+            context=rules.context,
             view_as=ViewAsContext.proactive(),
         ):
             if virtual.name not in names:

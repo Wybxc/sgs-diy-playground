@@ -4954,9 +4954,158 @@
       }
     },
     {
+      "id": "review.wooden-ox-access-and-loss",
+      "obligation": "card-rule:木牛流马",
+      "constraint": "Permission to use fixed-count materials tracks the treasure across direct transfer, exchange and loss. It never grants general hand ownership. Loss markers and early settlement follow the specific movement.",
+      "source_locator": "bahamut-2018.3-16 sn=110、113–115、117–118、120、123、129",
+      "implementation": [
+        "sgs.engine.state:GameState.stored_under",
+        "sgs.engine.runtime:GameRuntime._mark_departures",
+        "sgs.rules.standard_military.warehouse:store_card",
+        "sgs.rules.standard_military.warehouse:storage_offers",
+        "sgs.rules.standard_military.equipment:EquipmentCardRules.exchange_equipment",
+        "sgs.rules.standard_military.capabilities:DiscardStorageOnLoss",
+        "sgs.rules.standard_military.observation:build_production_observation",
+        "sgs.rules.domain.cardplay:virtual_card_offers",
+        "sgs.rules.domain.cardplay:_validate_material_owner",
+        "sgs.rules.domain.context:RuleContext.storage_materials",
+        "sgs.rules.domain.cardrequest:_converted_offers",
+        "sgs.rules.domain.skill:ReadOnlySkillContext",
+        "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+        "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+        "sgs.rules.sdk.general:_view_provider",
+        "sgs.rules.sdk.types:ViewAsCapability",
+        "sgs.rules.standard_military.capabilities:equipment_view_as_offers",
+        "sgs.rules.standard_military.warehouse:storage_access",
+        "sgs.rules.domain.cardplay:material_supplied_by",
+        "sgs.rules.domain.cardoptions:material_view"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_wooden_ox_evidence.py::test_stored_visibility_definite_quantity_and_non_exchange_loss_match_sources",
+        "tests/test_s0_wooden_ox_evidence.py::test_storage_oracle_rejects_counterfactuals",
+        "tests/test_standard_military_warehouse.py::test_payment_consumes_one_equipment_entry_in_one_concrete_phase",
+        "tests/test_standard_military_warehouse.py::test_transfer_then_exchange_through_processing_renews_quota_and_seals_storage",
+        "tests/test_standard_military_warehouse.py::test_empty_hand_and_disabled_equipment_cannot_supply_a_storage_cost",
+        "tests/test_standard_military_warehouse.py::test_early_storage_loss_discards_only_remaining_cards_before_regular_loss",
+        "tests/test_standard_military_warehouse.py::test_nonterminal_death_clears_holder_and_discards_contents_in_early_window",
+        "tests/test_standard_military_warehouse.py::test_terminal_victory_stops_before_departure_and_keeps_storage_on_table",
+        "tests/test_standard_military_warehouse.py::test_storage_metadata_rejects_unbound_or_departing_containers_before_mutation",
+        "tests/test_standard_military_warehouse.py::test_no_transfer_to_occupied_slot_or_after_nested_loss_of_paid_equipment",
+        "tests/test_standard_military_stored_materials.py::test_stored_physical_card_uses_normal_proposal_commit_and_resolution",
+        "tests/test_standard_military_stored_materials.py::test_stored_evade_is_playable_but_never_a_hand_card_or_public_face",
+        "tests/test_standard_military_stored_materials.py::test_loss_or_suppression_of_access_rejects_stale_offers_without_consumption",
+        "tests/test_standard_military_stored_materials.py::test_whole_hand_bonus_and_empty_hand_damage_ignore_storage",
+        "tests/test_standard_military_stored_materials.py::test_assistance_never_projects_provider_storage_and_retains_material_operator",
+        "tests/test_standard_military_stored_materials.py::test_storage_cannot_pay_hand_cost_or_be_taken_from_hand",
+        "tests/test_fixed_view_as_materials.py::test_combined_container_and_stored_conversion_commits_before_remaining_loss",
+        "tests/test_fixed_view_as_materials.py::test_all_hand_conversion_excludes_storage_even_when_counts_happen_to_match",
+        "tests/test_fixed_view_as_materials.py::test_spear_selection_includes_authorized_storage_for_use_and_response",
+        "tests/test_fixed_view_as_materials.py::test_stored_conversion_rechecks_suppression_transfer_and_retained_query",
+        "tests/test_fixed_view_as_materials.py::test_invalid_declaration_is_rejected_before_play",
+        "tests/test_fixed_view_as_materials.py::test_provider_errors_identify_the_skill_before_any_payment",
+        "tests/test_fixed_view_as_materials.py::test_legacy_provider_cannot_claim_storage_by_returning_an_exact_tuple",
+        "tests/test_reference_stored_conversions.py::test_stored_proactive_conversion_preserves_face_and_executes",
+        "tests/test_reference_stored_conversions.py::test_stored_response_is_bound_to_real_grant",
+        "tests/test_reference_stored_conversions.py::test_jijiu_can_rescue_from_storage_without_losing_the_treasure",
+        "tests/test_reference_stored_conversions.py::test_hujia_requester_view_is_independent_of_helper_stored_conversion"
+      ],
+      "status": "fixed_deviation",
+      "note": "The deal fixes two owners, a treasure, a spear, two storage payments, Duel and Snatch. The source oracle derives availability across phases, both private projections and the three legal mixed-material pairs from the deal. It checks the actual provider at commitment, health after the nested response, a single nested disposal on loss and the exact final zones. Independent mutations target each fact. Separate cases exercise transfer, exchange through a holderless interval, reacquisition, invalidation before commitment, assisted conversion privacy, actual hand costs, simultaneous treasure and cargo payment, ordinary departure and terminal absorption.",
+      "remaining": [
+        "Candidate only until reference and mode freeze."
+      ],
+      "independent_expectations": [
+        {
+          "id": "OX1",
+          "statement": "Each actual hand payment spends a concrete phase and entry charge. Transfer follows payment."
+        },
+        {
+          "id": "OX2",
+          "statement": "Only the live equipped holder sees stored faces. Both observers see the counts."
+        },
+        {
+          "id": "OX3",
+          "statement": "One hand and two eligible cargo cards give three two-material pairs. The mixed payment records the actual holder."
+        },
+        {
+          "id": "OX4",
+          "statement": "A successful Duel response passes the requirement back to the card user."
+        },
+        {
+          "id": "OX5",
+          "statement": "The equipment goes to the acquiring hand. The remaining cargo is discarded independently."
+        },
+        {
+          "id": "OX6",
+          "statement": "Loss disposal is a child of the move and the replayed state closes exactly."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "OXM1",
+          "mutation": "allow a second payment before either boundary changes",
+          "violates": [
+            "OX1"
+          ]
+        },
+        {
+          "id": "OXM2",
+          "mutation": "retain the old projection after transfer or reveal it to another observer",
+          "violates": [
+            "OX2"
+          ]
+        },
+        {
+          "id": "OXM3",
+          "mutation": "omit a pair or attribute the payment to the previous holder",
+          "violates": [
+            "OX3"
+          ]
+        },
+        {
+          "id": "OXM4",
+          "mutation": "charge the wrong player with Duel damage",
+          "violates": [
+            "OX4"
+          ]
+        },
+        {
+          "id": "OXM5",
+          "mutation": "give the cargo to the acquirer or drop a committed card twice",
+          "violates": [
+            "OX5"
+          ]
+        },
+        {
+          "id": "OXM6",
+          "mutation": "detach the child movement or leave live effects or storage behind",
+          "violates": [
+            "OX6"
+          ]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_wooden_ox_evidence.py",
+        "oracle": "The deal fixes two owners, a treasure, a spear, two storage payments, Duel and Snatch. The source oracle derives availability across phases, both private projections and the three legal mixed-material pairs from the deal. It checks the actual provider at commitment, health after the nested response, a single nested disposal on loss and the exact final zones. Independent mutations target each fact. Separate cases exercise transfer, exchange through a holderless interval, reacquisition, invalidation before commitment, assisted conversion privacy, actual hand costs, simultaneous treasure and cargo payment, ordinary departure and terminal absorption.",
+        "counterfactual_witnesses": [
+          "quota",
+          "visibility",
+          "materials",
+          "duel",
+          "settlement",
+          "closure"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "Candidate review only."
+        }
+      }
+    },
+    {
       "id": "review.zhangba-two-hand-slash",
       "obligation": "card-rule:丈八蛇矛",
-      "constraint": "While 丈八蛇矛 is physically equipped by a living owner, offering two distinct owned hand cards as ordinary Slash (杀) for formal USE or PLAY requests is optional and revalidated at commitment. The shared Slash rule owns range 3, concrete play-phase use limit, Wine, responses and normal damage; Duel/area-trick PLAY responses and forced Borrow Sword uses preserve both materials without charging the Slash use limit. Equipment/judgment/foreign materials, wrong names or counts, fire/thunder-only requests, stale weapon/material/target state, dead owners and terminal closure offer or commit nothing.",
+      "constraint": "While 丈八蛇矛 is physically equipped by a living owner, offering two distinct hand materials including authorized cargo under sn=114 as ordinary Slash (杀) for formal USE or PLAY requests is optional and revalidated at commitment. The shared Slash rule owns range 3, concrete play-phase use limit, Wine, responses and normal damage; Duel/area-trick PLAY responses and forced Borrow Sword uses preserve both materials without charging the Slash use limit. Equipment/judgment/foreign materials, wrong names or counts, fire/thunder-only requests, stale weapon/material/target state, dead owners and terminal closure offer or commit nothing.",
       "source_locator": "bahamut-2018.3-16 sn=123【丈八蛇矛】；sn=117 使用/打出與實體牌；sn=121 普/火/雷【殺】；sn=118 O 即時終局",
       "implementation": [
         "sgs.rules.standard_military.capabilities:equipment_view_as_offers",
@@ -4977,12 +5126,14 @@
         "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_duel_response_records_full_materials_and_does_not_consume_slash_use",
         "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_borrow_sword_forced_use_revalidates_committed_conversion",
         "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_direct_response_offers_only_normal_slash_and_uses_hand_cards",
-        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_two_black_cards_use_shared_face_for_renwang"
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_two_black_cards_use_shared_face_for_renwang",
+        "tests/test_fixed_view_as_materials.py::test_spear_selection_includes_authorized_storage_for_use_and_response",
+        "tests/test_s0_wooden_ox_evidence.py::test_stored_visibility_definite_quantity_and_non_exchange_loss_match_sources"
       ],
       "status": "pass_narrow",
       "note": "The equipment provider contributes only material-selection offers and is registered by the standard-military session on RuleBook; CommitCard, CardRequest, use_card, SlashCardRule and action generation remain the single shared path. Real production active use, Duel PLAY, forced Borrow Sword USE, direct response name filtering, range/limit and stale/terminal negatives are checked by an independent observation oracle and counterfactual mutations.",
       "remaining": [
-        "Ruleset manifests remain candidate-not-locked and formal admission remains blocked at 0/130."
+        "Formal admission is separate from candidate review."
       ],
       "independent_expectations": [
         {
@@ -5002,17 +5153,23 @@
         {
           "id": "ZBM1",
           "mutation": "offer only one hand card, feed an equipment or foreign card, retain only one material, discard the weapon or fail to consume the Slash use limit",
-          "violates": ["ZB1"]
+          "violates": [
+            "ZB1"
+          ]
         },
         {
           "id": "ZBM2",
           "mutation": "allow fire/thunder-only or other-name requests, charge the limit for a PLAY response, lose the second material tuple entry or bypass forced-use revalidation",
-          "violates": ["ZB2"]
+          "violates": [
+            "ZB2"
+          ]
         },
         {
           "id": "ZBM3",
           "mutation": "accept a stale weapon/material/target/dead/terminal action, move cards before rejection or derive 仁王盾 color only from the first material",
-          "violates": ["ZB3"]
+          "violates": [
+            "ZB3"
+          ]
         }
       ],
       "evidence_verification": {
@@ -5026,7 +5183,7 @@
         "admission": {
           "status": "blocked",
           "formal_covered": false,
-          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+          "reason": "Candidate evidence alone cannot establish formal coverage."
         }
       }
     },

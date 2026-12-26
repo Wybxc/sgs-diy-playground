@@ -20,7 +20,7 @@ class GanNing(General):
 
     qixi_skill = Skill("奇袭", id=QIXI)
 
-    @qixi_skill.view_as()
+    @qixi_skill.view_as(material_count=1)
     def qixi(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         if use != "play":
             return ()
@@ -28,7 +28,7 @@ class GanNing(General):
         if not (self.is_play_phase() or (context is not None and context.forced)):
             return ()
         proposed: list[VirtualCard] = []
-        for card in (*self.hand, *self.equipment):
+        for card in self.view_as_cards:
             physical = self.card(card)
             if is_black(physical) and physical.name != "过河拆桥":
                 proposed.append(

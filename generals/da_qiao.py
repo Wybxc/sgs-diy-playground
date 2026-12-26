@@ -46,7 +46,7 @@ class DaQiao(General):
     guose_skill = Skill("国色", id=GUOSE)
     liuli_skill = Skill("流离", id=LIULI)
 
-    @guose_skill.view_as()
+    @guose_skill.view_as(material_count=1)
     def guose(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         if use != "play":
             return ()
@@ -54,7 +54,7 @@ class DaQiao(General):
         if not (self.is_play_phase() or (context is not None and context.forced)):
             return ()
         proposed: list[VirtualCard] = []
-        for card in (*self.hand, *self.equipment):
+        for card in self.view_as_cards:
             physical = self.card(card)
             if physical.suit == "diamond" and physical.name != "乐不思蜀":
                 proposed.append(

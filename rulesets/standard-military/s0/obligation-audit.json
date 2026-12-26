@@ -1126,6 +1126,11 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=126 吳勢力武將【甘寧】——錦帆遊俠（標）奇襲",
           "claim": "甘宁's 奇袭 changes the corresponding material selection standard for a declared 【过河拆桥】 use to one black card; unlike entries restricted to a black hand card, the source says 黑色牌 and therefore covers a black card from hand or equipment. It does not authorize conversion for 【顺手牵羊】."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=114 使用或打出时的定量材料，sn=117 材料范围，sn=123 木牛流马②。",
+          "claim": "The base hand or own-card selection is expanded only for a specified quantity. Authorized cargo can meet a hand slot. Suit, color, name, owner-specific skill conditions and use/response timing still apply."
         }
       ],
       "exceptions": [
@@ -1141,7 +1146,8 @@
         }
       ],
       "conformance_checks": [
-        "Production view-as requests revalidate the consuming request context, operation and exact material zone before and after commitment. 奇袭's real play-action space and submitted converted 【过河拆桥】 use accept black hand or equipment materials, preserve the untransformed physical card and red/other cards, and reject red or revoked-skill requests without opening a use."
+        "Production view-as requests revalidate the consuming request context, operation and exact material zone before and after commitment. 奇袭's real play-action space and submitted converted 【过河拆桥】 use accept black hand or equipment materials, preserve the untransformed physical card and red/other cards, and reject red or revoked-skill requests without opening a use.",
+        "Tests include actual stored conversion materials, source attribution and rejection after access changes. Compare interp.wooden-ox-storage-permission."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -1620,7 +1626,8 @@
         }
       ],
       "conformance_checks": [
-        "tests/test_admission.py checks the independent 160-row base and the ordered historic target. The admission loader requires an obligation for hist-i001 even while the implementation remains blocked."
+        "The identity list and deck loader bind hist-i001. A production sequence pays twice in different phases, transfers the treasure, uses a mixed pair in Duel and loses it to Snatch. The two private projections and every subsequent payment are compared with the deal and the recorded decisions.",
+        "An independent fixed-count provider pays the physical treasure and one stored material in a single move. Only the remainder is discarded on loss. All-hand and unscoped legacy providers cannot do this. The six reference conversions and an assisted response use the same authorization path."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -2580,6 +2587,11 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=117 使用牌的實體轉換與陳述使用；sn=122【樂不思蜀】；sn=115 出牌階段與延時錦囊",
           "claim": "A converted delayed trick is declared with its logical name while consuming the substituted physical diamond material; once placed in a judge zone it must retain the delayed-trick identity 乐不思蜀 for duplicate checks, table validation and later judge-phase settlement rather than reverting to the physical material's printed name."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=114 使用或打出时的定量材料，sn=117 材料范围，sn=123 木牛流马②。",
+          "claim": "The base hand or own-card selection is expanded only for a specified quantity. Authorized cargo can meet a hand slot. Suit, color, name, owner-specific skill conditions and use/response timing still apply."
         }
       ],
       "exceptions": [
@@ -2597,7 +2609,8 @@
         }
       ],
       "conformance_checks": [
-        "Real production paths cover diamond hand and diamond equipment conversion through offer generation and use_card placement, durable logical identity in the judge zone and later resolve_judge_phase judgment, duplicate-target suppression, heart/spade/club non-offer, revoked grant and a forged non-diamond conversion rejected before any state or trace mutation. The independent oracle checks every observation field and rejects counterfactual mutations."
+        "Real production paths cover diamond hand and diamond equipment conversion through offer generation and use_card placement, durable logical identity in the judge zone and later resolve_judge_phase judgment, duplicate-target suppression, heart/spade/club non-offer, revoked grant and a forged non-diamond conversion rejected before any state or trace mutation. The independent oracle checks every observation field and rejects counterfactual mutations.",
+        "Tests include actual stored conversion materials, source attribution and rejection after access changes. Compare interp.wooden-ox-storage-permission."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -3121,6 +3134,11 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=117 指定使用/打出時改變實體牌選擇標準、實體牌與對應虛擬牌、處理區；sn=121 普/火/雷【殺】牌名；sn=118 O 即時終局",
           "claim": "The material substitution applies to both formal USE and formal PLAY requests for ordinary 杀, including Duel or area-trick Slash plays and a forced Slash use, and not to requests only for 火杀, 雷杀, 闪 or another card. After commitment the shared Slash rules govern target legality, attack range 3, concrete-phase use limit, Wine and response/damage settlement; a PLAY response neither charges the Slash use limit nor consumes Wine. Both selected hand materials are committed once, and live ownership/equipment/target/terminal conditions are revalidated before movement."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=114 使用或打出时的定量材料，sn=117 材料范围，sn=123 木牛流马②。",
+          "claim": "The base hand or own-card selection is expanded only for a specified quantity. Authorized cargo can meet a hand slot. Suit, color, name, owner-specific skill conditions and use/response timing still apply."
         }
       ],
       "exceptions": [
@@ -3138,7 +3156,8 @@
         }
       ],
       "conformance_checks": [
-        "Real production runs cover equipment-use setup, the full play-action space with every two-hand pair, range 3 versus distance 4, one committed USE consuming the concrete play-phase Slash limit, Duel PLAY response retaining complete material tuples without consuming that limit, 借刀杀人 forced USE, direct normal-Slash-only response offers, stale weapon/material/target/dead/terminal rejection with zero mutation, shared black-material 仁王盾 invalidation, and counterfactual oracle mutations."
+        "Real production runs cover equipment-use setup, the full play-action space with every two-hand pair, range 3 versus distance 4, one committed USE consuming the concrete play-phase Slash limit, Duel PLAY response retaining complete material tuples without consuming that limit, 借刀杀人 forced USE, direct normal-Slash-only response offers, stale weapon/material/target/dead/terminal rejection with zero mutation, shared black-material 仁王盾 invalidation, and counterfactual oracle mutations.",
+        "Tests include actual stored conversion materials, source attribution and rejection after access changes. Compare interp.wooden-ox-storage-permission."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -5312,7 +5331,7 @@
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.engine.state:GameState.stored_under",
           "sgs.engine.runtime:GameRuntime._mark_departures",
@@ -5320,14 +5339,53 @@
           "sgs.rules.standard_military.warehouse:storage_offers",
           "sgs.rules.standard_military.equipment:EquipmentCardRules.exchange_equipment",
           "sgs.rules.standard_military.capabilities:DiscardStorageOnLoss",
-          "sgs.rules.standard_military.observation:build_production_observation"
+          "sgs.rules.standard_military.observation:build_production_observation",
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.types:ViewAsCapability",
+          "sgs.rules.standard_military.capabilities:equipment_view_as_offers",
+          "sgs.rules.standard_military.warehouse:storage_access",
+          "sgs.rules.domain.cardplay:material_supplied_by",
+          "sgs.rules.domain.cardoptions:material_view"
         ],
-        "remaining": [
-          "Integrate the card-use and response permissions, fixed-size conversion materials and authorization checks. Verify combined treasure and stored-card commitment with production oracles."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_wooden_ox_evidence.py::test_stored_visibility_definite_quantity_and_non_exchange_loss_match_sources",
+        "tests/test_s0_wooden_ox_evidence.py::test_storage_oracle_rejects_counterfactuals",
+        "tests/test_standard_military_warehouse.py::test_payment_consumes_one_equipment_entry_in_one_concrete_phase",
+        "tests/test_standard_military_warehouse.py::test_transfer_then_exchange_through_processing_renews_quota_and_seals_storage",
+        "tests/test_standard_military_warehouse.py::test_empty_hand_and_disabled_equipment_cannot_supply_a_storage_cost",
+        "tests/test_standard_military_warehouse.py::test_early_storage_loss_discards_only_remaining_cards_before_regular_loss",
+        "tests/test_standard_military_warehouse.py::test_nonterminal_death_clears_holder_and_discards_contents_in_early_window",
+        "tests/test_standard_military_warehouse.py::test_terminal_victory_stops_before_departure_and_keeps_storage_on_table",
+        "tests/test_standard_military_warehouse.py::test_storage_metadata_rejects_unbound_or_departing_containers_before_mutation",
+        "tests/test_standard_military_warehouse.py::test_no_transfer_to_occupied_slot_or_after_nested_loss_of_paid_equipment",
+        "tests/test_standard_military_stored_materials.py::test_stored_physical_card_uses_normal_proposal_commit_and_resolution",
+        "tests/test_standard_military_stored_materials.py::test_stored_evade_is_playable_but_never_a_hand_card_or_public_face",
+        "tests/test_standard_military_stored_materials.py::test_loss_or_suppression_of_access_rejects_stale_offers_without_consumption",
+        "tests/test_standard_military_stored_materials.py::test_whole_hand_bonus_and_empty_hand_damage_ignore_storage",
+        "tests/test_standard_military_stored_materials.py::test_assistance_never_projects_provider_storage_and_retains_material_operator",
+        "tests/test_standard_military_stored_materials.py::test_storage_cannot_pay_hand_cost_or_be_taken_from_hand",
+        "tests/test_fixed_view_as_materials.py::test_combined_container_and_stored_conversion_commits_before_remaining_loss",
+        "tests/test_fixed_view_as_materials.py::test_all_hand_conversion_excludes_storage_even_when_counts_happen_to_match",
+        "tests/test_fixed_view_as_materials.py::test_spear_selection_includes_authorized_storage_for_use_and_response",
+        "tests/test_fixed_view_as_materials.py::test_stored_conversion_rechecks_suppression_transfer_and_retained_query",
+        "tests/test_fixed_view_as_materials.py::test_invalid_declaration_is_rejected_before_play",
+        "tests/test_fixed_view_as_materials.py::test_provider_errors_identify_the_skill_before_any_payment",
+        "tests/test_fixed_view_as_materials.py::test_legacy_provider_cannot_claim_storage_by_returning_an_exact_tuple",
+        "tests/test_reference_stored_conversions.py::test_stored_proactive_conversion_preserves_face_and_executes",
+        "tests/test_reference_stored_conversions.py::test_stored_response_is_bound_to_real_grant",
+        "tests/test_reference_stored_conversions.py::test_jijiu_can_rescue_from_storage_without_losing_the_treasure",
+        "tests/test_reference_stored_conversions.py::test_hujia_requester_view_is_independent_of_helper_stored_conversion"
+      ],
+      "oracle": "The deal fixes two owners, a treasure, a spear, two storage payments, Duel and Snatch. The source oracle derives availability across phases, both private projections and the three legal mixed-material pairs from the deal. It checks the actual provider at commitment, health after the nested response, a single nested disposal on loss and the exact final zones. Independent mutations target each fact. Separate cases exercise transfer, exchange through a holderless interval, reacquisition, invalidation before commitment, assisted conversion privacy, actual hand costs, simultaneous treasure and cargo payment, ordinary departure and terminal absorption."
     },
     "card-rule:八卦阵": {
       "interpretation_refs": [
@@ -7191,7 +7249,10 @@
       "oracle": "Independent test-local source table derived from sn=125 standard/標 entries checks real ExtensionPackage/ContentBundle output: name, Shu faction, maximum health 4, sole skill membership, stable production identities and exact tag sets (武圣 unlocked; 张飞's 咆哮 locked). Counterfactual faction, health, missing-skill and wrong-tag mutations are rejected by the same table-driven oracle."
     },
     "skill:std-general-09:武圣": {
-      "interpretation_refs": ["interp.view-as-consuming-context"],
+      "interpretation_refs": [
+        "interp.view-as-consuming-context",
+        "interp.wooden-ox-storage-permission"
+      ],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【關羽】——美髯公（標）武聖；sn=117 專題四（宣告使用或打出時改變實體牌選擇標準）；sn=122 借刀殺人",
@@ -7199,7 +7260,8 @@
           "When the owner declares a formal USE or PLAY of a normal Slash (普【杀】), the owner may change the corresponding physical-card selection standard to one red card of theirs. It is an optional view-as conversion, not an activation that consumes an additional usage counter.",
           "The committed converted logical card is normal Slash with operation USE or PLAY, consumes exactly one owned red hand or equipment card, carries source_skill 武圣 and the concrete grant instance, and uses the shared Slash target, range, usage-limit, response and damage settlement paths.",
           "Ordinary proactive use remains restricted to the owner's available play-phase action space. A consuming effect that requests formal USE or PLAY supplies typed context (for example 借刀杀人 forcing an off-turn Slash USE or 决斗 requesting a Slash PLAY), and all legality and material movement are revalidated at the shared commit boundary.",
-          "A black material, a request limited to fire/thunder Slash rather than normal Slash, or a missing/revoked grant creates no 武圣 conversion offer; conversion creates no synthetic skill invocation or separate skill-used record."
+          "A black material, a request limited to fire/thunder Slash rather than normal Slash, or a missing/revoked grant creates no 武圣 conversion offer; conversion creates no synthetic skill invocation or separate skill-used record.",
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
         ],
         "exceptions": [],
         "notes": [
@@ -7216,16 +7278,25 @@
           "sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context",
           "sgs.rules.domain.cardplay:CommitCard",
           "sgs.rules.domain.cardrequest:request_card",
-          "sgs.rules.standard_military.usage:use_card"
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.types:ViewAsCapability"
         ],
         "remaining": []
       },
       "full_duty_tests": [
         "tests/test_s0_reference_general_evidence.py::test_wusheng_full_duty_production_paths_match_source_oracle",
         "tests/test_s0_reference_general_evidence.py::test_wusheng_scope_negatives_and_grant_revocation_stay_closed",
-        "tests/test_s0_reference_general_evidence.py::test_wusheng_oracle_rejects_counterfactual_mutations"
+        "tests/test_s0_reference_general_evidence.py::test_wusheng_oracle_rejects_counterfactual_mutations",
+        "tests/test_reference_stored_conversions.py::test_stored_proactive_conversion_preserves_face_and_executes"
       ],
-      "oracle": "Test-local WushengObservation oracle independently enforces the sn=125/117 constraints over real production runs: proactive red hand and red equipment conversions in the play-phase action space, Borrow Sword forced formal USE off-turn, Duel response PLAY, single-owned-red material, normal Slash only/one normal damage, material conservation, card_committed attribution without synthetic InvocationRecord, clean state invariants, black-material/wrong-face negatives and grant revocation. Counterfactual source, face, operation, material, trace, synthetic-use and invariant mutations each trigger a distinct oracle violation."
+      "oracle": "Test-local WushengObservation oracle independently enforces the sn=125/117 constraints over real production runs: proactive red hand and red equipment conversions in the play-phase action space, Borrow Sword forced formal USE off-turn, Duel response PLAY, single-owned-red material, normal Slash only/one normal damage, material conservation, card_committed attribution without synthetic InvocationRecord, clean state invariants, black-material/wrong-face negatives and grant revocation. Counterfactual source, face, operation, material, trace, synthetic-use and invariant mutations each trigger a distinct oracle violation. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder."
     },
     "general:std-general-10": {
       "interpretation_refs": ["interp.reference-metadata"],
@@ -7320,7 +7391,10 @@
       "oracle": "The test-local source table independently binds the sn=125 standard/標 Zhao Yun metadata to the real extension bundle: name, Shu faction, maximum health 4, sole 龙胆 membership, stable general/skill identities and empty tag set. Faction, health, missing-skill and incorrect-lock mutations are rejected by the same table."
     },
     "skill:std-general-12:龙胆": {
-      "interpretation_refs": ["interp.view-as-consuming-context"],
+      "interpretation_refs": [
+        "interp.view-as-consuming-context",
+        "interp.wooden-ox-storage-permission"
+      ],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【趙雲】——少年將軍（標）龍膽；sn=117 專題四（宣告使用或打出時改變實體牌選擇標準）；sn=121 基本牌（普/火/雷杀牌名均为杀）；sn=122 借刀殺人、決鬥",
@@ -7328,7 +7402,8 @@
           "When the owner declares a formal USE of normal Slash or PLAY of an Evade, the owner may optionally change the physical-card selection standard to one 【闪】 or 【杀】 respectively. A physical Slash material may have the normal, fire or thunder face because all three share the card name 杀; conversion never changes the logical card being used or played.",
           "Proactive conversion to normal Slash is offered only in the owner's play phase, while a consuming formal USE context such as 借刀杀人 can request an off-turn converted Slash. A converted Evade may also answer a 决斗 Slash PLAY request, and each converted material is one owned card consumed through the shared commit and settlement path.",
           "Every successful conversion carries source_skill 龙胆 and the concrete grant instance, records a virtual card_committed event with no physical source_card and the correct use/play operation, and creates no synthetic skill InvocationRecord.",
-          "Fire/thunder Slash USE requests do not accept an Evade conversion, non-Evade/non-Slash cards are not converted, declining an optional response leaves the material untouched, and a missing or revoked grant produces no conversion."
+          "Fire/thunder Slash USE requests do not accept an Evade conversion, non-Evade/non-Slash cards are not converted, declining an optional response leaves the material untouched, and a missing or revoked grant produces no conversion.",
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
         ],
         "exceptions": [],
         "notes": [
@@ -7345,16 +7420,26 @@
           "sgs.rules.domain.cardplay:CommitCard",
           "sgs.rules.domain.cardrequest:request_card",
           "sgs.rules.standard_military.usage:use_card",
-          "sgs.rules.standard_military.tricks:TrickCardRules"
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.types:ViewAsCapability"
         ],
         "remaining": []
       },
       "full_duty_tests": [
         "tests/test_s0_reference_general_evidence.py::test_longdan_full_duty_production_conversions_match_source_oracle",
         "tests/test_s0_reference_general_evidence.py::test_longdan_scope_negatives_decline_and_revocation_stay_closed",
-        "tests/test_s0_reference_general_evidence.py::test_longdan_oracle_rejects_counterfactual_mutations"
+        "tests/test_s0_reference_general_evidence.py::test_longdan_oracle_rejects_counterfactual_mutations",
+        "tests/test_reference_stored_conversions.py::test_stored_proactive_conversion_preserves_face_and_executes",
+        "tests/test_reference_stored_conversions.py::test_stored_response_is_bound_to_real_grant"
       ],
-      "oracle": "A test-local LongdanObservation oracle independently checks six real production scenarios derived from the source wording: proactive Evade-to-normal-Slash USE, Borrow Sword forced off-turn Evade-to-Slash USE, Duel Evade-to-Slash PLAY, and normal/fire/thunder physical Slash-to-Evade PLAY responses. It validates material face, logical name, USE/PLAY operation, one owned material consumed, resulting health, virtual commit provenance, absence of a synthetic invocation and clean invariants; separate production negatives cover wrong logical face, non-eligible card, optional decline, grant revocation and out-of-phase proactive offers, while counterfactual mutations hit each oracle failure code."
+      "oracle": "A test-local LongdanObservation oracle independently checks six real production scenarios derived from the source wording: proactive Evade-to-normal-Slash USE, Borrow Sword forced off-turn Evade-to-Slash USE, Duel Evade-to-Slash PLAY, and normal/fire/thunder physical Slash-to-Evade PLAY responses. It validates material face, logical name, USE/PLAY operation, one owned material consumed, resulting health, virtual commit provenance, absence of a synthetic invocation and clean invariants; separate production negatives cover wrong logical face, non-eligible card, optional decline, grant revocation and out-of-phase proactive offers, while counterfactual mutations hit each oracle failure code. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder."
     },
     "general:std-general-13": {
       "interpretation_refs": ["interp.reference-metadata"],
@@ -7604,14 +7689,18 @@
       "oracle": "The test-local source table independently checks the real standard/標 Hua Tuo bundle for name, Qun faction, maximum health 3, exact ordered skill membership 急救/青囊, stable general and skill identities, and empty tag sets. Missing-skill, wrong-health and incorrect-lock mutations are rejected by the same oracle."
     },
     "skill:std-general-23:急救": {
-      "interpretation_refs": ["interp.view-as-consuming-context"],
+      "interpretation_refs": [
+        "interp.view-as-consuming-context",
+        "interp.wooden-ox-storage-permission"
+      ],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）急救；sn=117 專題四（宣告使用時改變實體牌選擇標準）；sn=127 標準標記（你的一張紅色牌）",
         "conditions": [
           "Outside the owner's own turn, when the owner declares a formal USE of Peach, the owner may optionally change the physical-card selection standard to one red card they own. The standard/標 wording does not restrict that red card to the hand, so red hand and equipment materials are eligible.",
           "Actual production dying rescues using a red hand card for self and a red equipment card for another living role recover one health, consume the red material, preserve the virtual Peach source skill 急救 and grant instance, and create no synthetic skill InvocationRecord.",
-          "Conversion is unavailable during the owner's own turn, for PLAY requests, or for a different logical card. Black cards and physical Peach are not emitted as 急救 conversions; declining the optional conversion leaves the material untouched, and a missing or revoked grant closes the conversion."
+          "Conversion is unavailable during the owner's own turn, for PLAY requests, or for a different logical card. Black cards and physical Peach are not emitted as 急救 conversions; declining the optional conversion leaves the material untouched, and a missing or revoked grant closes the conversion.",
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
         ],
         "exceptions": [],
         "notes": [
@@ -7628,16 +7717,25 @@
           "sgs.rules.domain.cardplay:CommitCard",
           "sgs.rules.domain.cardrequest:request_card",
           "sgs.rules.standard_military.dying:resolve_basic_dying",
-          "sgs.rules.standard_military.usage:use_card"
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.types:ViewAsCapability"
         ],
         "remaining": []
       },
       "full_duty_tests": [
         "tests/test_s0_reference_general_evidence.py::test_jijiu_full_duty_dying_rescues_match_source_oracle",
         "tests/test_s0_reference_general_evidence.py::test_jijiu_scope_negatives_decline_and_revocation_stay_closed",
-        "tests/test_s0_reference_general_evidence.py::test_jijiu_oracle_rejects_counterfactual_mutations"
+        "tests/test_s0_reference_general_evidence.py::test_jijiu_oracle_rejects_counterfactual_mutations",
+        "tests/test_reference_stored_conversions.py::test_jijiu_can_rescue_from_storage_without_losing_the_treasure"
       ],
-      "oracle": "A test-local JijiuObservation oracle checks production dying settlement for self-rescue with a red hand card and other-role rescue with red equipment: rescuer/victim identity, one red owned material consumed, one-health recovery, virtual USE attribution to 急救, virtual card_committed trace without synthetic invocation, and clean invariants. Separate production negatives cover own-turn use, black/physical-Peach/other-card filtering, PLAY exclusion, optional decline and revoked grants; counterfactual mutations exercise each oracle code."
+      "oracle": "A test-local JijiuObservation oracle checks production dying settlement for self-rescue with a red hand card and other-role rescue with red equipment: rescuer/victim identity, one red owned material consumed, one-health recovery, virtual USE attribution to 急救, virtual card_committed trace without synthetic invocation, and clean invariants. Separate production negatives cover own-turn use, black/physical-Peach/other-card filtering, PLAY exclusion, optional decline and revoked grants; counterfactual mutations exercise each oracle code. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder."
     },
     "skill:std-general-23:青囊": {
       "interpretation_refs": ["interp.phase-and-draw-quota"],
@@ -8102,7 +8200,8 @@
     },
     "skill:std-general-20:国色": {
       "interpretation_refs": [
-        "interp.daqiao-guose-conversion"
+        "interp.daqiao-guose-conversion",
+        "interp.wooden-ox-storage-permission"
       ],
       "baseline": {
         "status": "confirmed",
@@ -8111,7 +8210,8 @@
           "When standard/標 大乔 holds the concrete 国色 grant and has a diamond card in hand or equipment, proactive play-phase proposals include a converted logical 乐不思蜀 use using that diamond card as its material; heart, spade and club cards produce no conversion, and a physical 乐不思蜀 is not duplicated by converting itself.",
           "Committing a converted use follows the shared use_card path: the diamond material is moved through processing, the CardUse logical name is 乐不思蜀 with 国色 as its source skill/instance, and the card is placed in the chosen legal other living target's judge zone. The judge-zone card retains logical identity 乐不思蜀 for table validation, duplicate-target suppression and later judge-phase settlement.",
           "Judging a converted 乐不思蜀 uses the ordinary Indulgence suit rule and later settles the physical diamond card to discard; revoking 国色 suppresses future converted offers, and a forged non-diamond conversion request fails before state or trace mutation.",
-          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user.",
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
         ],
         "exceptions": [
           "Only standard/標 国色 conversion is covered here; standard/標 流离 and the complete 大乔 general definition are covered by their separate obligations.",
@@ -8137,7 +8237,15 @@
           "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
           "sgs.rules.standard_military.tricks:resolve_nullification",
           "sgs.rules.domain.carduse:CardUseLedger.open_effect",
-          "sgs.engine.state:JudgePlacement"
+          "sgs.engine.state:JudgePlacement",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.types:ViewAsCapability"
         ],
         "remaining": []
       },
@@ -8145,9 +8253,10 @@
         "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_production_scenarios_match_source_oracle",
         "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_oracle_rejects_counterfactual_mutations",
         "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_reference_class_compiles_guose_and_liuli",
-        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity"
+        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
+        "tests/test_reference_stored_conversions.py::test_stored_proactive_conversion_preserves_face_and_executes"
       ],
-      "oracle": "A test-local GuoseObservation oracle derives expected converted target/material offers, committed DelayedTrickUseOutcome status, logical CardUse name/source skill, judge-zone owner, table validity, duplicate-offer suppression, later judgment name/skip/discard and forged-conversion zero-mutation rejection from the source text and scenario inputs. Real action generation, use_card, delayed placement, judge phase and table validation cover diamond hand/equipment conversions, non-diamond negatives, revoked grants and duplicate target negatives; every oracle field is mutated and rejected. Reconstruction from trace operations matches each physical transition and the final state. A response to converted Indulgence identifies the current target and no current user. Its counter identifies the real responding player."
+      "oracle": "A test-local GuoseObservation oracle derives expected converted target/material offers, committed DelayedTrickUseOutcome status, logical CardUse name/source skill, judge-zone owner, table validity, duplicate-offer suppression, later judgment name/skip/discard and forged-conversion zero-mutation rejection from the source text and scenario inputs. Real action generation, use_card, delayed placement, judge phase and table validation cover diamond hand/equipment conversions, non-diamond negatives, revoked grants and duplicate target negatives; every oracle field is mutated and rejected. Reconstruction from trace operations matches each physical transition and the final state. A response to converted Indulgence identifies the current target and no current user. Its counter identifies the real responding player. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder."
     },
     "general:std-general-20": {
       "interpretation_refs": ["interp.reference-metadata"],
@@ -8455,7 +8564,10 @@
       "oracle": "Independent package compilation checks the selected standard/標 Zhen Ji identity: name 甄姬, Wei faction, maximum health 3, ordered skill IDs standard.qingguo and standard.luoshen, exact metadata, no locked tag, and complete behavior for both declared skills. Counterfactual package metadata mutations are rejected separately."
     },
     "skill:std-general-07:倾国": {
-      "interpretation_refs": ["interp.view-as-consuming-context"],
+      "interpretation_refs": [
+        "interp.view-as-consuming-context",
+        "interp.wooden-ox-storage-permission"
+      ],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人（標）傾國",
@@ -8463,7 +8575,8 @@
           "When the owner declares a formal USE or PLAY of 【闪】, the owner may optionally change the physical-card selection standard for that logical 【闪】 to one black hand card. The material restriction is hand-only; black equipment cards are outside this standard/標 wording.",
           "A converted commitment keeps the logical name 【闪】 and the requested USE or PLAY operation, consumes exactly one owned black hand material, and records source_skill 倾国 with the concrete grant instance and virtual provenance. Red hand cards and already-physical 【闪】 are not converted.",
           "Proactive conversion is not offered as an unrelated play action: conversion requires a consuming request for 【闪】. A real Slash response, an area-trick response and a formal USE request can consume the converted Evade through CardRequest; declining, lacking a qualifying black hand card or losing the grant leaves normal physical response legality unchanged.",
-          "An actual converted commitment is recorded only at card_committed with a virtual logical card, no physical source_card and the correct operation. It creates no synthetic 倾国 InvocationRecord; the material moves through shared processing/discard paths and terminal/response settlement remains owned by the shared interpreter."
+          "An actual converted commitment is recorded only at card_committed with a virtual logical card, no physical source_card and the correct operation. It creates no synthetic 倾国 InvocationRecord; the material moves through shared processing/discard paths and terminal/response settlement remains owned by the shared interpreter.",
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
         ],
         "exceptions": [],
         "notes": [
@@ -8481,7 +8594,15 @@
           "sgs.rules.domain.cardrequest:request_card",
           "sgs.rules.standard_military.basic:BasicCardRules",
           "sgs.rules.standard_military.tricks:TrickCardRules",
-          "sgs.rules.standard_military.usage:use_card"
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.types:ViewAsCapability"
         ],
         "remaining": []
       },
@@ -8492,9 +8613,11 @@
         "tests/test_standard_military_response_conversion_rules.py::test_qingguo_leaves_red_cards_and_physical_evades_unchanged",
         "tests/test_standard_military_response_conversion_rules.py::test_qingguo_converted_evade_answers_archery_area_response",
         "tests/test_view_as_request_context.py::test_qingguo_does_not_extend_black_hand_requirement_to_equipment",
-        "tests/test_view_as_request_context.py::test_qingguo_supports_formal_use_of_evade_from_black_hand_card"
+        "tests/test_view_as_request_context.py::test_qingguo_supports_formal_use_of_evade_from_black_hand_card",
+        "tests/test_reference_stored_conversions.py::test_stored_response_is_bound_to_real_grant",
+        "tests/test_reference_stored_conversions.py::test_hujia_requester_view_is_independent_of_helper_stored_conversion"
       ],
-      "oracle": "A test-local QingguoObservation oracle independently checks four real production scenarios derived from sn=124: a black hand card answering a Slash PLAY as virtual 【闪】 (evaded, logical name/PLAY/material provenance, red hand retained, material discarded, no health loss), a red hand card remaining unconverted (damage taken), a black equipment card remaining unconverted (damage taken, equipment preserved), and a formal USE request committing a black hand card as virtual 【闪】 into processing. It verifies card_committed attribution, one material, source instance, absence of synthetic invocations and clean invariants; counterfactual mutations exercise every oracle failure code."
+      "oracle": "A test-local QingguoObservation oracle independently checks four real production scenarios derived from sn=124: a black hand card answering a Slash PLAY as virtual 【闪】 (evaded, logical name/PLAY/material provenance, red hand retained, material discarded, no health loss), a red hand card remaining unconverted (damage taken), a black equipment card remaining unconverted (damage taken, equipment preserved), and a formal USE request committing a black hand card as virtual 【闪】 into processing. It verifies card_committed attribution, one material, source instance, absence of synthetic invocations and clean invariants; counterfactual mutations exercise every oracle failure code. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder."
     },
     "skill:std-general-07:洛神": {
       "interpretation_refs": ["interp.judgment-card-retention"],
@@ -8876,7 +8999,10 @@
       "oracle": "A test-local GanNingDefinitionObservation oracle checks the real compiled bundle for name 甘宁, identity standard.gan_ning, Wu faction, male gender, maximum health 4, sole 奇袭 identity and display name with no tags, and the same sole initial skill; faction, health, tag and missing-initial-skill mutations are rejected."
     },
     "skill:std-general-16:奇袭": {
-      "interpretation_refs": ["interp.view-as-consuming-context"],
+      "interpretation_refs": [
+        "interp.view-as-consuming-context",
+        "interp.wooden-ox-storage-permission"
+      ],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【甘寧】——錦帆遊俠（標）奇襲；sn=117 聲明使用牌時改變實體牌選擇標準",
@@ -8884,7 +9010,8 @@
           "When declaring a USE of 【过河拆桥】, the owner may change that use's physical material selection standard to one black card of theirs. The selected material may be a black hand card or a black equipment-zone card because the wording is 黑色牌 rather than 黑色手牌.",
           "The actual logical card is 【过河拆桥】 with the skill/source-instance attribution, the chosen material is committed once from its zone through processing to discard, and ordinary 过河拆桥 target/无懈/area-choice resolution follows. The material's black color remains the logical card's one-material color.",
           "The conversion is optional and is not a separate active skill or usage counter. It is offered only during the owner's valid play use and only for 【过河拆桥】; a red card, another player's card, a missing/revoked grant, or a physical card not currently offered cannot be substituted.",
-          "A physical 【过河拆桥】 in hand remains an ordinary use option and is not duplicated as a view-as offer. Choosing the black hand or equipment material leaves unrelated hand, equipment and target cards untouched except through the resulting ordinary 过河拆桥 settlement."
+          "A physical 【过河拆桥】 in hand remains an ordinary use option and is not duplicated as a view-as offer. Choosing the black hand or equipment material leaves unrelated hand, equipment and target cards untouched except through the resulting ordinary 过河拆桥 settlement.",
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
         ],
         "exceptions": [
           "The selected standard/標 wording is used; 界限突破/3V3 and other labeled entries with different wording are excluded from this obligation.",
@@ -8905,7 +9032,16 @@
           "sgs.rules.standard_military.tricks:AreaTargetCardRule.plan",
           "sgs.rules.standard_military.tricks:AreaTargetCardUsePlan.resolve",
           "sgs.rules.domain.cardplay:CommitCard",
-          "sgs.rules.standard_military.usage:use_card"
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.types:ViewAsCapability"
         ],
         "remaining": []
       },
@@ -8914,9 +9050,10 @@
         "tests/test_s0_reference_gan_ning_evidence.py::test_gan_ning_definition_oracle_rejects_wrong_variant_mutations",
         "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_converted_dismantle_matches_source_oracle",
         "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_oracle_rejects_counterfactual_mutations",
-        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_rejects_red_or_unoffered_material_without_mutation"
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_rejects_red_or_unoffered_material_without_mutation",
+        "tests/test_reference_stored_conversions.py::test_stored_proactive_conversion_preserves_face_and_executes"
       ],
-      "oracle": "A test-local QixiObservation oracle checks real generated play actions and production settlement for black hand and black equipment materials converted to 【过河拆桥】: exact user/target, logical name, material, black color, source skill/instance, area-choice/discard result and closure. It verifies that red and other cards, the unrelated equipment material and a physical 【过河拆桥】 remain untouched, and that red or revoked-skill submissions fail before opening a use or mutating state/records."
+      "oracle": "A test-local QixiObservation oracle checks real generated play actions and production settlement for black hand and black equipment materials converted to 【过河拆桥】: exact user/target, logical name, material, black color, source skill/instance, area-choice/discard result and closure. It verifies that red and other cards, the unrelated equipment material and a physical 【过河拆桥】 remain untouched, and that red or revoked-skill submissions fail before opening a use or mutating state/records. The actual grant also consumes a stored material on its registered production path, preserving the logical name and material holder."
     },
     "general:std-general-21": {
       "interpretation_refs": ["interp.reference-metadata"],
@@ -9236,20 +9373,22 @@
       "interpretation_refs": [
         "interp.zhangba-two-hand-normal-slash",
         "interp.slash-phase-limit",
-        "interp.slash-printed-face-effects"
+        "interp.slash-printed-face-effects",
+        "interp.wooden-ox-storage-permission"
       ],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=123【丈八蛇矛】；sn=117 使用/打出與實體牌；sn=121 普/火/雷【殺】；sn=118 O",
         "conditions": [
-          "丈八蛇矛 is an attack-range-3 non-locked weapon. While physically equipped by its living owner, when that owner declares using or playing a normal Slash (logical name 杀), the owner may substitute two distinct physical hand cards for the ordinary physical material selection.",
+          "丈八蛇矛 is an attack-range-3 non-locked weapon. While physically equipped by its living owner, when that owner declares using or playing a normal Slash (logical name 杀), the owner may substitute two distinct eligible hand materials for the ordinary physical material selection.",
           "The two-card substitution is available for both formal USE and formal PLAY Slash requests, including Duel/area-trick Slash responses and forced Slash uses, but never for a request limited only to 火杀, 雷杀, 闪 or another card name. The produced logical card is ordinary 杀 with normal damage, and the conversion is optional alongside physical Slash offers.",
-          "After commitment, the shared Slash rule owns target legality, range 3, concrete play-phase use limit, Wine, response and damage settlement. A PLAY response does not charge the Slash use limit or consume Wine; two hand materials move once into processing and are settled to discard after use.",
-          "Before commitment the interpreter revalidates the living owner, exact equipped weapon card, both owned hand materials and the current trusted equipment provider offer; removing the weapon, moving a material, invalidating the target or closing the game rejects without moving cards or writing a new commit decision."
+          "After commitment, the shared Slash rule owns target legality, range 3, concrete play-phase use limit, Wine, response and damage settlement. A PLAY response does not charge the Slash use limit or consume Wine; two eligible materials move once into processing and are settled to discard after use.",
+          "Before commitment the interpreter revalidates the living owner, exact equipped weapon card, both currently eligible materials and the current trusted equipment provider offer; removing the weapon, moving a material, invalidating the target or closing the game rejects without moving cards or writing a new commit decision.",
+          "Apply sn=114's definite-quantity extension to the hand component of this rule. Authorized stored cards must still satisfy every face, timing and source constraint. Their hand count and ownership do not change."
         ],
         "exceptions": [
           "Only the selected standard/標 printed 丈八蛇矛 target entry is covered; differently labeled weapon variants are excluded.",
-          "Materials must be exactly two distinct hand cards of the owner; equipment-zone cards, judgment-zone cards, other players' cards and zero/one/three-card selections are rejected. Logical suit/rank/colour follows the shared multi-material virtual-card face rules."
+          "Materials must be exactly two distinct eligible hand materials including authorized storage; equipment-zone cards, judgment-zone cards, other players' cards and zero/one/three-card selections are rejected. Logical suit/rank/colour follows the shared multi-material virtual-card face rules."
         ],
         "notes": [
           "Production adds a trusted equipment view-as provider registered on RuleBook during standard-military session installation; it contributes only the two-hand material selector, while CommitCard, CardRequest, use_card, SlashCardRule and action generation remain the single shared settlement path.",
@@ -9268,7 +9407,16 @@
           "sgs.rules.standard_military.basic:SlashCardRule.plan",
           "sgs.rules.standard_military.actions:generate_play_actions",
           "sgs.rules.standard_military.equipment:EquipCardRule",
-          "sgs.rules.standard_military.play:install_standard_military_session"
+          "sgs.rules.standard_military.play:install_standard_military_session",
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.domain.cardplay:_validate_material_owner",
+          "sgs.rules.domain.context:RuleContext.storage_materials",
+          "sgs.rules.domain.cardrequest:_converted_offers",
+          "sgs.rules.domain.skill:ReadOnlySkillContext",
+          "sgs.rules.domain.player:BoundPlayer.view_as_hand",
+          "sgs.rules.sdk.registry:RuleBook._virtual_cards",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.types:ViewAsCapability"
         ],
         "remaining": []
       },
@@ -9280,9 +9428,12 @@
         "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_duel_response_records_full_materials_and_does_not_consume_slash_use",
         "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_borrow_sword_forced_use_revalidates_committed_conversion",
         "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_direct_response_offers_only_normal_slash_and_uses_hand_cards",
-        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_two_black_cards_use_shared_face_for_renwang"
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_two_black_cards_use_shared_face_for_renwang",
+        "tests/test_s0_wooden_ox_evidence.py::test_stored_visibility_definite_quantity_and_non_exchange_loss_match_sources",
+        "tests/test_s0_wooden_ox_evidence.py::test_storage_oracle_rejects_counterfactuals",
+        "tests/test_fixed_view_as_materials.py::test_spear_selection_includes_authorized_storage_for_use_and_response"
       ],
-      "oracle": "A test-local ZhangbaActiveObservation oracle derives from sn=123/sn=117/sn=121 the range 3, all C(n,2) hand-pair offers, typed view attribution, ordinary Slash logical identity, both-material movement, weapon retention, one normal damage, one concrete-phase use-limit consumption, no extra decision, closure and invariants. Real production runs verify the active USE path, Duel PLAY response tuples without Slash-limit cost, forced Borrow Sword USE, direct response name filtering, weapon/material/target/dead/terminal stale rejection and shared black-face Renwang interaction; counterfactual mutations reject each observed field."
+      "oracle": "A test-local ZhangbaActiveObservation oracle derives from sn=123/sn=117/sn=121 the range 3, all C(n,2) hand-pair offers, typed view attribution, ordinary Slash logical identity, both-material movement, weapon retention, one normal damage, one concrete-phase use-limit consumption, no extra decision, closure and invariants. Real production runs verify the active USE path, Duel PLAY response tuples without Slash-limit cost, forced Borrow Sword USE, direct response name filtering, weapon/material/target/dead/terminal stale rejection and shared black-face Renwang interaction; counterfactual mutations reject each observed field. The transfer sequence independently derives the three possible pairs from one hand card and two stored materials. Both use and response accept mixed and all-stored pairs."
     }
   }
 }

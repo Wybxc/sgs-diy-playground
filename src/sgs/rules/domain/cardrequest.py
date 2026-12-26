@@ -292,9 +292,10 @@ def _assist_label(plan: _AssistPlan) -> str:
     return f"发动【{plan.display_name}】令其他角色提供{names}"
 
 
-def _converted_offers(state: GameState, request: CardRequest, providers: Any) -> tuple[_Offer, ...]:
+def _converted_offers(ctx: RuleContext, request: CardRequest, providers: Any) -> tuple[_Offer, ...]:
+    state = ctx._engine.state
     use = _PROVIDER_ARGUMENT[request.operation]
-    owned = set(state.hand(request.player)) | set(
+    available = set(ctx.use_or_play_cards(request.player)) | set(
         state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, request.player))
     )
     offers: list[_Offer] = []
@@ -305,6 +306,7 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
         request.player,
         use,
         view_as=request.view_as_context,
+        context=ctx,
     ):
         name = getattr(candidate, "name", None)
         materials = getattr(candidate, "materials", None)
@@ -321,7 +323,7 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
             not isinstance(materials, tuple)
             or not materials
             or any(
-                isinstance(card, bool) or not isinstance(card, int) or card not in owned
+                isinstance(card, bool) or not isinstance(card, int) or card not in available
                 for card in materials
             )
             or len(set(materials)) != len(materials)
@@ -385,7 +387,7 @@ def _offers(ctx: RuleContext, request: CardRequest) -> tuple[_Offer, ...]:
     if callable(getattr(triggers, "virtual_cards", None)) or callable(
         getattr(triggers, "virtual_cards_with_context", None)
     ):
-        offers.extend(_converted_offers(state, request, triggers))
+        offers.extend(_converted_offers(ctx, request, triggers))
     return tuple(offers)
 
 

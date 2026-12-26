@@ -356,6 +356,32 @@ class BoundPlayer:
         return self._context.hand(self.id)
 
     @property
+    def view_as_hand(self) -> tuple[CardId, ...]:
+        """Hand candidates for this owner's declared fixed-size conversion only.
+
+        Extra use/play materials grant no ownership, hand count or payment
+        rights. Reading another player's pool is not a conversion operation.
+        """
+        from .skill import ReadOnlySkillContext
+
+        binding = self._context
+        binding._ensure_open()
+        if (
+            not isinstance(binding, ReadOnlySkillContext)
+            or self.id != binding.owner
+            or binding._view_as_hand is None
+        ):
+            raise RuleViolation(
+                f"{binding.skill}: view_as_hand requires the owner's view_as(material_count=...)"
+            )
+        return binding._view_as_hand
+
+    @property
+    def view_as_cards(self) -> tuple[CardId, ...]:
+        """Fixed-count candidates when the skill accepts both hand and equipment."""
+        return self.view_as_hand + self.equipment
+
+    @property
     def equipment(self) -> tuple[CardId, ...]:
         """Trusted rule-author view of this role's equipment-zone cards."""
 

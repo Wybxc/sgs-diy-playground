@@ -74,6 +74,33 @@
 
 设计背景见 [一名武将一个类](adr/0002-general-as-a-class.md)、[领域操作](adr/0003-domain-operations-and-typed-settlement.md)、[技能上下文](adr/0004-skill-context-invocation-and-authoring-direction.md)和[统一 Effect 解释器](adr/0007-unified-effect-interpreter-cutover.md)。
 
+## 固定数量的视为材料
+
+先辨认技能要用多少张实体牌。规定恰好一张或两张时，可以写 `@skill.view_as(material_count=1)` 或 `@view_as(ID, "显示名", material_count=2)`。字段必须是正整数。编译后的 `SkillDef.view_as_capability` 保留数量，提供者返回的材料数不符时，在生成候选时报告技能 ID、牌名、预期与实际数量。未迁移的 `@skill.view_as()` 保留原行为。
+
+| 规则条件 | 读取入口 | 具体含义 |
+| --- | --- | --- |
+| 所有手牌、空手、费用 | `self.hand` | 只含实际手牌。不能因当前恰有两张就声明固定为二 |
+| 固定数量的手牌材料 | `self.view_as_hand` | 实际手牌，加上本次使用或打出中可以代替手牌的材料 |
+| 固定数量的自己的牌 | `self.view_as_cards` | 在上一行基础上包括装备。仍须遵守该技能规定的牌面和选择条件 |
+
+后两个入口限当前提供者本人。运行时按本次请求和当前装备者给出候选，承诺时重新询问。装备转手、离场或失效都会改变结果。直接调用旧版 `virtual_cards(state, player, use)` 没有当前对局的授权，只能检查普通材料。规则作者无须识别仓廪，也不要将规则侧的私有集合传给策略。
+
+下面的合成例子把一张方块装备和一张方块手牌材料合为火杀。若同一次提交支付容器与其中的牌，失去装备的后续步骤只弃余牌。完整定义和制约反例见[固定数量组合测试](../tests/test_fixed_view_as_materials.py)。
+
+```python
+@pair.view_as(material_count=2)
+def convert(self: BoundPlayer, use: str) -> tuple[VirtualCard, ...]:
+    return tuple(
+        VirtualCard("火杀", (equipment, material), use)
+        for equipment in self.equipment
+        for material in self.view_as_hand
+        if self.card(equipment).suit == self.card(material).suit == "diamond"
+    )
+```
+
+装备本身提供的转化由受信提供者声明数量。策略只会收到依法可见的 `UseCardActionView` 或 `CommitCardActionView`。查看候选材料的 `zone` 与实体 ID 可以辨认使用、打出和从仓廪取用的实际路径。见[六项参考技能与请求者隐私](../tests/test_reference_stored_conversions.py)。
+
 ## 武将牌上与牌旁
 
 已有场景见[印吏生产测试](../tests/test_general_cards.py)。技能提交后，可将发动者当前的手牌放到绑定角色的武将牌上。指定 `beside=True` 改放在牌旁。调用对象指明持有者，放置来源从当前技能实例绑定。以下片段假定已经有一张合法选中的手牌 `card`，且本次发动已提交。

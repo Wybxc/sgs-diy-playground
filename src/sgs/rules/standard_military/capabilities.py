@@ -379,7 +379,6 @@ def equipment_view_as_offers(
     face resolution, material movement and lifecycle.
     """
 
-    del view_as
     if use not in ("play", "respond"):
         return ()
     owner = state.players.get(player)
@@ -392,7 +391,7 @@ def equipment_view_as_offers(
         return ()
     if weapon is None or weapon_card is None or not weapon.two_hand_normal_slash:
         return ()
-    hand = state.hand(player)
+    hand = state.hand(player) + (() if view_as is None else view_as.storage_for(player))
     if len(hand) < 2:
         return ()
     return tuple(
@@ -401,6 +400,7 @@ def equipment_view_as_offers(
             materials=materials,
             use=use,
             source_equipment=weapon_card,
+            material_count=2,
         )
         for materials in combinations(hand, 2)
     )

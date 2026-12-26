@@ -370,6 +370,7 @@ class DelayedTrickCardRule:
                 state,
                 player,
                 "play",
+                context=rules.context,
                 view_as=ViewAsContext.proactive(),
             ):
                 spec = DELAYED_TRICK_SPECS.get(virtual.name)

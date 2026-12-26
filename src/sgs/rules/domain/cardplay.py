@@ -96,6 +96,13 @@ class ViewAsContext:
     source_use: CardUseId | None = None
     source_effect: CardEffectId | None = None
     beneficiary: PlayerId | None = None
+    _storage: tuple[PlayerId, tuple[CardId, ...]] | None = field(
+        default=None, kw_only=True, repr=False, compare=False
+    )
+
+    def storage_for(self, player: PlayerId) -> tuple[CardId, ...]:
+        """Supplemental candidates, scoped to this one live query and holder."""
+        return () if self._storage is None or self._storage[0] != player else self._storage[1]
 
     def __post_init__(self) -> None:
         if not isinstance(self.operation, CardOperation):
@@ -143,6 +150,7 @@ def virtual_card_offers(
     use: str,
     *,
     view_as: ViewAsContext | None = None,
+    context: RuleContext | None = None,
 ) -> tuple[Any, ...]:
     """Query a trigger source's view-as offers with optional typed context.
 
@@ -153,12 +161,36 @@ def virtual_card_offers(
 
     contextual = getattr(source, "virtual_cards_with_context", None)
     if view_as is not None and callable(contextual):
-        return tuple(contextual(state, player, use, view_as))
-    legacy = getattr(source, "virtual_cards", None)
-    if not callable(legacy):
-        msg = "selected trigger source cannot validate converted card offers"
-        raise RuleViolation(msg)
-    return tuple(legacy(state, player, use))
+        if context is not None and (
+            context._engine.state is not state or context._engine.triggers is not source
+        ):
+            raise RuleViolation("view-as query has another runtime's material scope")
+        stored = () if context is None else context.storage_materials(player)
+        # Never trust a retained query or a caller-supplied pool. Rebind even
+        # when the holder no longer has any authorization.
+        if stored or view_as._storage is not None:
+            view_as = replace(view_as, _storage=(player, stored) if stored else None)
+        offers = tuple(contextual(state, player, use, view_as))
+    else:
+        legacy = getattr(source, "virtual_cards", None)
+        if not callable(legacy):
+            msg = "selected trigger source cannot validate converted card offers"
+            raise RuleViolation(msg)
+        stored = ()
+        offers = tuple(legacy(state, player, use))
+    if state.containers:
+        # One observed tuple cannot establish declared cardinality. Even
+        # a legacy source returning an annotated card has no storage scope.
+        for offer in offers:
+            materials = getattr(offer, "materials", ())
+            if not isinstance(materials, tuple):
+                continue  # malformed shape is rejected by the consumer
+            for card in materials:
+                if isinstance(card, int) and card in state.containers:
+                    count = getattr(offer, "material_count", None)
+                    if card not in stored or type(count) is not int or count != len(materials):
+                        raise RuleViolation("stored conversion requires a live fixed-size offer")
+    return offers
 
 
 class TrustedCommitHook:
@@ -193,7 +225,7 @@ class LogicalCard:
     and an effective name equal to that physical card's printed name. A
     converted commitment comes from one existing skill grant's view-as offer
     or one currently equipped physical card's trusted view-as offer; its
-    materials can be physical cards in the owner's hand or equipment zone.
+    materials can come from hand, equipment or authorized storage.
     ``effective_face`` records the converted card's rule-defined face. When it
     is absent, one material supplies suit/rank; multiple materials are red or
     black only when all materials share that colour and have no suit/rank;
@@ -363,6 +395,10 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None
             msg = f"unknown physical material {material!r}"
             raise RuleViolation(msg)
         zone = state.locations.get(material)
+        if zone is not None and zone.kind is ZoneKind.WAREHOUSE:
+            if material not in ctx.storage_materials(action.player):
+                raise RuleViolation(f"missing conversion access to stored material {material}")
+            continue
         if zone is None or zone.owner != action.player or zone.kind not in _OWNED_MATERIAL_ZONES:
             msg = (
                 f"material {material} for a converted card must be in player "
@@ -386,6 +422,7 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None
         action.player,
         provider_argument,
         view_as=action._view_as_context,
+        context=ctx,
     )
     accepted = next(
         (
@@ -425,9 +462,9 @@ class CommitCard(Action["CommittedCard"]):
 
     All structural checks happen at construction. Availability and execution
     re-read the live state, the skill grant and the provider's exact offer.
-    A physical commitment consumes a hand card or an authorized stored card. A converted
-    commitment needs a matching grant and materials owned in hand/equipment;
-    the same offer must be produced by the provider for this operation. A
+    A physical commitment consumes a hand card or an authorized stored card.
+    Converted commitments use a live grant or equipment provider and its exact
+    material selection. Storage requires an explicit fixed material count. A
     failed check does not move any material, write state or emit an event.
 
     ``on_commit`` is an optional synchronous commit-point observer. Ordinary

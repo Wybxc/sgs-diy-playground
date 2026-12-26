@@ -30,12 +30,12 @@ class HuaTuo(General):
     jijiu_skill = Skill("急救", id=JIJIU)
     qingnang_skill = Skill("青囊", id=QINGNANG)
 
-    @jijiu_skill.view_as()
+    @jijiu_skill.view_as(material_count=1)
     def jijiu(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         if use != "play" or self.is_current_player():
             return ()
         proposed: list[VirtualCard] = []
-        for card in (*self.hand, *self.equipment):
+        for card in self.view_as_cards:
             physical = self.card(card)
             if is_red(physical) and physical.name != "桃":
                 proposed.append(VirtualCard(name="桃", materials=(card,), use=use))

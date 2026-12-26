@@ -20,7 +20,7 @@ class GuanYu(General):
 
     wusheng_skill = Skill("武圣", id=WUSHENG)
 
-    @wusheng_skill.view_as()
+    @wusheng_skill.view_as(material_count=1)
     def wusheng(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         context = self.view_as_context
         if use == "play":
@@ -29,7 +29,7 @@ class GuanYu(General):
         elif use != "respond":
             return ()
         proposed: list[VirtualCard] = []
-        for card in (*self.hand, *self.equipment):
+        for card in self.view_as_cards:
             physical = self.card(card)
             if is_red(physical) and physical.name != "杀":
                 proposed.append(VirtualCard(name="杀", materials=(card,), use=use))

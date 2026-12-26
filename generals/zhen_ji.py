@@ -37,7 +37,7 @@ class ZhenJi(General):
     qingguo_skill = Skill("倾国", id=QINGGUO)
     luoshen_skill = Skill("洛神", id=LUOSHEN)
 
-    @qingguo_skill.view_as()
+    @qingguo_skill.view_as(material_count=1)
     def qingguo(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         context = self.view_as_context
         if use == "respond":
@@ -48,7 +48,7 @@ class ZhenJi(General):
         else:
             return ()
         proposed: list[VirtualCard] = []
-        for card in self.hand:
+        for card in self.view_as_hand:
             physical = self.card(card)
             if not is_red(physical) and physical.name != "闪":
                 proposed.append(VirtualCard(name="闪", materials=(card,), use=use))
