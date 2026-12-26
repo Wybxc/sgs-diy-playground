@@ -14,6 +14,7 @@ import pytest
 
 from experiments.response_pairs import _variants, paired_report
 from experiments.run_voluntary_loss import STUDY, observe, verify_pair
+from experiments.verify_response_pairs import verify
 from sgs.contracts.action import SelfResourceStep
 from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, TraceDocument
 from sgs.simulation.development_cli import main
@@ -193,3 +194,64 @@ def test_real_victory_with_missing_activation_evidence_stops_interpretation(
     data["baseline"]["status"] = "unavailable"
     with pytest.raises(ValueError, match="victory with unverified"):
         verify_pair(data)
+
+
+def test_archived_pairs_are_checkable_without_rerunning_games() -> None:
+    root = Path(__file__).parents[1] / "experiments/results/voluntary_loss/development"
+    report = json.loads((root / "summary.json").read_text())
+    result = verify(root, report, examples=(1228001, 1228031))
+    assert result["rows_checked"] == 64
+    assert result["raw_scope"] == "named examples"
+    assert result["records_checked"] == sum(
+        p[a]["records"]
+        for p in report["pairs"]
+        if p["seed"] in (1228001, 1228031)
+        for a in ("baseline", "planned")
+    )
+    with pytest.raises(FileNotFoundError):
+        verify(root, report)
+    with pytest.raises(ValueError, match="unknown"):
+        verify(root, report, examples=(1228001, 1228001))
+
+
+@pytest.mark.parametrize(
+    ("mutation", "message"),
+    (
+        ("order", "pair order"),
+        ("path", "trace path"),
+        ("digest", "sha256"),
+        ("measurement", "observations"),
+        ("inclusion", "pair inclusion"),
+        ("version", "policies"),
+        ("confound", "single strategy change"),
+        ("replay", "reported replay"),
+        ("count", "comparison"),
+    ),
+)
+def test_saved_report_cannot_substitute_another_trace_or_fabricate_totals(
+    mutation: str, message: str
+) -> None:
+    root = Path(__file__).parents[1] / "experiments/results/voluntary_loss/development"
+    report = json.loads((root / "summary.json").read_text())
+    first = report["pairs"][0]
+    row = first["baseline"]
+    if mutation == "order":
+        report["pairs"].reverse()
+    elif mutation == "path":
+        row["trace_path"] = "../other.trace.json"
+    elif mutation == "digest":
+        row["sha256"] = first["planned"]["sha256"]
+    elif mutation == "measurement":
+        row["metrics"]["actual_draws"] += 1
+    elif mutation == "inclusion":
+        first["included"] = 1
+    elif mutation == "version":
+        report["strategies"]["baseline"]["policy_versions_observed"] = ["unknown"]
+    elif mutation == "confound":
+        report["strategies"]["planned"]["strategy_manifest"]["switch_seat"] = 3
+    elif mutation == "replay":
+        report["replay_verification"]["variants"]["baseline"]["consistent"] = False
+    else:
+        report["comparison"]["included_pairs"] += 1
+    with pytest.raises(ValueError, match=message):
+        verify(root, report, examples=(1228001,))
