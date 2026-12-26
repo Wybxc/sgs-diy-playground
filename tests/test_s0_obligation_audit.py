@@ -150,6 +150,7 @@ READY_IDS = {
     "timing:turn-phases",
     "timing:dynamic-skill-membership",
     "timing:trigger-order",
+    "counter:grant-instance-scope",
     "counter:turn-phase-lifecycle",
     "modifier:composition-and-conflict",
     "modifier:official-keys-and-scope",
@@ -245,7 +246,7 @@ def test_audit_expands_all_131_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 131
-    assert report["summary"]["candidate_reviews_total"] == 96
+    assert report["summary"]["candidate_reviews_total"] == 97
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
@@ -642,8 +643,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
     assert report["sources"]["fallwaterhouse-2012-04-27"]["role"] == (
         "independent-historical-cross-check"
     )
-    assert report["summary"]["interpretation_records"] == {"confirmed": 78}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 78
+    assert report["summary"]["interpretation_records"] == {"confirmed": 79}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 79
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 13
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
@@ -660,6 +661,10 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
     placements = report["interpretations"]["interp.named-general-placements"]
     assert placements["status"] == "confirmed" and len(placements["cross_checks"]) == 2
     assert len(placements["distinguishing_cases"]) >= 2
+    lifetime = report["interpretations"]["interp.source-departure-unfinished-effect"]
+    assert lifetime["status"] == "confirmed"
+    assert lifetime["source_fidelity_anchor_count"] == 3
+    assert len(lifetime["distinguishing_cases"]) == 2
     active = report["interpretations"]["interp.once-per-game-active-reacquisition"]
     assert active["status"] == "confirmed"
     assert {check["kind"] for check in active["cross_checks"]} == {

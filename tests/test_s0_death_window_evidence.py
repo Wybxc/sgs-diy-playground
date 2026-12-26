@@ -350,6 +350,8 @@ def test_terminal_identity_victory_runs_before_death_windows_and_cleanup() -> No
     )
     state = runtime.state
     lord_hand_before = state.hand(P1)
+    lord_grants = tuple(state.players[P1].skills)
+    assert lord_grants
     runtime.change_health(P1, -4, reason="test setup: lord at one health")
     enter_play(runtime, P4, 1)
 
@@ -363,6 +365,7 @@ def test_terminal_identity_victory_runs_before_death_windows_and_cleanup() -> No
     assert outcome == victory and identity_victory(runtime) == victory
     assert stages == [] and nested_calls == [] and ordinary_calls == []
     assert state.hand(P1) == lord_hand_before
+    assert tuple(state.players[P1].skills) == lord_grants
     timings = [event.timing for event in _events(recorder)]
     assert DEATH_TIME_EVENT not in timings
     assert DEATH_BEFORE_LEAVE_EVENT not in timings

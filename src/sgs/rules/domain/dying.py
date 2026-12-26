@@ -272,7 +272,8 @@ async def die(
 
     Hand, equipment, judgment and cards on or beside the general leave
     in one batch. At the same
-    leave-field step, marks owned by the dead player and marks other players
+    leave-field step, held grants and their counters retire, and marks
+    owned by the dead player and marks other players
     received from activating that dead player's skills are cleared. Core
     status marks without an author-provided source remain untouched unless
     owned by the dead player. This does not decide when death is confirmed or

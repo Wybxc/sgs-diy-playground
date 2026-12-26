@@ -1944,6 +1944,126 @@
       ]
     },
     {
+      "id": "review.grant-lifetime-on-interruption",
+      "obligation": "counter:grant-instance-scope",
+      "constraint": "Separate current concrete membership, invocation history and independently scheduled effects through revocation, replacement and departure.",
+      "source_locator": "bahamut-2018.3-16 sn=110 技能、sn=112 二.2 与专题二失去技能及死亡例、sn=113 限定与觉醒、sn=115 A.6、sn=118 H/O",
+      "implementation": [
+        "sgs.engine.runtime:GameRuntime._run_leave_field",
+        "sgs.engine.runtime:GameRuntime._forget_grant",
+        "sgs.engine.runtime:GameRuntime._require_mark_source",
+        "sgs.engine.effects:SetCounterEffect",
+        "sgs.rules.domain.context:RuleContext.has_skill_grant",
+        "sgs.rules.domain.interpreter:RuleInterpreter",
+        "sgs.rules.domain.player:BoundPlayer.holds_current_grant",
+        "sgs.rules.domain.dying:die",
+        "sgs.rules.domain.damage:living_damage_source",
+        "sgs.rules.domain.damage:_apply_after_damage_recoveries",
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger.signal",
+        "sgs.rules.sdk.registry:RuleBook._collect_modifiers",
+        "sgs.rules.standard_military.loop:run_game",
+        "sgs.rules.standard_military.warehouse:storage_offers",
+        "generals.ma_chao:MaChao",
+        "generals.liu_bei:LiuBei.rende",
+        "generals.xu_chu:XuChu.luoyi"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_grant_lifetime_evidence.py::test_committed_effects_survive_disposal_of_the_source_grant",
+        "tests/test_s0_grant_lifetime_evidence.py::test_grant_lifetime_oracle_rejects_each_counterfactual",
+        "tests/test_s0_grant_lifetime_evidence.py::test_duplicate_static_grants_stack_and_only_lost_copy_stops",
+        "tests/test_s0_grant_lifetime_evidence.py::test_cardless_departure_retires_unspent_skills_without_fake_move",
+        "tests/test_grant_write_lifetime.py::test_rende_loses_its_grant_during_give_without_losing_the_committed_recovery",
+        "tests/test_grant_write_lifetime.py::test_deferred_write_rechecks_the_concrete_grant_at_execution",
+        "tests/test_grant_write_lifetime.py::test_new_invocation_of_same_grant_cannot_execute_old_write",
+        "tests/test_production_effect_budget.py::test_same_window_grant_reentry_keeps_instance_limits_and_replays_as_capped",
+        "tests/test_rule_effect_departure.py::test_interrupted_phase_closes_scopes_after_pending_work_without_fake_windows",
+        "tests/test_rule_effect_departure.py::test_one_shot_batch_belongs_to_the_same_damage_when_healing_causes_nested_damage",
+        "tests/test_rule_effect_departure.py::test_reusable_effect_is_rechecked_if_first_healing_revokes_it",
+        "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_oracle_rejects_counterfactual_mutations",
+        "tests/test_rule_damage_dead_participants.py::test_source_dying_during_before_window_still_completes_outer_damage_timings",
+        "tests/test_rule_damage_dead_participants.py::test_archery_user_killed_by_ganglie_keeps_usage_but_not_later_kill_credit",
+        "tests/test_s0_death_window_evidence.py::test_terminal_identity_victory_runs_before_death_windows_and_cleanup",
+        "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
+        "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow",
+        "tests/test_standard_military_warehouse.py::test_payment_consumes_one_equipment_entry_in_one_concrete_phase",
+        "tests/test_standard_military_warehouse.py::test_transfer_then_exchange_through_processing_renews_quota_and_seals_storage",
+        "tests/test_rule_effects.py::test_qinggang_disable_persists_through_nested_evade_skill_and_survives_source_loss",
+        "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_skill_membership_matches_source_lifecycle_oracle",
+        "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_membership_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_once_per_game_semantics.py::test_once_per_game_is_shared_by_active_and_trigger_entries_and_ignores_turn_scope",
+        "tests/test_once_per_game_semantics.py::test_once_per_game_belongs_to_concrete_grant_and_new_grant_has_fresh_quota"
+      ],
+      "status": "fixed_deviation",
+      "note": "Given grant identities, seat order and input resources, compare duplicate activation charges, static distance, attributed marks and attached-card disposal against independent expected states. Interrupted execution has two arms. Both discard source membership, keep a different holder's +1, keep an independent +2 until expiry, heal on only the first hit and close each effect once. Only live revocation keeps a player as damage source. The state patch must remove counters, marks and memberships together. Immediate victory must leave the table unchanged after the terminal boundary. Counterfactuals corrupt each lifetime observation in turn.",
+      "remaining": [
+        "Candidate evidence is scoped to the selected mode and version. The synthetic interruption is a conformance witness, not a natural sample."
+      ],
+      "independent_expectations": [
+        {
+          "id": "GL1",
+          "statement": "Membership and both counter classes retire atomically with the mark, without changing another actor's grants."
+        },
+        {
+          "id": "GL2",
+          "statement": "Both continuations complete with their original attribution. Only the living donor remains a damage source."
+        },
+        {
+          "id": "GL3",
+          "statement": "The one-shot applies exactly once. The independent +2 persists to its own deadline and expires."
+        },
+        {
+          "id": "GL4",
+          "statement": "The recipient keeps its own grant. Two static copies contribute separately."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "GLM1",
+          "mutation": "retain a grant after nonterminal departure or leave a stale usage cell",
+          "violates": [
+            "GL1"
+          ]
+        },
+        {
+          "id": "GLM2",
+          "mutation": "cancel committed steps, lose attribution, or charge a dead source",
+          "violates": [
+            "GL2"
+          ]
+        },
+        {
+          "id": "GLM3",
+          "mutation": "consume the same recovery twice or expire the bonus on interruption",
+          "violates": [
+            "GL3"
+          ]
+        },
+        {
+          "id": "GLM4",
+          "mutation": "remove the wrong copy of the skill or a surviving grant's contribution",
+          "violates": [
+            "GL4"
+          ]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_grant_lifetime_evidence.py",
+        "oracle": "Given grant identities, seat order and input resources, compare duplicate activation charges, static distance, attributed marks and attached-card disposal against independent expected states. Interrupted execution has two arms. Both discard source membership, keep a different holder's +1, keep an independent +2 until expiry, heal on only the first hit and close each effect once. Only live revocation keeps a player as damage source. The state patch must remove counters, marks and memberships together. Immediate victory must leave the table unchanged after the terminal boundary. Counterfactuals corrupt each lifetime observation in turn.",
+        "counterfactual_witnesses": [
+          "membership",
+          "damage_sources",
+          "duration",
+          "holder"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "Candidate evidence only."
+        }
+      }
+    },
+    {
       "id": "review.counter-grant-scope",
       "obligation": "counter:grant-instance-scope",
       "constraint": "Each concrete granted instance of a same-named trigger skill is a distinct skill identity. Two simultaneously held same-name grants can each receive an opportunity and charge their own turn-limit counter in the same timing, and after each commits it is independently suppressed for the rest of that turn. Revoking one grant removes that instance's future opportunities and its stored framework/author counter cells while preserving another grant's counter. Re-acquiring the same-name skill allocates a new instance with a fresh counter rather than reusing a revoked instance's state; advancing to a new turn expires the remaining active instances' turn-scoped limits independently.",
@@ -5856,14 +5976,14 @@
     }
   ],
   "open_issues": [
-    "Dead owners are excluded from shared triggers and revoked grants now clear their attributed scalar marks, but stored grants/counters remain stored and additive multi-source mark ownership is not represented.",
+    "For concrete grants, see review.grant-lifetime-on-interruption, review.counter-grant-scope, review.additive-mark-contributions and review.named-general-placements. New modes with revival or concealment would need an independent lifetime review.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence. The selected modifier inventory and conflicting effects are checked in review.modifier-conflict.",
     "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries remains open.",
-    "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
+    "The selected grant/counter scope is reviewed. Public and private strategy behavior on newly acquired abilities needs independent checks before strength experiments.",
     "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",
-    "Widely unimplemented reference content (such as 木牛流马, many general skills/weapons) remains outside this shared-path audit.",
-    "All manifests remain candidate-not-locked and formal coverage remains 0/130; nothing here admits standard-military or authorizes strength claims."
+    "木牛流马 and the reference roster now have production candidate evidence. Audit completeness of all formal bindings before any separate admission.",
+    "Candidate evidence has no formal credit. Use the live coverage gate for formal status."
   ]
 }

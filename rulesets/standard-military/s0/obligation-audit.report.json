@@ -2,11 +2,11 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "6732d5b9901a9a1d561404911e799a58e62608b21665e6f2707bd583ea2b91fc",
-  "policy_digest": "dc4a26ff0f019ede73bd4c3c59a78facac7b8f681aef2e990348193dfc0005f8",
-  "review_map_digest": "2cb320b2b0501b558c49a27df4cd0f9c8cdfaa5877ddf5e26b3a2e22837044ba",
+  "policy_digest": "0675357d043f726d8ca9b00d2d0d5845ef48ad00a552b6418c4508df7650888b",
+  "review_map_digest": "b04e6b141b9cd377e1923f8a1f5f1e13d57d4090a2f47da6529ba5a9f4aa02ad",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
-    "The 44 historical card obligations cover the 161 physical ids of the ordered target. The 160-card list is a separate structural cross-check. The 木牛流马 entry has no formal credit pending implementation and interaction review.",
+    "The 44 historical card obligations cover the 161 physical ids of the ordered target. The 160-card list is a separate structural cross-check. The 木牛流马 entry has candidate production and interaction evidence. Formal credit requires the separate freeze and coverage process.",
     "The 25-general reference roster and lord-skill applicability are resolved, and general selection is a recorded scope decision under interp.identity-mode rather than a standalone obligation; catalog-wide freeze still awaits 木牛流马 and the remaining non-ready obligations."
   ],
   "sources": {
@@ -3351,6 +3351,57 @@
         "A set-to-zero draw modifier yields 0 even with a higher-layer +2, while a nonzero set is rejected; Slash addition 2 is overridden by unlimited, and an active prohibition returns 0 before either."
       ]
     },
+    "interp.source-departure-unfinished-effect": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 专题二，失去武将技能、装备技能与角色死亡的示例",
+          "claim": "A committed effect can finish after interruption. Separate held capabilities from already established continuous effects, delayed instructions and immediate operations that still have executable steps."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H、O.1–4，sn=110 技能",
+          "claim": "Death can end the game before cleanup. Otherwise the deceased participates only in its specified windows. Departure retires its general, ending grant membership. Later damage has no living source when the actor has already died."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 专题二，失去技能的裸衣例与失去装备的青釭剑例",
+          "result": "corroborates",
+          "detail": "A registered damage adjustment can still apply after skill loss, and an established suppression can outlast loss of its issuing equipment."
+        },
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 专题二，死亡的乱武、业炎与青釭剑例",
+          "result": "corroborates",
+          "detail": "Death removes a static restriction but remaining damage can still be dealt without a living source and an established suppression can remain."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H、O 与 sn=110 角色技能",
+          "result": "corroborates",
+          "detail": "Post-damage windows continue after nonterminal death. Return of the general retires held grants, after the last permitted death windows. A same-name status copy on another actor remains independent."
+        }
+      ],
+      "source_fidelity_anchor_count": 3,
+      "exceptions": [
+        "No additional post-terminal steps. Keeping the original skill and effect identifiers in history does not preserve a live source. Preconditions for later operations are rechecked independently. No resurrection, concealment or other modes are inferred."
+      ],
+      "conformance_checks": [
+        "Compare two accepted continuations with the same mark, counter, target modifier and one-shot recovery. Reconstruct the exact departure patch, subsequent incoming damage facts, healing source and expiry. Check immediate terminal absorption separately."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "After loss while alive the two later damage facts name the donor. After nonterminal death neither has a living damage source. Both recover once and preserve the target's own copy and ongoing bonus until its declared end.",
+        "Ordinary departure with no cards still retires all grant cells, with no fabricated movement. An immediate identity victory leaves the deceased's grants and cards in place."
+      ]
+    },
     "interp.dynamic-skill-membership-lifecycle": {
       "status": "confirmed",
       "basis": [
@@ -3396,39 +3447,36 @@
   "summary": {
     "total": 131,
     "readiness": {
-      "blocked_source": 1,
-      "ready_for_freeze": 130
+      "ready_for_freeze": 131
     },
     "source_status": {
-      "confirmed": 130,
-      "partial": 1
+      "confirmed": 131
     },
     "production_status": {
-      "complete": 130,
-      "partial": 1
+      "complete": 131
     },
-    "spec_complete": 130,
+    "spec_complete": 131,
     "interpretation_status": {
       "confirmed": 131
     },
     "interpretation_records": {
-      "confirmed": 78
+      "confirmed": 79
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 2,
-      "section_cross_reference": 74,
+      "section_cross_reference": 75,
       "version_comparison": 11,
-      "worked_example": 30
+      "worked_example": 32
     },
     "interpretation_cross_check_results": {
       "clarifies": 11,
-      "corroborates": 97,
+      "corroborates": 100,
       "version_difference_excluded": 9
     },
-    "interpretations_with_source_fidelity_anchor": 78,
+    "interpretations_with_source_fidelity_anchor": 79,
     "interpretations_with_independent_source_cross_check": 13,
-    "production_complete": 130,
-    "full_duty_evidence_entries": 130,
+    "production_complete": 131,
+    "full_duty_evidence_entries": 131,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:丈八蛇矛",
@@ -3474,6 +3522,7 @@
       "card-rule:顺手牵羊",
       "card-rule:骅骝",
       "card-rule:麒麟弓",
+      "counter:grant-instance-scope",
       "counter:turn-phase-lifecycle",
       "general:std-general-01",
       "general:std-general-02",
@@ -3561,18 +3610,12 @@
       "timing:trigger-order",
       "timing:turn-phases"
     ],
-    "candidate_reviews_total": 96,
+    "candidate_reviews_total": 97,
     "candidate_review_statuses": {
-      "fixed_deviation": 54,
+      "fixed_deviation": 55,
       "pass_narrow": 42
     },
-    "blocker_counts": {
-      "evidence:no_full_duty_tests": 1,
-      "evidence:no_independent_oracle": 1,
-      "production:partial": 1,
-      "source:partial": 1,
-      "spec_incomplete": 1
-    }
+    "blocker_counts": {}
   },
   "by_kind": {
     "card": {
@@ -3584,8 +3627,7 @@
     "counter": {
       "total": 2,
       "readiness": {
-        "blocked_source": 1,
-        "ready_for_freeze": 1
+        "ready_for_freeze": 2
       }
     },
     "general": {
@@ -3851,15 +3893,15 @@
       ],
       "total": 4,
       "readiness": {
-        "blocked_source": 1,
-        "ready_for_freeze": 3
+        "ready_for_freeze": 4
       },
       "ready_obligations": [
+        "counter:grant-instance-scope",
         "counter:turn-phase-lifecycle",
         "modifier:composition-and-conflict",
         "modifier:official-keys-and-scope"
       ],
-      "candidate_review_count": 15
+      "candidate_review_count": 16
     }
   },
   "cross_cutting_reviews": {
@@ -5264,7 +5306,7 @@
         "oracle": "A test-local CixiongObservation oracle derived from the source branches checks real production scenarios: multi/only-draw target option labels, target vs owner decision order, chosen branch, exact hand counts after discard/owner draw, target health, draw event, extra discard card, decline/no-trigger absence of prompt, all decisions accepted and invariants; counterfactual handless-option, hand-count and rejected-decision mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/rules/standard_military/basic.py": "ce3b4373afc38d9a3f3802010ed58f871733446f05ae993946caff91f6b9a4f8",
             "src/sgs/rules/standard_military/equipment.py": "4924ebb4e48e401bf88cdb4ed5ce8e78f48bf04c8286cbfca10d12648f0e5ecf",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65"
@@ -5760,7 +5802,7 @@
         "oracle": "A QinggangObservation oracle derived from the target-armor disable and milestone clauses checks real production runs for damage/status/health/nature, armor retention, no armor-offer decisions, closure and invariants; counterfactual armor status/damage/health/retention/decision/closure mutations are rejected, and separate production runs verify end on Evade and turn/flow boundaries.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/rules/standard_military/basic.py": "ce3b4373afc38d9a3f3802010ed58f871733446f05ae993946caff91f6b9a4f8",
             "src/sgs/rules/standard_military/capabilities.py": "67d754d35694f1ecb5608e7def257468db61fd29af1afe2a078ff16b5b6eb6dd",
             "src/sgs/rules/standard_military/play.py": "54de543d9fb1d23af42ba9c8e721c025de652e5b16c9456020fe77ca334eb371"
@@ -7011,7 +7053,7 @@
         "oracle": "A test-local SilverLionObservation oracle derived from the cap and delimited loss-recovery clauses checks requested vs finalized damage, health, armor retention/destination, area choice and closure across wine+Guding and Dismantle runs; counterfactual cap, recovery, movement and invariants mutations are rejected. An independent loss oracle reconstructs the pre-move equipment slot from state operations and changes armor validity during the move in both directions. Only prior validity schedules a single recovery, regardless of accumulation. Production death and replacement tests distinguish departure from living loss.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/rules/standard_military/capabilities.py": "67d754d35694f1ecb5608e7def257468db61fd29af1afe2a078ff16b5b6eb6dd",
             "src/sgs/rules/standard_military/observation.py": "b30dc3fc2ddb364916e8f88396f4383e23bed500f399470ad20e8b174192c18e",
             "src/sgs/rules/standard_military/play.py": "54de543d9fb1d23af42ba9c8e721c025de652e5b16c9456020fe77ca334eb371"
@@ -7856,7 +7898,7 @@
         "oracle": "The deal fixes two owners, a treasure, a spear, two storage payments, Duel and Snatch. The source oracle derives availability across phases, both private projections and the three legal mixed-material pairs from the deal. It checks the actual provider at commitment, health after the nested response, a single nested disposal on loss and the exact final zones. Independent mutations target each fact. Separate cases exercise transfer, exchange through a holderless interval, reacquisition, invalidation before commitment, assisted conversion privacy, actual hand costs, simultaneous treasure and cargo payment, ordinary departure and terminal absorption.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/engine/state.py": "1e67ad49da9a45003843cac4ad9e0071e1b1c3d244fa5c619ebac8a01ebcf03b",
             "src/sgs/rules/domain/cardoptions.py": "61e41f2aecbe7d46404d4416b6312559362b835d4238207c4e9cf3e48f1e4a40",
             "src/sgs/rules/domain/cardplay.py": "b446627d202844d62e99f9384b76e2135dddd12c9b30f04b3fe4758164a7878f",
@@ -9426,7 +9468,7 @@
         "binding": {
           "production_sources": {
             "generals/liu_bei.py": "00d5c315afe7762f4df0b516e93ec50543fcf3638013c74a13a8eeef69c5db79",
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/context.py": "95296810c16a3b927e9a5c3235db397931b83f265a603995d9487a0b4dbe4c9d",
             "src/sgs/rules/domain/interpreter.py": "6d46c803c91eac366ba44dbfdcce05e0185a27fc4250ab711d2460b5093796a0",
@@ -11319,7 +11361,7 @@
           "production_sources": {
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
             "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
-            "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
+            "src/sgs/rules/domain/dying.py": "60c829b676ded56da3b2bfbc5e27637bc5069d7025bc9090e59bf7c4f09d92d1",
             "src/sgs/rules/sdk/general.py": "cdc8c1a6f0ecb556a9dd76d238fc9af745ab282e803e55c9a3be0a39c6529c06",
             "src/sgs/rules/standard_military/actions.py": "6cbb469461997e9638dd11a7bf67800ea23b865d90079b437ee52b20978a4b9a"
           },
@@ -12267,7 +12309,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/sdk/registry.py": "094451509ea2cefb310ff10480679870bf84901f320242ff4f144faaaf662b54",
@@ -12491,7 +12533,7 @@
         "binding": {
           "production_sources": {
             "generals/hua_tuo.py": "727c97d0633cfd9fb77a7a2fc6cf29966134a70656c5ed575fe3fb255dc80a25",
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/rules/sdk/general.py": "cdc8c1a6f0ecb556a9dd76d238fc9af745ab282e803e55c9a3be0a39c6529c06",
             "src/sgs/rules/standard_military/actions.py": "6cbb469461997e9638dd11a7bf67800ea23b865d90079b437ee52b20978a4b9a"
           },
@@ -13979,7 +14021,7 @@
         "oracle": "The new matrix oracle derives scenario expectations from the selected source rules and known scenario inputs without calling production planners: formal opened facts, committed names, target/effect order, nested response scope, nullification target links, zone destinations, health and the strict use-frame -> move -> commit -> opened -> targets -> effects -> destination -> use-close ordering. It covers physical Slash with Evade PLAY, multi-target 南蛮入侵 with a nested 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥. Counterfactual mutations reject swapped/omitted opened facts, reordered targets/effects, wrong frame parents, PLAY/USE conflation, missing nested-settlement checks, bad nullification links, wrong destinations and ledger residue; separate production tests cover reversed pre-commit rejection and terminal absorption during commit/response. The sn=117 equipment replacement oracle requires a single movement with two destinations, no state with a vacant slot, and successful nested displacement, including the different final zones at terminal absorption and ordinary death. The placement matrix rejects an early card effect or missing destination. The special use opens a later userless effect before the only Nullify opportunity, with the same material.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/engine/state.py": "1e67ad49da9a45003843cac4ad9e0071e1b1c3d244fa5c619ebac8a01ebcf03b",
             "src/sgs/rules/domain/carduse.py": "b8f3fb79f907d3f877fed6cbac8e295397ed2fc411bf07d0b68a351684a2226e",
             "src/sgs/rules/domain/resolution.py": "2d63eaedc719b89f3392827ae909a288ffd9d937579e4987fa0c46cfd845fc23",
@@ -14223,7 +14265,7 @@
         "oracle": "An independent same-timing oracle derives the expected actor-cycle blocks, non-increasing per-character priority order, tied-player choices and one-run-per-declaration rule from sn=112 and the GLTJK 3.0 cross-check; it consumes only production decision/invocation trace facts and never calls RuleBook or runtime ordering helpers. The same oracle rejects mutations that lower a priority before a higher one, ignore a recorded tie selection, cross characters, or repeat a declaration; production tests drive real RuleBook.collect_with_runtime/_run_dispatch with two-actor, optional-decline, locked-tag and newly-granted cases.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/rules/domain/cardrequest.py": "5a6586a7b040d2824e8b4105b78ea183cdac50fbd0d457feb99b71ed26fdb27d",
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
             "src/sgs/rules/sdk/registry.py": "094451509ea2cefb310ff10480679870bf84901f320242ff4f144faaaf662b54",
@@ -14347,8 +14389,8 @@
         "oracle": "tests/test_s0_dynamic_membership_lifecycle_evidence.py derives same-timing grant/revoke membership, one-time turn-limit re-entry, static-versus-independent lifetime values, mark/effect provenance and dead-owner ordinary exclusion from sn=112 and sn=118 O without calling RuleBook.collect or RuleEffectLedger; it drives real dispatch/grant/revoke/damage/death/effect-signal paths and rejects counterfactual mutations. Existing independent oracle modules cover exact mark cleanup, acquired-skill membership, death-window scope and source-loss survival.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
-            "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
+            "src/sgs/rules/domain/dying.py": "60c829b676ded56da3b2bfbc5e27637bc5069d7025bc9090e59bf7c4f09d92d1",
             "src/sgs/rules/domain/ruleeffects.py": "595061d640f8073fad43869d9d588bb1f08f8cabee4651b9a224be65ba676ee6",
             "src/sgs/rules/sdk/registry.py": "094451509ea2cefb310ff10480679870bf84901f320242ff4f144faaaf662b54"
           },
@@ -14356,7 +14398,7 @@
             "tests/test_dynamic_skill_lifecycle.py": "a994d8d8c5db84537a57c11ad1f85dba1773683363927d3634519d4f5c67b92b",
             "tests/test_rule_effects.py": "61bffbfbb50ae6b8ae1c81d591a747efca3e32139a204129c8dae0cc64022cb3",
             "tests/test_s0_acquired_skill_timing_evidence.py": "950c574e0702f6586074b4cf1830d580185fba3792a5bffc4ec9fc8e4181ce53",
-            "tests/test_s0_death_window_evidence.py": "ceaef54c10661cfd595011c3abdd45a148ab54ed8aa05e9c6abb192eb3427f4b",
+            "tests/test_s0_death_window_evidence.py": "c00a57f2fa5c28166036525dc3be273f75c143c288e6dc8eca57a46180641b24",
             "tests/test_s0_dynamic_membership_lifecycle_evidence.py": "8b7748a23ffc7f9f15c29cfd7b10d8fcb7273589b6dbe76ffd6990d36bea1cea",
             "tests/test_s0_grant_mark_cleanup_evidence.py": "738536d7d2a5616118101d5259c880f89f8740489fe0983e5d65712626a15fce",
             "tests/test_s0_mark_departure_evidence.py": "b31d7c2642869e2252f0c9b2eb87e699cae3652aa566990fe83c5f9ac959ef70"
@@ -14661,7 +14703,7 @@
             "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/cardrequest.py": "5a6586a7b040d2824e8b4105b78ea183cdac50fbd0d457feb99b71ed26fdb27d",
             "src/sgs/rules/domain/damage.py": "bd940842b6b1f275357463ca814c8bf69ea9dcfbe04ba0aa62eb7ffa02d6e92f",
-            "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
+            "src/sgs/rules/domain/dying.py": "60c829b676ded56da3b2bfbc5e27637bc5069d7025bc9090e59bf7c4f09d92d1",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/standard_military/dying.py": "1cf7c1ae10a73441e8c2d0fc7dd37c93e5bc59d9441a6d66a9d425c76033c9dc",
             "src/sgs/rules/standard_military/observation.py": "b30dc3fc2ddb364916e8f88396f4383e23bed500f399470ad20e8b174192c18e"
@@ -14832,8 +14874,8 @@
         "oracle": "tests/test_s0_death_window_evidence.py::_death_window_violations derives stage order, dead-owner event scope, nested-event noninheritance, cleanup/reward ordering and invocation statuses without calling production helpers; the terminal tests derive suppression directly from sn=118 O plus sn=112 insertion",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
-            "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
+            "src/sgs/rules/domain/dying.py": "60c829b676ded56da3b2bfbc5e27637bc5069d7025bc9090e59bf7c4f09d92d1",
             "src/sgs/rules/domain/interpreter.py": "6d46c803c91eac366ba44dbfdcce05e0185a27fc4250ab711d2460b5093796a0",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/sdk/registry.py": "094451509ea2cefb310ff10480679870bf84901f320242ff4f144faaaf662b54",
@@ -14841,7 +14883,7 @@
             "src/sgs/rules/standard_military/observation.py": "b30dc3fc2ddb364916e8f88396f4383e23bed500f399470ad20e8b174192c18e"
           },
           "test_sources": {
-            "tests/test_s0_death_window_evidence.py": "ceaef54c10661cfd595011c3abdd45a148ab54ed8aa05e9c6abb192eb3427f4b"
+            "tests/test_s0_death_window_evidence.py": "c00a57f2fa5c28166036525dc3be273f75c143c288e6dc8eca57a46180641b24"
           }
         }
       },
@@ -15408,41 +15450,83 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=110「技能」、sn=112 专题二、sn=113「限定技／覺醒技」、sn=118（同名技能实例、整局限次、失去技能/死亡时的效果类别）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=110 技能、sn=112 二.2 与专题二失去技能及死亡例、sn=113 限定与觉醒、sn=115 A.6、sn=118 H/O",
         "conditions": [
           "Same-name skill grants are distinct by player and concrete grant instance; revoking one does not consume or reset another.",
           "Counters, marks and modifier contributions bind to their concrete grant instance and survive until their own declared scope/reset.",
-          "On loss, discard only the cards placed on the owner's general by this instance. At departure, remove all cards on and beside the departed holder together with held cards and marks and the departed actor's mark contributions elsewhere."
+          "On loss, discard only the cards placed on the owner's general by this instance. At departure, remove all cards on and beside the departed holder together with held cards and marks and the departed actor's mark contributions elsewhere.",
+          "Grant-owned author writes cannot be saved for a different invocation, charged to another holder, recreate lost cells or refund framework usage.",
+          "At nonterminal departure retire the grants, author counters and usage metadata of the departed holder. Keep the surviving holder's own grants and the committed independent effects. The next operation uses a live source if one remains.",
+          "For concrete storage equipment a new equipment entry has its own activation budget. A simultaneous duplicate static grant supplies a separate contribution."
         ],
         "exceptions": [
-          "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears."
+          "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears.",
+          "Death-time and before-leaving windows precede retirement. Immediate game termination absorbs departure. Independent marks and effects keep their own declared cleanup rules."
         ],
         "notes": [
-          "Concrete-grant framework/author counter cells and per-source additive marks are cleaned on revocation; additive/overwrite semantics and departed-source cleanup are covered by review.counter-grant-scope, review.grant-mark-cleanup and review.additive-mark-contributions. Play-only activated skills have an idle-point timing and follow the same grant rule. See review.named-general-placements for on/beside cards and simultaneous departure. Delayed and continuing effect lifetimes still need full verification."
+          "Attribution history is not active membership. Cleanup occurs in the departure change before movement listeners. Concrete expiry or earlier revocation on a living actor retires only the named instances.",
+          "Numeric contributions from two held status grants are independent. Dynamic use limits follow their own declared scopes. Separate physical equipment entries renew only the abilities they supply.",
+          "The online text has worked examples but no visible summary diagram. The examples and flow sections directly distinguish the cases used here. No unseen diagram was inferred."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "interpretation_refs": [
         "interp.once-per-game-trigger-grant",
         "interp.once-per-game-active-reacquisition",
         "interp.skill-grant-mark-cleanup",
-        "interp.named-general-placements"
+        "interp.named-general-placements",
+        "interp.source-departure-unfinished-effect",
+        "interp.dynamic-skill-membership-lifecycle"
       ],
       "interpretation_status": "confirmed",
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.engine.runtime:GameRuntime",
           "sgs.rules.sdk.registry:RuleBook",
           "sgs.rules.domain.ruleeffects:RuleEffectLedger",
           "sgs.rules.domain.general_cards:GeneralCardTransfer",
-          "sgs.rules.standard_military.observation:build_production_observation"
+          "sgs.rules.standard_military.observation:build_production_observation",
+          "sgs.engine.runtime:GameRuntime._run_leave_field",
+          "sgs.engine.runtime:GameRuntime._forget_grant",
+          "sgs.engine.runtime:GameRuntime._require_mark_source",
+          "sgs.engine.effects:SetCounterEffect",
+          "sgs.rules.domain.context:RuleContext.has_skill_grant",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.domain.player:BoundPlayer.holds_current_grant",
+          "sgs.rules.domain.dying:die",
+          "sgs.rules.domain.damage:living_damage_source",
+          "sgs.rules.domain.damage:_apply_after_damage_recoveries",
+          "sgs.rules.domain.ruleeffects:RuleEffectLedger.signal",
+          "sgs.rules.sdk.registry:RuleBook._collect_modifiers",
+          "sgs.rules.standard_military.loop:run_game",
+          "sgs.rules.standard_military.warehouse:storage_offers",
+          "generals.ma_chao:MaChao",
+          "generals.liu_bei:LiuBei.rende",
+          "generals.xu_chu:XuChu.luoyi",
+          "sgs.engine.state:GameState.move_cards",
+          "sgs.engine.runtime:GameRuntime._run_revoke_skills",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.actions:execute_play_action",
+          "sgs.rules.sdk.registry:RuleBook.active_requests",
+          "sgs.engine.runtime:GameRuntime._consume_usage_counter",
+          "sgs.rules.sdk.registry:RuleBook.collect",
+          "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+          "sgs.rules.domain.skill:SkillContext",
+          "sgs.engine.runtime:GameRuntime.revoke_skill",
+          "sgs.engine.state:MarkSource",
+          "sgs.rules.authoring:set_mark",
+          "sgs.rules.domain.marks:add_mark",
+          "sgs.rules.domain.marks:set_mark",
+          "sgs.engine.runtime:GameRuntime.add_mark",
+          "sgs.engine.runtime:GameRuntime.set_mark",
+          "sgs.engine.runtime:GameRuntime._remove_mark_contributions",
+          "sgs.engine.state:GameState",
+          "sgs.engine.state:GameState.snapshot"
         ],
-        "remaining": [
-          "Verify delayed and continuing effects, including source death during an unfinished resolution."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -15473,6 +15557,37 @@
           ]
         },
         {
+          "id": "review.grant-lifetime-on-interruption",
+          "status": "fixed_deviation",
+          "evidence_tests": [
+            "tests/test_s0_grant_lifetime_evidence.py::test_committed_effects_survive_disposal_of_the_source_grant",
+            "tests/test_s0_grant_lifetime_evidence.py::test_grant_lifetime_oracle_rejects_each_counterfactual",
+            "tests/test_s0_grant_lifetime_evidence.py::test_duplicate_static_grants_stack_and_only_lost_copy_stops",
+            "tests/test_s0_grant_lifetime_evidence.py::test_cardless_departure_retires_unspent_skills_without_fake_move",
+            "tests/test_grant_write_lifetime.py::test_rende_loses_its_grant_during_give_without_losing_the_committed_recovery",
+            "tests/test_grant_write_lifetime.py::test_deferred_write_rechecks_the_concrete_grant_at_execution",
+            "tests/test_grant_write_lifetime.py::test_new_invocation_of_same_grant_cannot_execute_old_write",
+            "tests/test_production_effect_budget.py::test_same_window_grant_reentry_keeps_instance_limits_and_replays_as_capped",
+            "tests/test_rule_effect_departure.py::test_interrupted_phase_closes_scopes_after_pending_work_without_fake_windows",
+            "tests/test_rule_effect_departure.py::test_one_shot_batch_belongs_to_the_same_damage_when_healing_causes_nested_damage",
+            "tests/test_rule_effect_departure.py::test_reusable_effect_is_rechecked_if_first_healing_revokes_it",
+            "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_production_scenarios_match_source_oracle",
+            "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_oracle_rejects_counterfactual_mutations",
+            "tests/test_rule_damage_dead_participants.py::test_source_dying_during_before_window_still_completes_outer_damage_timings",
+            "tests/test_rule_damage_dead_participants.py::test_archery_user_killed_by_ganglie_keeps_usage_but_not_later_kill_credit",
+            "tests/test_s0_death_window_evidence.py::test_terminal_identity_victory_runs_before_death_windows_and_cleanup",
+            "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
+            "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow",
+            "tests/test_standard_military_warehouse.py::test_payment_consumes_one_equipment_entry_in_one_concrete_phase",
+            "tests/test_standard_military_warehouse.py::test_transfer_then_exchange_through_processing_renews_quota_and_seals_storage",
+            "tests/test_rule_effects.py::test_qinggang_disable_persists_through_nested_evade_skill_and_survives_source_loss",
+            "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_skill_membership_matches_source_lifecycle_oracle",
+            "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_membership_counterfactual_mutations_are_rejected_by_same_oracle",
+            "tests/test_once_per_game_semantics.py::test_once_per_game_is_shared_by_active_and_trigger_entries_and_ignores_turn_scope",
+            "tests/test_once_per_game_semantics.py::test_once_per_game_belongs_to_concrete_grant_and_new_grant_has_fresh_quota"
+          ]
+        },
+        {
           "id": "review.grant-mark-cleanup",
           "status": "fixed_deviation",
           "evidence_tests": [
@@ -15494,27 +15609,100 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_grant_lifetime_evidence.py::test_committed_effects_survive_disposal_of_the_source_grant",
+          "tests/test_s0_grant_lifetime_evidence.py::test_grant_lifetime_oracle_rejects_each_counterfactual",
+          "tests/test_s0_grant_lifetime_evidence.py::test_duplicate_static_grants_stack_and_only_lost_copy_stops",
+          "tests/test_s0_grant_lifetime_evidence.py::test_cardless_departure_retires_unspent_skills_without_fake_move",
+          "tests/test_grant_write_lifetime.py::test_rende_loses_its_grant_during_give_without_losing_the_committed_recovery",
+          "tests/test_grant_write_lifetime.py::test_deferred_write_rechecks_the_concrete_grant_at_execution",
+          "tests/test_grant_write_lifetime.py::test_new_invocation_of_same_grant_cannot_execute_old_write",
+          "tests/test_production_effect_budget.py::test_same_window_grant_reentry_keeps_instance_limits_and_replays_as_capped",
+          "tests/test_rule_effect_departure.py::test_interrupted_phase_closes_scopes_after_pending_work_without_fake_windows",
+          "tests/test_rule_effect_departure.py::test_one_shot_batch_belongs_to_the_same_damage_when_healing_causes_nested_damage",
+          "tests/test_rule_effect_departure.py::test_reusable_effect_is_rechecked_if_first_healing_revokes_it",
+          "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_production_scenarios_match_source_oracle",
+          "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_oracle_rejects_counterfactual_mutations",
+          "tests/test_rule_damage_dead_participants.py::test_source_dying_during_before_window_still_completes_outer_damage_timings",
+          "tests/test_rule_damage_dead_participants.py::test_archery_user_killed_by_ganglie_keeps_usage_but_not_later_kill_credit",
+          "tests/test_s0_death_window_evidence.py::test_terminal_identity_victory_runs_before_death_windows_and_cleanup",
+          "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
+          "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow",
+          "tests/test_standard_military_warehouse.py::test_payment_consumes_one_equipment_entry_in_one_concrete_phase",
+          "tests/test_standard_military_warehouse.py::test_transfer_then_exchange_through_processing_renews_quota_and_seals_storage",
+          "tests/test_rule_effects.py::test_qinggang_disable_persists_through_nested_evade_skill_and_survives_source_loss",
+          "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_skill_membership_matches_source_lifecycle_oracle",
+          "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_membership_counterfactual_mutations_are_rejected_by_same_oracle",
+          "tests/test_once_per_game_semantics.py::test_once_per_game_is_shared_by_active_and_trigger_entries_and_ignores_turn_scope",
+          "tests/test_once_per_game_semantics.py::test_once_per_game_belongs_to_concrete_grant_and_new_grant_has_fresh_quota",
+          "tests/test_general_cards.py::test_only_holder_sees_closed_faces_and_name_ends_on_exit",
+          "tests/test_general_cards.py::test_live_material_provenance_and_commit_are_required_without_partial_writes",
+          "tests/test_general_cards.py::test_grant_loss_discards_only_its_own_placements_before_move_listeners",
+          "tests/test_general_cards.py::test_two_grants_expire_on_one_milestone_and_cleanup_precedes_nested_event",
+          "tests/test_general_cards.py::test_departure_disposes_both_zones_on_holder_and_marks_in_one_state_record",
+          "tests/test_s0_active_reacquisition.py::test_play_only_limited_skill_is_counted_by_concrete_grant",
+          "tests/test_s0_active_reacquisition.py::test_stale_active_offer_cannot_spend_quota_outside_owners_play",
+          "tests/test_s0_grant_counter_scope_evidence.py::test_production_same_named_grant_instances_isolate_limits_and_revocation",
+          "tests/test_s0_grant_counter_scope_evidence.py::test_grant_counter_scope_counterfactuals_are_rejected_by_same_oracle",
+          "tests/test_dynamic_skill_lifecycle.py::test_dynamic_grants_coexist_and_are_revoked_by_author_api",
+          "tests/test_trigger_limits.py::test_limited_trigger_commit_charges_once_then_suppresses_until_turn_reset",
+          "tests/test_trigger_limits.py::test_limited_trigger_failure_after_invoke_commit_keeps_charge_and_blocks_reentry",
+          "tests/test_s0_grant_mark_cleanup_evidence.py::test_skill_revocation_clears_only_marks_of_that_concrete_grant",
+          "tests/test_s0_grant_mark_cleanup_evidence.py::test_grant_mark_cleanup_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_mark_departure_evidence.py::test_skill_mark_departure_clears_own_and_dead_skill_marks_only",
+          "tests/test_s0_mark_contributions_evidence.py::test_production_mark_contributions_track_concrete_sources_through_revoke_and_death",
+          "tests/test_s0_mark_contributions_evidence.py::test_mark_contribution_counterfactuals_are_rejected_by_same_oracle"
+        ],
+        "oracle": "Given grant identities, seat order and input resources, compare duplicate activation charges, static distance, attributed marks and attached-card disposal against independent expected states. Interrupted execution has two arms. Both discard source membership, keep a different holder's +1, keep an independent +2 until expiry, heal on only the first hit and close each effect once. Only live revocation keeps a player as damage source. The state patch must remove counters, marks and memberships together. Immediate victory must leave the table unchanged after the terminal boundary. Counterfactuals corrupt each lifetime observation in turn.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "generals/liu_bei.py": "00d5c315afe7762f4df0b516e93ec50543fcf3638013c74a13a8eeef69c5db79",
+            "generals/ma_chao.py": "55d324868bb738f6901263aa671f73abfc61c22f9c5d0eb0601a00d2f6f56320",
+            "generals/xu_chu.py": "ab0111128aaa0a758a6d58fe3a71a5c4b32323014b80bc6dd28800a19b6e854f",
+            "src/sgs/engine/effects.py": "d63258a8a4207adebdc514c8f003eec95d0fa49a6e79dcfa333cef8a6ba90c2f",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
+            "src/sgs/engine/state.py": "1e67ad49da9a45003843cac4ad9e0071e1b1c3d244fa5c619ebac8a01ebcf03b",
+            "src/sgs/rules/authoring/__init__.py": "32dbe3a0a1fc169c28868126a73a175ccde0b5fb29a29c340f61cbca2602e261",
+            "src/sgs/rules/domain/context.py": "95296810c16a3b927e9a5c3235db397931b83f265a603995d9487a0b4dbe4c9d",
+            "src/sgs/rules/domain/damage.py": "bd940842b6b1f275357463ca814c8bf69ea9dcfbe04ba0aa62eb7ffa02d6e92f",
+            "src/sgs/rules/domain/dying.py": "60c829b676ded56da3b2bfbc5e27637bc5069d7025bc9090e59bf7c4f09d92d1",
             "src/sgs/rules/domain/general_cards.py": "7e9b363677d1940166a543b65b2427cd09b75de01e69f9df4430660b8614d0c1",
+            "src/sgs/rules/domain/interpreter.py": "6d46c803c91eac366ba44dbfdcce05e0185a27fc4250ab711d2460b5093796a0",
+            "src/sgs/rules/domain/marks.py": "61b8f3201272b652c107488a63b4697993d2f7709aece6e25b797d10525ccc4f",
+            "src/sgs/rules/domain/player.py": "4e0f7ec6417f2acb39dffb42701cc968cf59f020d681e461c1fe1d534df5cc44",
             "src/sgs/rules/domain/ruleeffects.py": "595061d640f8073fad43869d9d588bb1f08f8cabee4651b9a224be65ba676ee6",
+            "src/sgs/rules/domain/skill.py": "a4d7dd5309923c2a34ba468d426658ecb603bcec33fc892b81a0ed80a7466309",
             "src/sgs/rules/sdk/registry.py": "094451509ea2cefb310ff10480679870bf84901f320242ff4f144faaaf662b54",
-            "src/sgs/rules/standard_military/observation.py": "b30dc3fc2ddb364916e8f88396f4383e23bed500f399470ad20e8b174192c18e"
+            "src/sgs/rules/standard_military/actions.py": "6cbb469461997e9638dd11a7bf67800ea23b865d90079b437ee52b20978a4b9a",
+            "src/sgs/rules/standard_military/loop.py": "4a2aebe447d5be944dcec82d9f988c35c4ea14361804d7f49370ac1f183a81cf",
+            "src/sgs/rules/standard_military/observation.py": "b30dc3fc2ddb364916e8f88396f4383e23bed500f399470ad20e8b174192c18e",
+            "src/sgs/rules/standard_military/warehouse.py": "70eca097d6e5074d0428710bdcefefd3d20a2a5bdd4c561bf05ef55ba8e22303"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_dynamic_skill_lifecycle.py": "a994d8d8c5db84537a57c11ad1f85dba1773683363927d3634519d4f5c67b92b",
+            "tests/test_general_cards.py": "acca6ee5ce56909c8bfed716ba4c71841bd0bfaa1baaf4702b536072b0f4c600",
+            "tests/test_grant_write_lifetime.py": "801bdaf54aae8d01ffe482ae2832fb0f605629f869cf6ade1f8de1f092aa9d43",
+            "tests/test_once_per_game_semantics.py": "14cfe80decf392e2c33cadb879bab2cd67947756b66979a5f47eee60265b640c",
+            "tests/test_production_effect_budget.py": "d7f6d1ec199a1fea11b52334601e461a2535e9bbbc95b4127c1f604afc479ba3",
+            "tests/test_rule_damage_dead_participants.py": "e5ccd34be05cce5d11201a1996889345ef15bbcf73ef1656e628208db2be2a14",
+            "tests/test_rule_effect_departure.py": "f785358363ade3605b310211fe1ed89b76127bdfa39e963ed89e74a789f6f276",
+            "tests/test_rule_effects.py": "61bffbfbb50ae6b8ae1c81d591a747efca3e32139a204129c8dae0cc64022cb3",
+            "tests/test_s0_active_reacquisition.py": "4ec1c9c5bc781741c95e070d1ffe2daa52cb263bcd4143b1f4b94f338bd6c511",
+            "tests/test_s0_death_window_evidence.py": "c00a57f2fa5c28166036525dc3be273f75c143c288e6dc8eca57a46180641b24",
+            "tests/test_s0_dynamic_membership_lifecycle_evidence.py": "8b7748a23ffc7f9f15c29cfd7b10d8fcb7273589b6dbe76ffd6990d36bea1cea",
+            "tests/test_s0_grant_counter_scope_evidence.py": "e502a823d5d7e327e88e10fa1567fccc0dd8c89208b04795c2241a735bead9e4",
+            "tests/test_s0_grant_lifetime_evidence.py": "f5da4617f59f7c02cc4a08d6a72cf47cd104ff29aae3ffd36d0e2c92b5dd9fce",
+            "tests/test_s0_grant_mark_cleanup_evidence.py": "738536d7d2a5616118101d5259c880f89f8740489fe0983e5d65712626a15fce",
+            "tests/test_s0_mark_contributions_evidence.py": "a973ff183a3d035dbbd3e8f806567477f4c4256500567108f2cfd6b4731244a0",
+            "tests/test_s0_mark_departure_evidence.py": "b31d7c2642869e2252f0c9b2eb87e699cae3652aa566990fe83c5f9ac959ef70",
+            "tests/test_s0_reference_xuchu_evidence.py": "5fc64d9f0601d0555e4aaf5bd9ba44870d7c1eeff4da8fbbecede99e361777d3",
+            "tests/test_standard_military_warehouse.py": "edf8c2de9a176e5f52da67bb6c080ccea7eb468a9284a5c734e89db5d03db4f9",
+            "tests/test_trigger_limits.py": "fad7930a9ca1824b9db8945c3c25706fd8631e7b857decf77a3c32b104597b00"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:partial",
-        "spec_incomplete",
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "counter:turn-phase-lifecycle",
@@ -15621,7 +15809,7 @@
         "oracle": "A test-local lifecycle model compares actual turn/phase trigger executions, ordered seats and charge/expiry boundaries across same-timing dispatch, phase changes, a new same-turn owner and a new turn; counterfactual mutations reject phase-triggered turn reset, repeated turn use, non-expiring phase use, uncharged phase release, incoming-actor-only reset, wrong seat order and duplicate new-turn executions. Separate production tests cover decline/failure charge semantics, repeated active phases and dead/revoked owner exclusion.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "ad258d932437bba153c1950c108d12aab891a4fb58afa5307c44b39d230a3675",
+            "src/sgs/engine/runtime.py": "2d0266e6956ca0d0099747d55b603c8870a4e2c073755633cd49e4bcb23f3c1f",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
             "src/sgs/rules/sdk/types.py": "b646cdf38248b2e4abd0dde52e0e5752ddd61e2565317463d5e4bd605824ab5f",
             "src/sgs/rules/standard_military/loop.py": "4a2aebe447d5be944dcec82d9f988c35c4ea14361804d7f49370ac1f183a81cf"

@@ -1653,7 +1653,7 @@ class GameRuntime:
         return self._mutate(f"add mark {name}", apply)
 
     async def _run_leave_field(self, effect: LeaveFieldEffect) -> None:
-        """Remove owned cards and mark contributions in the same recorded mutation."""
+        """Retire cards, owned grants, limits and marks in one departure mutation."""
 
         self.require_mutation("leave_field")
         actor = effect.actor
@@ -1686,6 +1686,12 @@ class GameRuntime:
                 if affected:
                     self._remove_mark_contributions(key, affected)
 
+            # Death-time and before-leaving windows have finished. Retire
+            # membership with the general, before any discard listener sees
+            # this batch. A committed invocation and independent rule effects
+            # have their own lifetimes and still name the old grant in trace.
+            for grant in tuple(self.player(actor).skills):
+                self._forget_grant(GrantSource(actor, grant.skill, grant.instance))
             return moves
 
         moves = self._mutate(effect.reason, apply)

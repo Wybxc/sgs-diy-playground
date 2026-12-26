@@ -276,6 +276,19 @@
 [生产测试](../../tests/test_standard_military_equipment_loss_capabilities.py)逐步应用原始差分，验证加憩时白银狮子仍在装备区。失去时防具有效，移动后才开始禁用仍有待执行回复。先禁用、移动后解禁则没有。满体力仍得标记，回复检查在后窗，死亡离场同时清理存量。公开观察仅投影注册过的具体名称。
 
 
+### 授予、离场与未完成结算
+
+[sn=110 技能](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=110)分别说明同名触发类技能、不同持有者、同名状态类技能的独立性。[sn=112 专题二](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=112)的网页提到一幅汇总图，本次取得的正文没有这幅图。这里仅采用文字中可对照的失去技能、失去装备和死亡例，加上 [sn=118 H/O](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=118) 的伤害、死亡流程。
+
+| 分界 | 可复核结论 | 对应证据 |
+| --- | --- | --- |
+| 同名重获或同场多份 | 持有期间分别提供静态贡献。只撤销一份时，其余贡献仍在。旧调用不能写回已消失的计数 | [马术与两份照夜](../../tests/test_s0_grant_lifetime_evidence.py)、[仁德交牌](../../tests/test_grant_write_lifetime.py) |
+| 失去来源，已有效果 | 静态能力随资格结束。已经产生的延时指令或持续影响按自身条件结算。逐步复验仍适用 | [裸衣](../../tests/test_s0_reference_xuchu_evidence.py)、[青釭剑](../../tests/test_rule_effects.py)、[中断阶段](../../tests/test_rule_effect_departure.py) |
+| 非终局死亡 | 允许死亡时、离场前窗口。归还武将牌时结束持有的授予，在同一状态记录中清理其限次与计数、牌及相应标记，再通知移牌。历史调用和已登记效果保留原标识 | [生命周期成对反例](../../tests/test_s0_grant_lifetime_evidence.py)、[死亡窗口](../../tests/test_s0_death_window_evidence.py) |
+| 继续执行 | 两组都能结算尚可执行的伤害与一次性回复。活着失技仍有伤害来源。死亡后新发生的伤害没有存活来源。胜负条件一旦即时满足，后续清场也不执行 | [伤害时点](../../tests/test_rule_damage_dead_participants.py)、[效果归因](../../tests/test_health_attribution.py) |
+
+合成组合只验证执行语义。把授予终止放在武将牌离场这一刻，是本身份环境对“仍持有技能”的实现约定。其他模式若有武将牌重新加入或复活，要单独定义成员资格。历史回放按记录中的状态差分展示，不补写旧版的清理。
+
 ### 固定数量的视为材料
 
 [sn=114 的定量选择与两个反例](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=114)限定了仓廪的适用面。[sn=117 的使用与打出流程](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=117)把这一能力放在材料范围的扩展处。[sn=123 木牛流马第二项](https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123)另给出装备和所存材料可以一起支付的情形。由此采用明确的数量声明，保留其他花色、名称、角色、阶段和用途条件。
