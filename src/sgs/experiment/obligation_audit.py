@@ -20,11 +20,13 @@ from pathlib import Path
 from typing import Any
 
 from .admission import (
-    FROZEN_STATUS,
+    FROZEN_CATALOG_FILENAME,
+    REVIEWED_S0_SNAPSHOT,
     AdmissionInputError,
     RequirementCatalog,
     evaluate_s0_workspace,
     load_candidate_catalog,
+    load_frozen_catalog,
     reviewed_applicability,
 )
 from .rule_evidence import SELECTOR, EvidenceError
@@ -891,6 +893,10 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         }
     try:
         gate = evaluate_s0_workspace(s0_dir)
+        manifest = s0_dir / "manifest"
+        frozen = (manifest / FROZEN_CATALOG_FILENAME).is_file() and load_frozen_catalog(
+            manifest
+        ).frozen_snapshot == REVIEWED_S0_SNAPSHOT
     except AdmissionInputError as error:
         raise ObligationAuditError(
             f"formal gate cannot evaluate audit workspace: {error}"
@@ -980,11 +986,11 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
             "covered": gate.covered,
             "issue_codes": sorted({issue.code for issue in gate.issues}),
             "scope_gap_ids": [gap.id for gap in gate.scope_gaps],
-            "frozen_obligations": 0 if catalog.status != FROZEN_STATUS else gate.covered,
+            "frozen_obligations": gate.required if frozen else 0,
             "note": (
-                "Per-obligation readiness is an audit state only. The existing gate still "
-                "requires the complete catalog to be frozen and covered; no ready_for_freeze "
-                "entry changes formal coverage or admits formal experiments."
+                "Readiness describes individual reviews. Frozen counts refer to the reviewed "
+                "version. Only the workspace gate checks coverage against current source files "
+                "and the executed test record."
             ),
         },
         "obligations": entries,
@@ -1010,7 +1016,8 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
         f"- Status `{admission['status']}`; required `{admission['required']}`; "
         f"formally covered `{admission['covered']}`; frozen obligations "
         f"`{admission['frozen_obligations']}`.",
-        f"- Gate issue codes: {', '.join(admission['issue_codes'])}.",
+        f"- Version `{admission['ruleset_version']}`.",
+        f"- Gate issue codes: {', '.join(admission['issue_codes']) or 'none'}.",
         f"- {admission['note']}",
         "",
         "## Readiness by obligation",

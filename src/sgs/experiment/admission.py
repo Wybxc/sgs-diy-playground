@@ -39,6 +39,9 @@ _TARGET_ROWS_SHA256 = "d391065c93fc63f10ea6af334095cbf7375025f49881cb8691c775f7d
 # The reviewed 161-card/25-general scope is an independent floor. Editing
 # candidates and the frozen copy together must not silently drop obligations.
 _S0_CATALOG_SHA256 = "6732d5b9901a9a1d561404911e799a58e62608b21665e6f2707bd583ea2b91fc"
+# Canonical reviewed source decisions, full catalog, version and executable rule digest.
+# A new rules release needs a separate review, even if a ledger was recomputed.
+REVIEWED_S0_SNAPSHOT = "238e416e9f4db6e25bb4431298e6c1f2813e3d4b0ede73e46a6cf8afc408f17c"
 GENERALS_SCHEMA = "sgs.s0.general-roster.candidate/1"
 IDENTITY_SCHEMA = "sgs.s0.identity-mode.candidate/1"
 SETTLEMENT_SCHEMA = "sgs.s0.settlement-contract.candidate/1"
@@ -786,6 +789,14 @@ def evaluate_s0_workspace(s0_dir: Path, ledger_path: Path | None = None) -> Admi
     ledger = load_ledger(frozen_ledger_path)
     report = evaluate_admission(catalog, ledger)
     problems = _check_execution(s0_dir, catalog, ledger)
+    if ledger.verified_tests_digest and catalog.frozen_snapshot != REVIEWED_S0_SNAPSHOT:
+        problems.append(
+            AdmissionIssue(
+                "UNREVIEWED_SNAPSHOT",
+                catalog.name,
+                "the frozen release differs from the reviewed S0 snapshot",
+            )
+        )
     try:
         reviewed_applicability(s0_dir, catalog)
     except (EvidenceError, AdmissionInputError, OSError) as error:

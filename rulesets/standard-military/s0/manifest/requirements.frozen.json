@@ -1,0 +1,1192 @@
+{
+  "schema": "sgs.s0.frozen-catalog/1",
+  "status": "frozen",
+  "ruleset": "standard-military",
+  "version": "bahamut-2018.3-16.identity8.s0.1",
+  "candidate_digest": "6732d5b9901a9a1d561404911e799a58e62608b21665e6f2707bd583ea2b91fc",
+  "review_digest": "3b36d3c589e0a94fcb5ff113aecaef7d194c4e5c13f48629e9ca11fdb2e3b06a",
+  "rule_digest": "4341f31409f511b85e14ee00bec3959d540126cdeceee61f9cac8d3c12e0bda5",
+  "resolutions": {
+    "scope:card:木牛流马": {
+      "resolution": "2018.3-16 身份局依 sn=129 纳入唯一方块五 hist-i001 木牛流马，按同稿 sn=123 宝物条目与脚注、sn=114 的定量操作和 sn=117 的移动流程适用。仓廪随实体保留，由当前装备者按权限查看及使用、打出，不计为真实手牌。按装备进入实例和具体出牌阶段计次，以实际手牌存入，转移另选。直接转入他人装备区或交换保留余牌。其余符合条件的失去按离场窗口处理标记并弃余牌，普通死亡与即时终局分别落入离场和中断路径。其他模式及后续修订不混入。",
+      "sources": [
+        "manifest/cards.target.json#hist-i001",
+        "manifest/treasure-effects.target.json#木牛流马",
+        "sources.md#sn=123",
+        "sources.md#sn=129",
+        "sources.md#sn=114",
+        "sources.md#sn=117",
+        "sources.md#sn=118",
+        "obligation-audit.json#card-rule:木牛流马",
+        "review-map.candidate.json#review.wooden-ox-access-and-loss"
+      ]
+    }
+  },
+  "requirements": [
+    {
+      "id": "card-rule:桃园结义",
+      "kind": "card",
+      "title": "桃园结义（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-001"
+      ]
+    },
+    {
+      "id": "card-rule:万箭齐发",
+      "kind": "card",
+      "title": "万箭齐发（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-002"
+      ]
+    },
+    {
+      "id": "card-rule:闪",
+      "kind": "card",
+      "title": "闪（24 张实体牌）",
+      "sources": [
+        "cards.target.json#std-003",
+        "cards.target.json#std-004",
+        "cards.target.json#std-026",
+        "cards.target.json#std-057",
+        "cards.target.json#std-058",
+        "cards.target.json#std-059",
+        "cards.target.json#std-061",
+        "cards.target.json#std-063",
+        "cards.target.json#std-066",
+        "cards.target.json#std-068",
+        "cards.target.json#std-070",
+        "cards.target.json#std-072",
+        "cards.target.json#std-074",
+        "cards.target.json#std-075",
+        "cards.target.json#std-076",
+        "cards.target.json#mil-008",
+        "cards.target.json#mil-009",
+        "cards.target.json#mil-011",
+        "cards.target.json#mil-012",
+        "cards.target.json#mil-045",
+        "cards.target.json#mil-046",
+        "cards.target.json#mil-047",
+        "cards.target.json#mil-049",
+        "cards.target.json#mil-050"
+      ]
+    },
+    {
+      "id": "card-rule:桃",
+      "kind": "card",
+      "title": "桃（12 张实体牌）",
+      "sources": [
+        "cards.target.json#std-005",
+        "cards.target.json#std-007",
+        "cards.target.json#std-011",
+        "cards.target.json#std-013",
+        "cards.target.json#std-015",
+        "cards.target.json#std-017",
+        "cards.target.json#std-023",
+        "cards.target.json#std-077",
+        "cards.target.json#mil-005",
+        "cards.target.json#mil-006",
+        "cards.target.json#mil-041",
+        "cards.target.json#mil-042"
+      ]
+    },
+    {
+      "id": "card-rule:五谷丰登",
+      "kind": "card",
+      "title": "五谷丰登（2 张实体牌）",
+      "sources": [
+        "cards.target.json#std-006",
+        "cards.target.json#std-008"
+      ]
+    },
+    {
+      "id": "card-rule:麒麟弓",
+      "kind": "card",
+      "title": "麒麟弓（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-009"
+      ]
+    },
+    {
+      "id": "card-rule:赤兔",
+      "kind": "card",
+      "title": "赤兔（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-010"
+      ]
+    },
+    {
+      "id": "card-rule:乐不思蜀",
+      "kind": "card",
+      "title": "乐不思蜀（3 张实体牌）",
+      "sources": [
+        "cards.target.json#std-012",
+        "cards.target.json#std-039",
+        "cards.target.json#std-094"
+      ]
+    },
+    {
+      "id": "card-rule:无中生有",
+      "kind": "card",
+      "title": "无中生有（4 张实体牌）",
+      "sources": [
+        "cards.target.json#std-014",
+        "cards.target.json#std-016",
+        "cards.target.json#std-018",
+        "cards.target.json#std-022"
+      ]
+    },
+    {
+      "id": "card-rule:杀",
+      "kind": "card",
+      "title": "杀（30 张实体牌）",
+      "sources": [
+        "cards.target.json#std-019",
+        "cards.target.json#std-020",
+        "cards.target.json#std-021",
+        "cards.target.json#std-041",
+        "cards.target.json#std-043",
+        "cards.target.json#std-044",
+        "cards.target.json#std-045",
+        "cards.target.json#std-046",
+        "cards.target.json#std-047",
+        "cards.target.json#std-048",
+        "cards.target.json#std-065",
+        "cards.target.json#std-067",
+        "cards.target.json#std-069",
+        "cards.target.json#std-071",
+        "cards.target.json#std-073",
+        "cards.target.json#std-080",
+        "cards.target.json#std-084",
+        "cards.target.json#std-087",
+        "cards.target.json#std-089",
+        "cards.target.json#std-091",
+        "cards.target.json#std-093",
+        "cards.target.json#std-095",
+        "cards.target.json#std-097",
+        "cards.target.json#std-098",
+        "cards.target.json#std-099",
+        "cards.target.json#std-100",
+        "cards.target.json#std-101",
+        "cards.target.json#std-102",
+        "cards.target.json#std-103",
+        "cards.target.json#std-104"
+      ]
+    },
+    {
+      "id": "card-rule:过河拆桥",
+      "kind": "card",
+      "title": "过河拆桥（6 张实体牌）",
+      "sources": [
+        "cards.target.json#std-024",
+        "cards.target.json#std-033",
+        "cards.target.json#std-035",
+        "cards.target.json#std-051",
+        "cards.target.json#std-088",
+        "cards.target.json#std-090"
+      ]
+    },
+    {
+      "id": "card-rule:闪电",
+      "kind": "card",
+      "title": "闪电（2 张实体牌）",
+      "sources": [
+        "cards.target.json#std-025",
+        "cards.target.json#std-029"
+      ]
+    },
+    {
+      "id": "card-rule:爪黄飞电",
+      "kind": "card",
+      "title": "爪黄飞电（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-027"
+      ]
+    },
+    {
+      "id": "card-rule:决斗",
+      "kind": "card",
+      "title": "决斗（3 张实体牌）",
+      "sources": [
+        "cards.target.json#std-028",
+        "cards.target.json#std-056",
+        "cards.target.json#std-082"
+      ]
+    },
+    {
+      "id": "card-rule:雌雄双股剑",
+      "kind": "card",
+      "title": "雌雄双股剑（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-030"
+      ]
+    },
+    {
+      "id": "card-rule:八卦阵",
+      "kind": "card",
+      "title": "八卦阵（2 张实体牌）",
+      "sources": [
+        "cards.target.json#std-031",
+        "cards.target.json#std-085"
+      ]
+    },
+    {
+      "id": "card-rule:寒冰剑",
+      "kind": "card",
+      "title": "寒冰剑（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-032"
+      ]
+    },
+    {
+      "id": "card-rule:顺手牵羊",
+      "kind": "card",
+      "title": "顺手牵羊（5 张实体牌）",
+      "sources": [
+        "cards.target.json#std-034",
+        "cards.target.json#std-036",
+        "cards.target.json#std-049",
+        "cards.target.json#std-060",
+        "cards.target.json#std-062"
+      ]
+    },
+    {
+      "id": "card-rule:青龙偃月刀",
+      "kind": "card",
+      "title": "青龙偃月刀（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-037"
+      ]
+    },
+    {
+      "id": "card-rule:绝影",
+      "kind": "card",
+      "title": "绝影（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-038"
+      ]
+    },
+    {
+      "id": "card-rule:青釭剑",
+      "kind": "card",
+      "title": "青釭剑（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-040"
+      ]
+    },
+    {
+      "id": "card-rule:南蛮入侵",
+      "kind": "card",
+      "title": "南蛮入侵（3 张实体牌）",
+      "sources": [
+        "cards.target.json#std-042",
+        "cards.target.json#std-053",
+        "cards.target.json#std-096"
+      ]
+    },
+    {
+      "id": "card-rule:无懈可击",
+      "kind": "card",
+      "title": "无懈可击（7 张实体牌）",
+      "sources": [
+        "cards.target.json#std-050",
+        "cards.target.json#std-079",
+        "cards.target.json#std-106",
+        "cards.target.json#std-108",
+        "cards.target.json#mil-001",
+        "cards.target.json#mil-013",
+        "cards.target.json#mil-039"
+      ]
+    },
+    {
+      "id": "card-rule:丈八蛇矛",
+      "kind": "card",
+      "title": "丈八蛇矛（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-052"
+      ]
+    },
+    {
+      "id": "card-rule:大宛",
+      "kind": "card",
+      "title": "大宛（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-054"
+      ]
+    },
+    {
+      "id": "card-rule:诸葛连弩",
+      "kind": "card",
+      "title": "诸葛连弩（2 张实体牌）",
+      "sources": [
+        "cards.target.json#std-055",
+        "cards.target.json#std-083"
+      ]
+    },
+    {
+      "id": "card-rule:贯石斧",
+      "kind": "card",
+      "title": "贯石斧（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-064"
+      ]
+    },
+    {
+      "id": "card-rule:方天画戟",
+      "kind": "card",
+      "title": "方天画戟（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-078"
+      ]
+    },
+    {
+      "id": "card-rule:紫骍",
+      "kind": "card",
+      "title": "紫骍（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-081"
+      ]
+    },
+    {
+      "id": "card-rule:仁王盾",
+      "kind": "card",
+      "title": "仁王盾（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-086"
+      ]
+    },
+    {
+      "id": "card-rule:的卢",
+      "kind": "card",
+      "title": "的卢（1 张实体牌）",
+      "sources": [
+        "cards.target.json#std-092"
+      ]
+    },
+    {
+      "id": "card-rule:借刀杀人",
+      "kind": "card",
+      "title": "借刀杀人（2 张实体牌）",
+      "sources": [
+        "cards.target.json#std-105",
+        "cards.target.json#std-107"
+      ]
+    },
+    {
+      "id": "card-rule:火攻",
+      "kind": "card",
+      "title": "火攻（3 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-002",
+        "cards.target.json#mil-003",
+        "cards.target.json#mil-051"
+      ]
+    },
+    {
+      "id": "card-rule:火杀",
+      "kind": "card",
+      "title": "火杀（5 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-004",
+        "cards.target.json#mil-007",
+        "cards.target.json#mil-010",
+        "cards.target.json#mil-043",
+        "cards.target.json#mil-044"
+      ]
+    },
+    {
+      "id": "card-rule:白银狮子",
+      "kind": "card",
+      "title": "白银狮子（1 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-014"
+      ]
+    },
+    {
+      "id": "card-rule:藤甲",
+      "kind": "card",
+      "title": "藤甲（2 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-015",
+        "cards.target.json#mil-028"
+      ]
+    },
+    {
+      "id": "card-rule:酒",
+      "kind": "card",
+      "title": "酒（5 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-016",
+        "cards.target.json#mil-022",
+        "cards.target.json#mil-029",
+        "cards.target.json#mil-035",
+        "cards.target.json#mil-048"
+      ]
+    },
+    {
+      "id": "card-rule:兵粮寸断",
+      "kind": "card",
+      "title": "兵粮寸断（2 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-017",
+        "cards.target.json#mil-036"
+      ]
+    },
+    {
+      "id": "card-rule:雷杀",
+      "kind": "card",
+      "title": "雷杀（9 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-018",
+        "cards.target.json#mil-019",
+        "cards.target.json#mil-020",
+        "cards.target.json#mil-021",
+        "cards.target.json#mil-030",
+        "cards.target.json#mil-031",
+        "cards.target.json#mil-032",
+        "cards.target.json#mil-033",
+        "cards.target.json#mil-034"
+      ]
+    },
+    {
+      "id": "card-rule:铁索连环",
+      "kind": "card",
+      "title": "铁索连环（6 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-023",
+        "cards.target.json#mil-024",
+        "cards.target.json#mil-025",
+        "cards.target.json#mil-026",
+        "cards.target.json#mil-037",
+        "cards.target.json#mil-038"
+      ]
+    },
+    {
+      "id": "card-rule:古锭刀",
+      "kind": "card",
+      "title": "古锭刀（1 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-027"
+      ]
+    },
+    {
+      "id": "card-rule:朱雀羽扇",
+      "kind": "card",
+      "title": "朱雀羽扇（1 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-040"
+      ]
+    },
+    {
+      "id": "card-rule:骅骝",
+      "kind": "card",
+      "title": "骅骝（1 张实体牌）",
+      "sources": [
+        "cards.target.json#mil-052"
+      ]
+    },
+    {
+      "id": "card-rule:木牛流马",
+      "kind": "card",
+      "title": "木牛流马（1 张实体牌）",
+      "sources": [
+        "cards.target.json#hist-i001"
+      ]
+    },
+    {
+      "id": "general:std-general-01",
+      "kind": "general",
+      "title": "曹操",
+      "sources": [
+        "generals.candidate.json#std-general-01"
+      ]
+    },
+    {
+      "id": "skill:std-general-01:奸雄",
+      "kind": "skill",
+      "title": "曹操·奸雄",
+      "sources": [
+        "generals.candidate.json#std-general-01/奸雄"
+      ]
+    },
+    {
+      "id": "skill:std-general-01:护驾",
+      "kind": "skill",
+      "title": "曹操·护驾",
+      "sources": [
+        "generals.candidate.json#std-general-01/护驾"
+      ]
+    },
+    {
+      "id": "general:std-general-02",
+      "kind": "general",
+      "title": "司马懿",
+      "sources": [
+        "generals.candidate.json#std-general-02"
+      ]
+    },
+    {
+      "id": "skill:std-general-02:反馈",
+      "kind": "skill",
+      "title": "司马懿·反馈",
+      "sources": [
+        "generals.candidate.json#std-general-02/反馈"
+      ]
+    },
+    {
+      "id": "skill:std-general-02:鬼才",
+      "kind": "skill",
+      "title": "司马懿·鬼才",
+      "sources": [
+        "generals.candidate.json#std-general-02/鬼才"
+      ]
+    },
+    {
+      "id": "general:std-general-03",
+      "kind": "general",
+      "title": "夏侯惇",
+      "sources": [
+        "generals.candidate.json#std-general-03"
+      ]
+    },
+    {
+      "id": "skill:std-general-03:刚烈",
+      "kind": "skill",
+      "title": "夏侯惇·刚烈",
+      "sources": [
+        "generals.candidate.json#std-general-03/刚烈"
+      ]
+    },
+    {
+      "id": "general:std-general-04",
+      "kind": "general",
+      "title": "张辽",
+      "sources": [
+        "generals.candidate.json#std-general-04"
+      ]
+    },
+    {
+      "id": "skill:std-general-04:突袭",
+      "kind": "skill",
+      "title": "张辽·突袭",
+      "sources": [
+        "generals.candidate.json#std-general-04/突袭"
+      ]
+    },
+    {
+      "id": "general:std-general-05",
+      "kind": "general",
+      "title": "许褚",
+      "sources": [
+        "generals.candidate.json#std-general-05"
+      ]
+    },
+    {
+      "id": "skill:std-general-05:裸衣",
+      "kind": "skill",
+      "title": "许褚·裸衣",
+      "sources": [
+        "generals.candidate.json#std-general-05/裸衣"
+      ]
+    },
+    {
+      "id": "general:std-general-06",
+      "kind": "general",
+      "title": "郭嘉",
+      "sources": [
+        "generals.candidate.json#std-general-06"
+      ]
+    },
+    {
+      "id": "skill:std-general-06:天妒",
+      "kind": "skill",
+      "title": "郭嘉·天妒",
+      "sources": [
+        "generals.candidate.json#std-general-06/天妒"
+      ]
+    },
+    {
+      "id": "skill:std-general-06:遗计",
+      "kind": "skill",
+      "title": "郭嘉·遗计",
+      "sources": [
+        "generals.candidate.json#std-general-06/遗计"
+      ]
+    },
+    {
+      "id": "general:std-general-07",
+      "kind": "general",
+      "title": "甄姬",
+      "sources": [
+        "generals.candidate.json#std-general-07"
+      ]
+    },
+    {
+      "id": "skill:std-general-07:倾国",
+      "kind": "skill",
+      "title": "甄姬·倾国",
+      "sources": [
+        "generals.candidate.json#std-general-07/倾国"
+      ]
+    },
+    {
+      "id": "skill:std-general-07:洛神",
+      "kind": "skill",
+      "title": "甄姬·洛神",
+      "sources": [
+        "generals.candidate.json#std-general-07/洛神"
+      ]
+    },
+    {
+      "id": "general:std-general-08",
+      "kind": "general",
+      "title": "刘备",
+      "sources": [
+        "generals.candidate.json#std-general-08"
+      ]
+    },
+    {
+      "id": "skill:std-general-08:仁德",
+      "kind": "skill",
+      "title": "刘备·仁德",
+      "sources": [
+        "generals.candidate.json#std-general-08/仁德"
+      ]
+    },
+    {
+      "id": "skill:std-general-08:激将",
+      "kind": "skill",
+      "title": "刘备·激将",
+      "sources": [
+        "generals.candidate.json#std-general-08/激将"
+      ]
+    },
+    {
+      "id": "general:std-general-09",
+      "kind": "general",
+      "title": "关羽",
+      "sources": [
+        "generals.candidate.json#std-general-09"
+      ]
+    },
+    {
+      "id": "skill:std-general-09:武圣",
+      "kind": "skill",
+      "title": "关羽·武圣",
+      "sources": [
+        "generals.candidate.json#std-general-09/武圣"
+      ]
+    },
+    {
+      "id": "general:std-general-10",
+      "kind": "general",
+      "title": "张飞",
+      "sources": [
+        "generals.candidate.json#std-general-10"
+      ]
+    },
+    {
+      "id": "skill:std-general-10:咆哮",
+      "kind": "skill",
+      "title": "张飞·咆哮",
+      "sources": [
+        "generals.candidate.json#std-general-10/咆哮"
+      ]
+    },
+    {
+      "id": "general:std-general-11",
+      "kind": "general",
+      "title": "诸葛亮",
+      "sources": [
+        "generals.candidate.json#std-general-11"
+      ]
+    },
+    {
+      "id": "skill:std-general-11:观星",
+      "kind": "skill",
+      "title": "诸葛亮·观星",
+      "sources": [
+        "generals.candidate.json#std-general-11/观星"
+      ]
+    },
+    {
+      "id": "skill:std-general-11:空城",
+      "kind": "skill",
+      "title": "诸葛亮·空城",
+      "sources": [
+        "generals.candidate.json#std-general-11/空城"
+      ]
+    },
+    {
+      "id": "general:std-general-12",
+      "kind": "general",
+      "title": "赵云",
+      "sources": [
+        "generals.candidate.json#std-general-12"
+      ]
+    },
+    {
+      "id": "skill:std-general-12:龙胆",
+      "kind": "skill",
+      "title": "赵云·龙胆",
+      "sources": [
+        "generals.candidate.json#std-general-12/龙胆"
+      ]
+    },
+    {
+      "id": "general:std-general-13",
+      "kind": "general",
+      "title": "马超",
+      "sources": [
+        "generals.candidate.json#std-general-13"
+      ]
+    },
+    {
+      "id": "skill:std-general-13:马术",
+      "kind": "skill",
+      "title": "马超·马术",
+      "sources": [
+        "generals.candidate.json#std-general-13/马术"
+      ]
+    },
+    {
+      "id": "skill:std-general-13:铁骑",
+      "kind": "skill",
+      "title": "马超·铁骑",
+      "sources": [
+        "generals.candidate.json#std-general-13/铁骑"
+      ]
+    },
+    {
+      "id": "general:std-general-14",
+      "kind": "general",
+      "title": "黄月英",
+      "sources": [
+        "generals.candidate.json#std-general-14"
+      ]
+    },
+    {
+      "id": "skill:std-general-14:集智",
+      "kind": "skill",
+      "title": "黄月英·集智",
+      "sources": [
+        "generals.candidate.json#std-general-14/集智"
+      ]
+    },
+    {
+      "id": "skill:std-general-14:奇才",
+      "kind": "skill",
+      "title": "黄月英·奇才",
+      "sources": [
+        "generals.candidate.json#std-general-14/奇才"
+      ]
+    },
+    {
+      "id": "general:std-general-15",
+      "kind": "general",
+      "title": "孙权",
+      "sources": [
+        "generals.candidate.json#std-general-15"
+      ]
+    },
+    {
+      "id": "skill:std-general-15:制衡",
+      "kind": "skill",
+      "title": "孙权·制衡",
+      "sources": [
+        "generals.candidate.json#std-general-15/制衡"
+      ]
+    },
+    {
+      "id": "skill:std-general-15:救援",
+      "kind": "skill",
+      "title": "孙权·救援",
+      "sources": [
+        "generals.candidate.json#std-general-15/救援"
+      ]
+    },
+    {
+      "id": "general:std-general-16",
+      "kind": "general",
+      "title": "甘宁",
+      "sources": [
+        "generals.candidate.json#std-general-16"
+      ]
+    },
+    {
+      "id": "skill:std-general-16:奇袭",
+      "kind": "skill",
+      "title": "甘宁·奇袭",
+      "sources": [
+        "generals.candidate.json#std-general-16/奇袭"
+      ]
+    },
+    {
+      "id": "general:std-general-17",
+      "kind": "general",
+      "title": "吕蒙",
+      "sources": [
+        "generals.candidate.json#std-general-17"
+      ]
+    },
+    {
+      "id": "skill:std-general-17:克己",
+      "kind": "skill",
+      "title": "吕蒙·克己",
+      "sources": [
+        "generals.candidate.json#std-general-17/克己"
+      ]
+    },
+    {
+      "id": "general:std-general-18",
+      "kind": "general",
+      "title": "黄盖",
+      "sources": [
+        "generals.candidate.json#std-general-18"
+      ]
+    },
+    {
+      "id": "skill:std-general-18:苦肉",
+      "kind": "skill",
+      "title": "黄盖·苦肉",
+      "sources": [
+        "generals.candidate.json#std-general-18/苦肉"
+      ]
+    },
+    {
+      "id": "general:std-general-19",
+      "kind": "general",
+      "title": "周瑜",
+      "sources": [
+        "generals.candidate.json#std-general-19"
+      ]
+    },
+    {
+      "id": "skill:std-general-19:英姿",
+      "kind": "skill",
+      "title": "周瑜·英姿",
+      "sources": [
+        "generals.candidate.json#std-general-19/英姿"
+      ]
+    },
+    {
+      "id": "skill:std-general-19:反间",
+      "kind": "skill",
+      "title": "周瑜·反间",
+      "sources": [
+        "generals.candidate.json#std-general-19/反间"
+      ]
+    },
+    {
+      "id": "general:std-general-20",
+      "kind": "general",
+      "title": "大乔",
+      "sources": [
+        "generals.candidate.json#std-general-20"
+      ]
+    },
+    {
+      "id": "skill:std-general-20:国色",
+      "kind": "skill",
+      "title": "大乔·国色",
+      "sources": [
+        "generals.candidate.json#std-general-20/国色"
+      ]
+    },
+    {
+      "id": "skill:std-general-20:流离",
+      "kind": "skill",
+      "title": "大乔·流离",
+      "sources": [
+        "generals.candidate.json#std-general-20/流离"
+      ]
+    },
+    {
+      "id": "general:std-general-21",
+      "kind": "general",
+      "title": "陆逊",
+      "sources": [
+        "generals.candidate.json#std-general-21"
+      ]
+    },
+    {
+      "id": "skill:std-general-21:谦逊",
+      "kind": "skill",
+      "title": "陆逊·谦逊",
+      "sources": [
+        "generals.candidate.json#std-general-21/谦逊"
+      ]
+    },
+    {
+      "id": "skill:std-general-21:连营",
+      "kind": "skill",
+      "title": "陆逊·连营",
+      "sources": [
+        "generals.candidate.json#std-general-21/连营"
+      ]
+    },
+    {
+      "id": "general:std-general-22",
+      "kind": "general",
+      "title": "孙尚香",
+      "sources": [
+        "generals.candidate.json#std-general-22"
+      ]
+    },
+    {
+      "id": "skill:std-general-22:结姻",
+      "kind": "skill",
+      "title": "孙尚香·结姻",
+      "sources": [
+        "generals.candidate.json#std-general-22/结姻"
+      ]
+    },
+    {
+      "id": "skill:std-general-22:枭姬",
+      "kind": "skill",
+      "title": "孙尚香·枭姬",
+      "sources": [
+        "generals.candidate.json#std-general-22/枭姬"
+      ]
+    },
+    {
+      "id": "general:std-general-23",
+      "kind": "general",
+      "title": "华佗",
+      "sources": [
+        "generals.candidate.json#std-general-23"
+      ]
+    },
+    {
+      "id": "skill:std-general-23:急救",
+      "kind": "skill",
+      "title": "华佗·急救",
+      "sources": [
+        "generals.candidate.json#std-general-23/急救"
+      ]
+    },
+    {
+      "id": "skill:std-general-23:青囊",
+      "kind": "skill",
+      "title": "华佗·青囊",
+      "sources": [
+        "generals.candidate.json#std-general-23/青囊"
+      ]
+    },
+    {
+      "id": "general:std-general-24",
+      "kind": "general",
+      "title": "吕布",
+      "sources": [
+        "generals.candidate.json#std-general-24"
+      ]
+    },
+    {
+      "id": "skill:std-general-24:无双",
+      "kind": "skill",
+      "title": "吕布·无双",
+      "sources": [
+        "generals.candidate.json#std-general-24/无双"
+      ]
+    },
+    {
+      "id": "general:std-general-25",
+      "kind": "general",
+      "title": "貂蝉",
+      "sources": [
+        "generals.candidate.json#std-general-25"
+      ]
+    },
+    {
+      "id": "skill:std-general-25:离间",
+      "kind": "skill",
+      "title": "貂蝉·离间",
+      "sources": [
+        "generals.candidate.json#std-general-25/离间"
+      ]
+    },
+    {
+      "id": "skill:std-general-25:闭月",
+      "kind": "skill",
+      "title": "貂蝉·闭月",
+      "sources": [
+        "generals.candidate.json#std-general-25/闭月"
+      ]
+    },
+    {
+      "id": "mode:eight-player:role-roster",
+      "kind": "mode",
+      "title": "八人局身份牌配置及唯一主公",
+      "sources": [
+        "identity.candidate.json#mode:eight-player:role-roster"
+      ]
+    },
+    {
+      "id": "mode:eight-player:initial-setup",
+      "kind": "mode",
+      "title": "每名角色四张起始手牌、主公先行动及均匀随机的身份分配义务",
+      "sources": [
+        "identity.candidate.json#mode:eight-player:initial-setup"
+      ]
+    },
+    {
+      "id": "mode:eight-player:lord-health",
+      "kind": "mode",
+      "title": "八人局主公体力上限在武将基础值上加一",
+      "sources": [
+        "identity.candidate.json#mode:eight-player:lord-health"
+      ]
+    },
+    {
+      "id": "mode:eight-player:identity-visibility",
+      "kind": "mode",
+      "title": "主公初始公开；其余存活身份隐藏，死亡时公开",
+      "sources": [
+        "identity.candidate.json#mode:eight-player:identity-visibility"
+      ]
+    },
+    {
+      "id": "mode:eight-player:death-consequences",
+      "kind": "mode",
+      "title": "击杀反贼摸三张；主公击杀忠臣弃置其角色区域内所有手牌、装备与判定牌；死亡公开身份",
+      "sources": [
+        "identity.candidate.json#mode:eight-player:death-consequences"
+      ]
+    },
+    {
+      "id": "mode:eight-player:terminal-victory",
+      "kind": "mode",
+      "title": "主公即死分支、唯一存活内奸例外、反贼全员名义获胜与主忠胜利边界",
+      "sources": [
+        "identity.candidate.json#mode:eight-player:terminal-victory"
+      ]
+    },
+    {
+      "id": "timing:turn-phases",
+      "kind": "timing",
+      "title": "回合六阶段的顺序、细分时点、跳过与无角色回合的归属",
+      "sources": [
+        "timing.candidate.json#timing:turn-phases"
+      ]
+    },
+    {
+      "id": "timing:delayed-trick-judgment",
+      "kind": "timing",
+      "title": "判定区延时锦囊后置先判、判定牌揭示与弃置、判定修改及阶段跳过",
+      "sources": [
+        "timing.candidate.json#timing:delayed-trick-judgment"
+      ]
+    },
+    {
+      "id": "timing:draw-and-deck-recycle",
+      "kind": "timing",
+      "title": "摸牌数量与来源、牌堆不足时洗弃牌堆、无牌可用及重洗上限边界",
+      "sources": [
+        "timing.candidate.json#timing:draw-and-deck-recycle"
+      ]
+    },
+    {
+      "id": "timing:card-use-windows",
+      "kind": "timing",
+      "title": "声明使用、选择目标、使用结算、响应、置入弃牌与结算完成各窗口",
+      "sources": [
+        "timing.candidate.json#timing:card-use-windows"
+      ]
+    },
+    {
+      "id": "timing:inserted-and-multi-target",
+      "kind": "timing",
+      "title": "插入结算优先、多目标按行动顺序逐一完成、取消一个目标不误取消其他目标",
+      "sources": [
+        "timing.candidate.json#timing:inserted-and-multi-target"
+      ]
+    },
+    {
+      "id": "timing:trigger-order",
+      "kind": "timing",
+      "title": "同一时机多技能发动顺序、锁定技与装备/武将来源、强制与非强制及版本差异取舍",
+      "sources": [
+        "timing.candidate.json#timing:trigger-order"
+      ]
+    },
+    {
+      "id": "timing:dynamic-skill-membership",
+      "kind": "timing",
+      "title": "结算中获得或失去技能、死亡或失效时已收集与新增触发项的处理",
+      "sources": [
+        "timing.candidate.json#timing:dynamic-skill-membership"
+      ]
+    },
+    {
+      "id": "timing:damage-windows",
+      "kind": "timing",
+      "title": "伤害来源归属、造成/受到伤害前后时机、伤害值修正与防止、最终扣减体力的顺序",
+      "sources": [
+        "timing.candidate.json#timing:damage-windows"
+      ]
+    },
+    {
+      "id": "timing:dying-interruption",
+      "kind": "timing",
+      "title": "体力降至零或以下的濒死插入、救援顺序与循环、嵌套濒死及死亡条件",
+      "sources": [
+        "timing.candidate.json#timing:dying-interruption"
+      ]
+    },
+    {
+      "id": "timing:death-and-terminal",
+      "kind": "timing",
+      "title": "死亡技能、弃置、身份奖惩、濒死续结、即时胜负终止及同归于尽边界",
+      "sources": [
+        "timing.candidate.json#timing:death-and-terminal"
+      ]
+    },
+    {
+      "id": "timing:nullification-and-invalidity",
+      "kind": "timing",
+      "title": "无懈可击链的嵌套顺序、目标无效与效果无效、何时停止后续效果结算",
+      "sources": [
+        "timing.candidate.json#timing:nullification-and-invalidity"
+      ]
+    },
+    {
+      "id": "timing:attribute-and-linked-chain",
+      "kind": "timing",
+      "title": "属性伤害、横置解除与连环传导的伤害来源、顺序、同值传递和终止",
+      "sources": [
+        "timing.candidate.json#timing:attribute-and-linked-chain"
+      ]
+    },
+    {
+      "id": "modifier:composition-and-conflict",
+      "kind": "modifier",
+      "title": "修正器的分层、优先级、加法/覆盖/禁止冲突结果与稳定消解来源",
+      "sources": [
+        "timing.candidate.json#modifier:composition-and-conflict"
+      ]
+    },
+    {
+      "id": "modifier:official-keys-and-scope",
+      "kind": "modifier",
+      "title": "距离、攻击范围、使用次数、手牌上限、伤害与目标合法性等官方规则键及拥有者/全局作用域",
+      "sources": [
+        "timing.candidate.json#modifier:official-keys-and-scope"
+      ]
+    },
+    {
+      "id": "counter:grant-instance-scope",
+      "kind": "counter",
+      "title": "技能次数、标记与修正绑定到具体玩家和技能授予实例，同名技能多实例及撤销隔离",
+      "sources": [
+        "timing.candidate.json#counter:grant-instance-scope"
+      ]
+    },
+    {
+      "id": "counter:turn-phase-lifecycle",
+      "kind": "counter",
+      "title": "每回合/每阶段限制、延迟重置、死亡清理与获得技能当回合可用规则",
+      "sources": [
+        "timing.candidate.json#counter:turn-phase-lifecycle"
+      ]
+    }
+  ]
+}

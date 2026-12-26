@@ -4022,20 +4022,14 @@
     }
   },
   "formal_admission": {
-    "status": "blocked",
-    "ruleset_version": "s0-candidate-2026-12-27",
+    "status": "admitted",
+    "ruleset_version": "bahamut-2018.3-16.identity8.s0.1",
     "required": 131,
-    "covered": 0,
-    "issue_codes": [
-      "MISSING_COVERAGE",
-      "RULESET_NOT_FROZEN",
-      "UNRESOLVED_SCOPE_GAP"
-    ],
-    "scope_gap_ids": [
-      "scope:card:木牛流马"
-    ],
-    "frozen_obligations": 0,
-    "note": "Per-obligation readiness is an audit state only. The existing gate still requires the complete catalog to be frozen and covered; no ready_for_freeze entry changes formal coverage or admits formal experiments."
+    "covered": 131,
+    "issue_codes": [],
+    "scope_gap_ids": [],
+    "frozen_obligations": 131,
+    "note": "Readiness describes individual reviews. Frozen counts refer to the reviewed version. Only the workspace gate checks coverage against current source files and the executed test record."
   },
   "obligations": [
     {

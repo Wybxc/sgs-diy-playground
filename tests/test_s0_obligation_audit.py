@@ -157,9 +157,10 @@ READY_IDS = {
 }
 
 
-def _copy_s0(tmp_path: Path) -> Path:
+def _copy_s0(tmp_path: Path, *, candidate: bool = True) -> Path:
     target = tmp_path / "s0"
-    shutil.copytree(S0, target)
+    ignore = shutil.ignore_patterns("*.frozen.json") if candidate else None
+    shutil.copytree(S0, target, ignore=ignore)
     return target
 
 
@@ -177,8 +178,11 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_audit_expands_all_131_obligations_and_keeps_formal_gate_blocked() -> None:
-    report = build_obligation_audit_report(S0)
+def test_candidate_expands_all_131_obligations_and_keeps_formal_gate_blocked(
+    tmp_path: Path,
+) -> None:
+    candidate = _copy_s0(tmp_path)
+    report = build_obligation_audit_report(candidate)
     catalog = load_candidate_catalog(S0 / "manifest")
     catalog_ids = {item.id for item in catalog.requirements}
     entries = report["obligations"]
@@ -225,7 +229,7 @@ def test_audit_expands_all_131_obligations_and_keeps_formal_gate_blocked() -> No
             assert entry["blockers"]
 
     formal = report["formal_admission"]
-    gate = evaluate_s0_workspace(S0)
+    gate = evaluate_s0_workspace(candidate)
     assert formal == {
         "status": "blocked",
         "ruleset_version": gate.ruleset_version,
@@ -358,7 +362,7 @@ def test_production_resolver_temporarily_exposes_repo_root_for_cli_imports(
 def test_checked_in_reports_are_current_and_check_detects_tampering(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    s0 = _copy_s0(tmp_path)
+    s0 = _copy_s0(tmp_path, candidate=False)
     assert main(["--s0-dir", str(s0), "--write"]) == 0
     generated_json = (s0 / "obligation-audit.report.json").read_text(encoding="utf-8")
     generated_md = (s0 / "obligation-audit.md").read_text(encoding="utf-8")
@@ -369,7 +373,7 @@ def test_checked_in_reports_are_current_and_check_detects_tampering(
     assert "total=131" in capsys.readouterr().out
 
     payload = _read(s0 / "obligation-audit.report.json")
-    payload["formal_admission"]["status"] = "admitted"
+    payload["formal_admission"]["status"] = "forged"
     _write(s0 / "obligation-audit.report.json", payload)
     assert main(["--s0-dir", str(s0), "--check"]) == 1
     assert "report is stale" in capsys.readouterr().err
@@ -635,8 +639,10 @@ def test_interpretation_sources_must_be_versioned_and_independent_source_distinc
         build_obligation_audit_report(s0)
 
 
-def test_report_separates_source_fidelity_from_conformance_without_changing_gate() -> None:
-    report = build_obligation_audit_report(S0)
+def test_report_separates_source_fidelity_from_conformance_without_changing_gate(
+    tmp_path: Path,
+) -> None:
+    report = build_obligation_audit_report(_copy_s0(tmp_path))
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"

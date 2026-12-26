@@ -5,20 +5,23 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import Any
 
 import pytest
 
+from sgs.experiment.admission import FROZEN_LEDGER_FILENAME, evaluate_s0_workspace
 from sgs.experiment.obligation_audit import build_obligation_audit_report
 from sgs.experiment.rule_evidence import (
     EVIDENCE_FILENAME,
     EvidenceError,
     RuleTestPlan,
+    digest,
     input_hashes,
 )
 
@@ -94,14 +97,50 @@ def verify(*, write: bool) -> None:
     )
 
 
+def _refresh_ledger(s0: Path) -> None:
+    """Rebind just the execution receipt after a successful full test run.
+
+    Changes to the rules, review, ledger entries or release decision require
+    a separate review. Validate the prospective ledger before replacing it.
+    """
+    report = evaluate_s0_workspace(s0)
+    if report.admitted:
+        return
+    issues = [issue.code for issue in report.issues]
+    if issues != ["TEST_RECORD_MISMATCH"]:
+        raise EvidenceError(f"cannot rebind this release: {sorted(set(issues))}")
+    path = s0 / FROZEN_LEDGER_FILENAME
+    original = path.read_bytes()
+    proposed = json.loads(original)
+    proposed["verified_tests_digest"] = digest(json.loads((s0 / EVIDENCE_FILENAME).read_bytes()))
+    with TemporaryDirectory() as work:
+        staged = shutil.copytree(s0, Path(work) / "s0")
+        _save(staged / FROZEN_LEDGER_FILENAME, proposed)
+        if not evaluate_s0_workspace(staged).admitted:
+            raise EvidenceError("the staged execution receipt did not pass the release gate")
+    if path.read_bytes() != original:
+        raise EvidenceError("ledger changed during refresh")
+    _save(path, proposed)
+    if not evaluate_s0_workspace(s0).admitted:
+        raise EvidenceError("release inputs changed during refresh")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="record a successful conformance run")
     mode.add_argument("--check", action="store_true", help="compare a fresh run to the record")
+    mode.add_argument(
+        "--refresh",
+        action="store_true",
+        help="run the complete suite and renew only the verified receipt on an unchanged release",
+    )
     args = parser.parse_args(argv)
     try:
-        verify(write=args.write)
+        verify(write=args.write or args.refresh)
+        if args.refresh:
+            _refresh_ledger(S0)
+            print("S0 execution receipt bound to the reviewed release.")
     except (OSError, ValueError) as error:
         print(f"rule verification failed: {error}", file=sys.stderr)
         return 1

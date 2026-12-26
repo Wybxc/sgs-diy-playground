@@ -4,6 +4,15 @@
 
 配套的[义务审阅映射](../rulesets/standard-military/s0/obligation-audit.md)由 `src/sgs/experiment/obligation_audit.py` 生成，CLI：`uv run sgs-rules-audit --check`，测试：`tests/test_s0_obligation_audit.py`。它把全部 131 项映射到分组依赖、来源定位、独立条件、共享规范解释、候选证据、生产符号与全责测试，并绑定相关源码摘要。规范解释的 `confirmed`／`provisional`／`ambiguous` 状态记录声明版本的来源依据、例外、结构化来源交叉核对（跨章节、原文示例、独立来源或版本差异）、竞争解释与最小区分场景；生产观察放在单独的 `conformance_checks` 中，不能充当来源忠实度的核对。`confirmed` 至少要有一条非“实现符合性”的来源核对锚点和一个区分不同解释的关键案例，且不得保留未决歧义或矛盾核对；`ready_for_freeze` 还要求生产证据完整，但只表示单项可提交冻结审阅，**不写入覆盖台账，也不改变正式门禁**。该机制约束抽取规范和验证证据是否分离，不把人工语义审阅或模型共识变成正确性证明。
 
+## 正式版本
+
+`bahamut-2018.3-16.identity8.s0.1` 按 [ADR-0005](adr/0005-bahamut-2018-historical-baseline.md)限定历史身份环境。发布时的 `sgs-gate` 为 `admitted`，覆盖 131/131，缺项、未决范围和错误均为空。可核对[冻结目录](../rulesets/standard-military/s0/manifest/requirements.frozen.json)、[覆盖声明](../rulesets/standard-military/s0/coverage.frozen.json)和[实际执行记录](../rulesets/standard-military/s0/verified-tests.json)。
+
+1. 161 张实体牌含 4 张 EX，与同稿 44 个牌名规则对照。方块五木牛流马由身份牌堆明确选入，依同一稿件的宝物、定量材料、区域和移动条款结算。保留早期范围问题及其全部来源，裁决位于冻结目录的 `resolutions`。
+2. 25 名标准/標参考武将、40 个技能、6 条身份模式义务及 16 条共享契约与候选逐项同序。各自绑定全部已审生产符号和测试函数。79 条已确认解释中 13 条含独立来源或版本对照，其他条目使用原稿的章节或实例等证据。审阅范围及区分案例见[映射](../rulesets/standard-military/s0/obligation-audit.md)。
+3. `REVIEWED_S0_SNAPSHOT` 固定规范化的完整冻结文档。即使重算台账，一并改写版本、规则摘要、范围裁决或来源仍触发 `UNREVIEWED_SNAPSHOT`。换版要重新确认受影响的依据和反例，显式写入新版本、范围及绑定，重跑验证。发现规则错误即重新打开对应义务。
+4. 规则准入不能改变历史轨迹的研究级别。扩展内容、阵容分布、策略的行为边界和实验独立性仍需逐项说明。不能把规则测试通过解释为武将平衡性或策略最优性。
+
 ## 运行证据
 
 [验证器](../experiments/verify_rule_evidence.py)从全责节点与全部候选审查引用取并集，保留跨义务复用。只接受完整的模块级 pytest 测试函数。对每个参数实例，按序检查准备、执行和清理各通过恰好一次。缺少函数、重复收集、筛选、跳过、预期失败或意外通过都不能形成对应证据。验证运行整个 `tests/`，任一测试失败都会中止。
@@ -13,7 +22,17 @@ uv run sgs-rules-audit --check
 uv run python -m experiments.verify_rule_evidence --check
 ```
 
-变更后先核对实现、来源、反例和测试。若审阅映射需要更新，运行 `uv run sgs-rules-audit --write` 并复查差异。使用 `uv run python -m experiments.verify_rule_evidence --write` 执行全量验证，成功后才原子替换[参数实例记录](../rulesets/standard-military/s0/verified-tests.json)。检查新增及消失的用例再提交。该命令没有选例、填写通过数或跳过执行的选项。
+更新测试、策略或其他不改变已审规则和来源的 Python 代码后，用以下顺序刷新。先生成反映当前输入的审计报告，证据过期时应显示阻断。验证成功后再生成发布状态，最后检查差异并一并提交。
+
+```sh
+uv run sgs-rules-audit --write
+uv run python -m experiments.verify_rule_evidence --refresh
+uv run sgs-rules-audit --write
+uv run sgs-rules-audit --check
+uv run sgs-gate
+```
+
+`--write` 只更新通过完整测试产生的回执。`--refresh` 也必须重新执行完整测试，只允许在其他条件已全部满足时绑定新的 `verified_tests_digest`，先在临时副本核验，再原子替换台账。规则、规范、冻结目录、实现和测试引用的变动不能靠刷新绕过。CI 在两种解释器上独立重跑、核对回执并要求真实门禁通过。
 
 [输入摘要](../src/sgs/experiment/rule_evidence.py)涵盖 `src/sgs`、`generals`、`tests` 的 Python 源文件及验证器、工程配置、依赖锁、候选清单、审查映射和义务规范。执行前后必须一致。生成的审计报告与冻结输出不反向参与摘要。记录不写机器路径、时间或自造的 CI 状态。CI 在 3.12、3.13 上各自重新执行并核对完整的参数列表。静态摘要不能证明某人曾实际运行测试，提交的运行记录也不自动赋予正式覆盖，仍需检查 CI 与语义裁决。
 
@@ -27,15 +46,18 @@ uv run python -m experiments.verify_rule_evidence --check
 
 历史目标清单 `cards.target.json` 是 44 个牌名的来源。`cards.candidate.json` 保留为前 160 张逐项对照。加载器校验目标行的有序摘要，防止缺牌、错名、换面或换序仍通过旧台账。下方旧批次中的 130 是当时的范围。
 
-- 从候选 manifest 派生 **131 条义务**，含 44 个按牌名归并的卡牌规则（历史目标库 161 张实体牌均有稳定来源 ID）、25 名武将、40 个技能、6 条八人身份局模式义务，以及 16 条结算／修正器／计数义务（12 timing、2 modifier、2 counter）。状态是 `candidate-not-locked`，不是冻结规则。
+- 从候选 manifest 派生 **131 条义务**，含 44 个按牌名归并的卡牌规则（历史目标库 161 张实体牌均有稳定来源 ID）、25 名武将、40 个技能、6 条八人身份局模式义务，以及 16 条结算／修正器／计数义务（12 timing、2 modifier、2 counter）。保留派生输入的 `candidate-not-locked`，正式版本使用单独快照。
 - 候选台账 `rulesets/standard-military/s0/coverage.candidate.json` 有 0 条覆盖声明。夹具/开发扩展中的真实武将类、57 张真实牌面副本和可重放对局都不计入正式覆盖。
-- `manifest/scope-gaps.candidate.json` 单独保留 1 个未冻结的范围问题。目标牌堆中的方块五【木牛流马】已列入义务，候选生产证据就绪，范围说明尚待冻结。四张 EX 牌的身份局入堆规则已由目标身份牌堆逐张结构、主稿牌面标签和独立官方规则集 3.0 身份局资料共同确认；标准/標 25 名参考武将的元数据与已声明技能由既有 general/skill 义务覆盖，`sn=113` 的印制/动态主公技适用规则由真实初始化与动态授予回归确认，`sn=115 A.3` 的八人局选将流程由主公5选1、其余各3选1并同时亮出（含独立2012规则教学旁证与真实生产设置）确认，相应范围缺口已解除。任何 `unresolved` 项都会生成 `UNRESOLVED_SCOPE_GAP` 并独立阻止准入。
+- `manifest/scope-gaps.candidate.json` 保留原始问题。加载候选时仍会得到 `UNRESOLVED_SCOPE_GAP`。加载冻结目录时核对木牛流马裁决的内容、来源及台账绑定。
 - [延时锦囊复核](references/bahamut-rules.md#延时锦囊置入和生效)修正了出牌时提前询问无懈的偏差。[补充证据](../tests/test_delayed_special_use.py)覆盖三张延时锦囊、无懈可击、三项时机与国色。现有 131 项义务均达到 `ready_for_freeze`。79 条解释具来源锚点和区分场景，其中 13 条含独立来源或版本对照。详见[固定池修正来源](references/bahamut-rules.md#固定池的修正来源)和[主动限定技重获](references/bahamut-rules.md#出牌阶段主动技与限定额度)。[武将牌置牌](references/bahamut-rules.md#武将牌上与牌旁)已处理两种位置与离场顺序。[`counter:grant-instance-scope`](references/bahamut-rules.md#授予离场与未完成结算)已绑定授予实例、计数、标记、附牌和未完成效果的组合证据，[同阶段装备重获](../tests/test_standard_military_warehouse.py)已有生产用例。选将作为身份范围决定绑定 `interp.identity-mode`。[木牛流马和装备移动](references/bahamut-rules.md#身份牌堆的宝物和装备移动)已定点核对。[仓廪材料组合](../tests/test_s0_wooden_ox_evidence.py)及六项参考转化已有生产证据，木牛流马的范围记录仍待版本冻结时一并核销。[失去前标记与延时结算](../tests/test_standard_military_equipment_loss_capabilities.py)已覆盖白银狮子的双向有效性变化、满体力、重获与死亡清理。新发现的偏差须重开相应候选，正式覆盖和准入以事实台账和实际 gate 为准。
+
+## 冻结前的历史核对记录
+
+下方计数与状态均为当时批次，供追查来源和修复过程。
+
 - 2026-12-22 的同一时机触发顺序批次按 `sn=112` 与独立 `gltjk-3.0-2014 rule/principle.html` 补齐 `timing:trigger-order` 的全责候选证据：生产按当前回合角色起座次分块，角色在同一最高优先级别有多个作者触发时以显式 `rule.trigger_order` 决策由角色选择先后，单事件内优先级不回升，同优先新授予可在同一时机加入而更高优先新授予只留待后续事件；锁定技无优先特权，强制/可选按声明执行；`sn=112` 明确标注的 OL 无懈询问特例作为平台差异排除。独立 oracle、反事实变异（无视选择、低先于高、跨角色跳跃、重复声明）与实际生产路径测试见 `tests/test_s0_trigger_order_evidence.py`，`timing:trigger-order` 达到候选 `ready_for_freeze`，候选就绪 127/130；正式 gate 仍为 `blocked`、`required=130`、`covered=0`。
 - 2026-12-22 的标准/標吕布〖无双③〗批次按 `sn=127`、`sn=117`、`sn=112`（二.2(2)b、腳註1、專題二）补齐来源规范、独立预期与生产证据：`无双③` 在成为【决斗】目标后按强制 `CARD_TARGET` 触发执行，施加绑定当前 `CardUseId` 的独立数值规则效果，并通过共享 `CARD_USE_CLOSED_EVENT` 在该次用牌结算关闭时撤销。生产覆盖目标持有、机会前撤销、机会后撤销、同窗内获得（含目标座次已过）、与②并存、强制提交和后续用牌无残留；独立 `Clause3Observation`、实际牌序/伤害目标/账本核对及反事实变异见 `tests/test_s0_wushuang_clause3_evidence.py`。`skill:std-general-24:无双` 达到候选 `ready_for_freeze`，候选就绪 128/130；规范解释 74 条确认、1 条暂行，候选审阅台账 92 条，正式 gate 仍为 `blocked`、`required=130`、`covered=0`。
 - 2026-12-22 的授予标记贡献批次按 `sn=112` 专题二、`sn=118 O` 与 `sn=110` 补齐多来源叠加、撤销差额扣除、绝对值覆盖和死亡双集合清理：新增 `add_mark`、`AddMarkEffect`、`ClearDepartedMarksEffect`，`GameRuntime` 保存逐 `(发动角色, SkillId, 授予实例)` 贡献，`set_mark` 继续绝对值覆盖；撤销一个授予只减其贡献，死亡清理清空死者持有标记并只移除死者来源在其他角色上的贡献。`tests/test_s0_mark_contributions_evidence.py` 用真实强制触发、覆盖、撤销、死亡和独立反事实观测器验证；Trace schema 升到 v12 记录 `mark_contributions`，v11 不得作为当前逐记录重放。`review.additive-mark-contributions` 登记为候选窄证据，`counter:grant-instance-scope` 仍因一般卡位、完整效果类别与主动限定技重获暂行歧义未冻结；候选审阅 93 条，正式 gate 仍为 `blocked`、`required=130`、`covered=0`。
-- `uv run sgs-gate` 当前输出 `status: blocked`、退出码 1，131 个 `MISSING_COVERAGE`、`RULESET_NOT_FROZEN` 与 1 个 `UNRESOLVED_SCOPE_GAP`（木牛流马）。`mode`、`timing`、`modifier`、`counter` 的**候选义务清单**已经存在，所以不再报告类别缺失；但候选文本与当前切片机制没有正式运行时实现证据，仍全部未覆盖。
-- 因此 S0.6 是“门禁机制已落地、真实规则尚未通过”，不是 S0.6 或 MVP 完成。
 - 2026-12-19 的 `review.draw-refill` 候选证据试点（独立约束检查、反事实变异见证与真实摸牌路径测试）只记录为可复核候选证据，仍不加入台账；门禁保持 `blocked`、`required=130`、`covered=0`。
 - 2026-12-20 在 `review.draw-refill` 之外已有二十一项新增或加固候选证据：`review.response-permission-conflict`、`review.modifier-denial-precedence`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-phases`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.grant-mark-cleanup`、`review.slash-phase-scope` 与 `review.acquired-skill-same-timing-evidence`；后续新增 `review.lijian-generated-duel`、`review.invalid-target-vs-nullification`、`review.qixi-converted-dismantle`、`review.qianxun-target-prohibition`、`review.lianying-atomic-hand-loss`、`review.huang-yueying-jizhi-qicai`、`review.xuchu-luoyi-evidence`、`review.guo-jia-tiandu-evidence`、`review.zhuge-liang-kongcheng`、`review.daqiao-guose-conversion`、`review.daqiao-liuli-target-transfer`、`review.guo-jia-yiji-evidence`、`review.zhuge-liang-guanxing-evidence`、`review.lv-meng-keji`、`review.cao-cao-jianxiong-damage-channel`、`review.zhangba-two-hand-slash`、`review.cao-cao-hujia-assisted-response`、`review.liu-bei-rende`、`review.liu-bei-jijiang` 与 `review.death-window-evidence`。逐项义务、来源、独立预期、范围限制与反事实见证见[候选审阅台账](../rulesets/standard-military/s0/review-map.candidate.json)；它们均含真实生产路径测试并由 CI 运行，只记录窄范围候选证据，不等同于正式覆盖。候选审阅台账共 89 条记录（含未通过/证据不足状态），仍不修改 manifest 或候选台账；门禁仍为 `blocked`、`required=130`、`covered=0`。
 - 本轮同时纠正了候选审阅台账中两条仍指向旧模拟原型同名测试的无懈证据引用，改绑到生产 `TrickCardRules` 测试并新增独立生产证据；原型输出仍不计入规则符合性覆盖。
@@ -71,7 +93,7 @@ uv run python -m experiments.verify_rule_evidence --check
 内存中的 `evaluate_admission(catalog, ledger)` 仅对照结构，便于诊断。正式入口必须加载工作区并执行 `evaluate_s0_workspace(s0).require()`。结构比较汇总全部问题，不因发现第一个缺口而提前返回。只有没有任何问题时报告才是 `admitted`：
 
 1. 规则集状态必须为 `frozen`；候选状态明确阻止正式准入。
-2. 必须存在 `REQUIRED_FACETS` 的全部义务类别：`card`、`general`、`skill`、`mode`、`timing`、`modifier`、`counter`。候选清单已提供各类别的候选义务（身份模式是 S0.3 纯契约候选，结算等是 S0.5 待决清单）；有类别不等于有已冻结、已实现语义。
+2. 必须存在 `REQUIRED_FACETS` 的全部义务类别：`card`、`general`、`skill`、`mode`、`timing`、`modifier`、`counter`。每个类别都需要其实现和测试依据。
 3. 已声明的范围缺口必须全部解决；任一 `unresolved` 项产生 `UNRESOLVED_SCOPE_GAP`，不因 131 项义务被声明覆盖而放行。
 4. 台账的 `ruleset` 必须匹配目录名。
 5. 台账的 `catalog_digest` 必须匹配当前义务及范围缺口清单的规范化 JSON SHA-256。义务 ID、类别、标题、来源、范围缺口或目录版本变化都会使旧台账失效，必须重新评审，不能复用旧证据。
@@ -95,8 +117,6 @@ uv run python -m experiments.verify_rule_evidence --check
 
 静态检查不执行测试。通过记录可以检测漂移，但不能替代 CI 重跑与规则语义审查。即使通过规则门禁，独立策略、数据划分和统计证据仍然需要单独评估。
 
-## 下一步
+## 发布后的变更
 
-1. S0.1–S0.5 锁定来源、卡牌效果文本、身份局模式、参考技能与结算契约。严格冻结快照加载器已实现：必须同时提交 `manifest/requirements.frozen.json` 与 `coverage.frozen.json`，冻结清单须逐项匹配当前 131 项候选义务及来源，并为每项既有范围缺口写入非空解决说明与来源；任一要求删减、遗漏或只提交一侧都会拒绝。当前仓库尚无冻结产物，仍按候选快照阻断。
-2. 每实现一项正式规则，在对应测试通过的 PR 中填写实现与测试证据；仅当 CI 有通过记录才可合并。
-3. S2–S4 的正式模拟和分析入口统一调用 `report.require()`；夹具与干预实验走独立标记，绝不混入正式数据。
+遇到新的版本冲突、未覆盖的有效组合或不符来源的行为时，保留原版本及其对局，增加能区分两种语义的生产测试。规则修复要同步调整相应审查依据、规则摘要和版本，发布新的冻结目录及台账。确定性重演使用原版本。夹具与干预实验保留独立标记。

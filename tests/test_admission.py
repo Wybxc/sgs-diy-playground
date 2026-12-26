@@ -300,6 +300,12 @@ def test_missing_invalid_duplicate_and_extra_claims_are_all_reported() -> None:
     assert "MISSING_TEST_EVIDENCE" in codes(evaluate_admission(catalog, blank_test))
 
 
+def _candidate_workspace(tmp_path: Path) -> Path:
+    target = tmp_path / "candidate"
+    shutil.copytree(S0, target, ignore=shutil.ignore_patterns("*.frozen.json"))
+    return target
+
+
 def test_ledger_loader_validates_schema_and_cli_reports_blocked(tmp_path: Path, capsys) -> None:
     with pytest.raises(AdmissionInputError, match="cannot read"):
         load_ledger(tmp_path / "missing.json")
@@ -322,7 +328,7 @@ def test_ledger_loader_validates_schema_and_cli_reports_blocked(tmp_path: Path, 
     with pytest.raises(AdmissionInputError, match="string test references"):
         load_ledger(broken_entries)
 
-    assert main(["--s0-dir", str(S0)]) == 1
+    assert main(["--s0-dir", str(_candidate_workspace(tmp_path))]) == 1
     captured = capsys.readouterr()
     payload = json.loads(captured.out)
     assert payload["schema"] == REPORT_SCHEMA
@@ -334,8 +340,8 @@ def test_ledger_loader_validates_schema_and_cli_reports_blocked(tmp_path: Path, 
     assert "invalid admission input" in capsys.readouterr().err
 
 
-def test_workspace_evaluator_uses_candidate_ledger_and_exposes_counts() -> None:
-    report = evaluate_s0_workspace(S0)
+def test_workspace_evaluator_uses_candidate_ledger_and_exposes_counts(tmp_path: Path) -> None:
+    report = evaluate_s0_workspace(_candidate_workspace(tmp_path))
     assert not report.admitted
     assert report.ruleset == "standard-military"
     assert report.ruleset_version == "s0-candidate-2026-12-27"

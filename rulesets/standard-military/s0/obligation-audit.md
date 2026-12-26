@@ -6,9 +6,10 @@
 
 ## Formal gate
 
-- Status `blocked`; required `131`; formally covered `0`; frozen obligations `0`.
-- Gate issue codes: MISSING_COVERAGE, RULESET_NOT_FROZEN, UNRESOLVED_SCOPE_GAP.
-- Per-obligation readiness is an audit state only. The existing gate still requires the complete catalog to be frozen and covered; no ready_for_freeze entry changes formal coverage or admits formal experiments.
+- Status `admitted`; required `131`; formally covered `131`; frozen obligations `131`.
+- Version `bahamut-2018.3-16.identity8.s0.1`.
+- Gate issue codes: none.
+- Readiness describes individual reviews. Frozen counts refer to the reviewed version. Only the workspace gate checks coverage against current source files and the executed test record.
 
 ## Readiness by obligation
 
