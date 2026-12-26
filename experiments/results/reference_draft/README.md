@@ -16,7 +16,7 @@
 | [1228224](first/standard-military-development-1228224.trace.json.gz) | 6046 | 诸葛亮内奸 |
 | [1228231](first/standard-military-development-1228231.trace.json.gz) | 5749 | 陆逊内奸、夏侯惇忠臣 |
 
-同一版本对归档的六局分别做了决定流重演。索引保留其余 26 局的摘要和可复现配置。命令使用 Bash 或 Zsh。
+同一版本对归档的六局分别做了决定流重演。索引保留其余 26 局的摘要和可复现配置。从 `4caf1a1` 重现开发样本。命令使用 Bash 或 Zsh。
 
 ```sh
 seeds=()
@@ -27,4 +27,20 @@ uv run sgs-dev analyze /tmp/draft-first --json-out /tmp/draft-report.json --mark
 uv run sgs-dev replay /tmp/draft-first/standard-military-development-1228201.trace.json --extension generals
 ```
 
-这批是开发样本。下一步[单因子对照](../../plans/reference_draft.md)保持身份与配牌过程，专门检查没有个体估值时的选将基线。
+## 在受检发布下改变同分处理
+
+[预先约定](../../plans/reference_draft.md)只改变未估值的选将基线。两臂都是八人自然对局，各自完整执行主公先选、其他七人后选、开局发牌及后续游戏。预先设定的预算用尽时记录前缀。若首个分歧不在同一席同一菜单上的实际选择、初始牌或身份不一致、选将不完整、策略决定关联缺失或发生异常，[对照程序](../../reference_draft.py)拒绝输出可解释的配对差值。
+
+下列命令分别完成两臂采集、另一份配对检查、逐臂离线分析和一局重演。工作目录、输出文件须不存在。第二条读取已有证据，不重复运行游戏。
+
+```sh
+uv run python -m experiments.reference_draft development /tmp/sgs-position --run --output /tmp/result.json
+uv run python -m experiments.reference_draft development /tmp/sgs-position --output /tmp/checked.json
+cmp /tmp/result.json /tmp/checked.json
+for arm in first uniform; do
+  uv run sgs-study analyze "/tmp/sgs-position/$arm" --output-dir "/tmp/sgs-position/$arm-report" --metric experiments/metrics/first_play.py
+done
+uv run sgs-study replay /tmp/sgs-position/uniform/1228201.trace.json
+```
+
+核对时在 `identity.setup` 的位置还原两臂的 8 个身份、8 份各 4 张有序起手牌、余下的 129 张牌。比较采用完整实体 ID 序列的摘要。主公没有选中的武将可能回池，因此主公改选后其他席的菜单变化属于实验路径的一部分。每个种子是一对，不能把同一局的多个位置作为独立样本。

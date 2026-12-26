@@ -42,8 +42,8 @@ from .development_diagnostics import (
 from .draft_evidence import draft_evidence
 
 TRACE_REPORT_SCHEMA = "sgs.trace-report/1"
-_SUCCESS_STATUSES = frozenset({"development-terminal", "capped"})
-_TERMINAL_STATUSES = frozenset({"development-terminal"})
+_SUCCESS_STATUSES = frozenset({"development-terminal", "reference-terminal", "capped"})
+_TERMINAL_STATUSES = frozenset({"development-terminal", "reference-terminal"})
 _FAILED_STATUSES = frozenset({"invalid-policy", "rule-violation", "simulation-error"})
 _INTERACTION_EVENT_TIMINGS = frozenset(
     {
@@ -991,7 +991,7 @@ def _resource_metrics(
             sorted(Counter(_status(document) for document in included).items())
         ),
         "scope_note": (
-            "observed event and resource facts across analyzed development-terminal and capped "
+            "observed event and resource facts across analyzed terminal and capped "
             "runs; failed runs are excluded and capped endpoints remain censored. "
             "healed_by_player/heal_events_by_player remain target-received aliases; use "
             "healed_by_target_player/healed_by_source_player for explicit attribution."
@@ -1141,7 +1141,7 @@ def _targeting_and_response_metrics(
             sorted(Counter(_status(document) for document in included).items())
         ),
         "scope_note": (
-            "observed target and response decisions across analyzed development-terminal and "
+            "observed target and response decisions across analyzed terminal and "
             "capped runs; failed runs are excluded and descriptive proxies are not design verdicts"
         ),
         "target_selections": {
@@ -1402,7 +1402,7 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
             ),
         },
         "win_rate_basis": (
-            "decisive terminal development runs only; victory.winners includes winning "
+            "decisive terminal identity runs only; victory.winners includes winning "
             "side seats and draw terminals are excluded separately"
         ),
         "censored_policy": (
@@ -1511,7 +1511,7 @@ def _decision_agency_metrics(documents: Sequence[TraceDocument]) -> dict[str, An
             ),
         },
         "scope_note": (
-            "observed decision opportunities across analyzed development-terminal and capped "
+            "observed decision opportunities across analyzed terminal and capped "
             "runs; failed traces are excluded and reported in anomalies; rejection counts are "
             "policy outcomes, not rule facts"
         ),
@@ -1986,7 +1986,9 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
 
     dataset = report["dataset"]
     lines = [
-        "# Trace-first 开发分析报告",
+        "# 参考池轨迹核验报告"
+        if report.get("mode") == "reference-archive"
+        else "# Trace-first 开发分析报告",
         "",
         "> 仅基于已保存语义轨迹的只读分析；不重新模拟。开发数据不构成正式准入或强度结论。",
         "",
@@ -2012,7 +2014,20 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         f"- capped 对局数：{len(report['termination']['capped_runs'])}",
     ]
     unverified_modes = dataset["unverified_scenario_modes"]
-    if unverified_modes:
+    if report.get("mode") == "reference-archive":
+        archive = report["archive"]
+        recorded = archive["recorded_reference"]
+        lines.extend(
+            [
+                f"- 归档规则版本 `{recorded['ruleset_version']}`。",
+                f"- 选将基线 `{archive['plan']['draft']}`，"
+                f"抽样种子 `{archive['plan']['draft_seed']}`。",
+                f"- 逐局索引摘要 `{archive['index_sha256']}`。",
+                "- 此报告核对索引、原始字节与决定记录。"
+                "规则准入只适用于运行时工作区，离线读取不重新授予准入。",
+            ]
+        )
+    elif unverified_modes:
         lines.append(
             f"- 未获准的模式声明：{', '.join(unverified_modes)}；"
             "轨迹头部不能代替规则冻结与覆盖门禁，仍按未准入数据分析。"

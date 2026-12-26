@@ -30,7 +30,7 @@ from sgs.contracts.trace import (
 )
 
 DIAGNOSTIC_SCHEMA = "sgs.development-diagnostics/3"
-_SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
+_SUCCESS_STATUSES = frozenset({"capped", "development-terminal", "reference-terminal"})
 type SkillMode = Literal["active", "trigger", "other", "unknown"]
 
 
@@ -403,7 +403,7 @@ def analyze_trace(
     anomalies = _anomalies(document.records)
     if status not in _SUCCESS_STATUSES:
         limitations = [
-            "run did not complete as capped or development-terminal; "
+            "run lacks a terminal or capped outcome; "
             "skill and endpoint metrics are unavailable rather than zero"
         ]
         return TraceDiagnostic(

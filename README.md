@@ -24,6 +24,16 @@ cd sgs-diy-playground
 uv sync
 ```
 
+在已审版本下运行完整参考池，重演后用同一份数据检查八席的首次出牌机会。使用新的输出目录。
+
+```sh
+uv run sgs-study run --seed 1228201 --output-dir /tmp/sgs-study
+uv run sgs-study replay /tmp/sgs-study/1228201.trace.json
+uv run sgs-study analyze /tmp/sgs-study --output-dir /tmp/sgs-report --metric experiments/metrics/first_play.py
+```
+
+[参考池说明](docs/experiments.md#受检参考池)包括适用版本、选将方式、证据范围与失败处理。自定义内容和策略请走开发入口。
+
 从参考池私下选将，运行八人开发对局并保存轨迹。省略 `--draft --extension generals` 可保留无武将的调试模式。
 
 ```sh

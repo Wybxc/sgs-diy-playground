@@ -44,6 +44,7 @@ from .provenance import card_catalog, implementation_provenance
 
 type RunStatus = Literal[
     "development-terminal",
+    "reference-terminal",
     "capped",
     "invalid-policy",
     "rule-violation",
@@ -293,6 +294,7 @@ def _runtime(
     content: ContentBundle,
     general_defs: tuple[GeneralDef, ...] | None,
     cards: tuple[Card, ...],
+    version: str = "development-not-admitted",
 ):
     rules = RuleBook(content)
     if general_defs is None:
@@ -333,7 +335,7 @@ def _runtime(
     )
     runtime = GameRuntime(
         game_id=config.game_id,
-        rules_version=f"{rules.version};{BASELINE};development-not-admitted",
+        rules_version=f"{rules.version};{BASELINE};{version}",
         seed=config.seed,
         state=state,
         scheduler=TurnScheduler(
@@ -397,6 +399,20 @@ def run_development_game(
     pins are part of the recorded rules version.
     """
 
+    return _run_identity_game(
+        config, policy_factory, content=content, replay=replay, reference=None
+    )
+
+
+def _run_identity_game(
+    config: DevelopmentConfig,
+    policy_factory: PolicyFactory | None,
+    *,
+    content: ContentBundle | None,
+    replay: TraceDocument | None,
+    reference: dict[str, Any] | None,
+) -> DevelopmentRun:
+    """Shared executor. Only the gated reference runner supplies a release manifest."""
     if content is not None and not isinstance(content, ContentBundle):
         raise TypeError("content must be a ContentBundle or None")
     bundle = ContentRegistry().resolve() if content is None else content
@@ -425,23 +441,29 @@ def run_development_game(
     cards = build_target_deck()
     scenario = _scenario_for(config, general_defs, cards, bundle)
     scenario["content"] = _content_manifest(bundle)
+    version = "development-not-admitted"
+    if reference is not None:
+        if not config.select_generals or config.roles is not None or config.policy != "belief":
+            raise ValueError("reference runs require the full private draft and random identities")
+        version = reference["ruleset_version"]
+        scenario.update(mode="reference-identity", reference=deepcopy(reference))
     if replay is not None and (
         replay.game_id != config.game_id
         or replay.seed != config.seed
         or not _recorded_scenario_matches(replay.scenario, scenario)
     ):
-        raise ReplayMismatch("development replay config does not match the recorded scenario")
+        raise ReplayMismatch("identity replay config does not match the recorded scenario")
     runtime, _rules, recorder, oracle, playback = _runtime(
-        config, policies, replay, bundle, general_defs, cards
+        config, policies, replay, bundle, general_defs, cards, version
     )
     initial_state = runtime.state.snapshot()
     if replay is not None:
         if replay.rules_version != runtime.rules_version:
-            raise ReplayMismatch("development replay rules version differs")
+            raise ReplayMismatch("identity replay rules version differs")
         if replay.policies != oracle.versions:
-            raise ReplayMismatch("development replay policy versions differ")
+            raise ReplayMismatch("identity replay policy versions differ")
         if replay.initial_state != initial_state:
-            raise ReplayMismatch("development replay initial state differs")
+            raise ReplayMismatch("identity replay initial state differs")
     outcome: dict[str, Any]
     status: RunStatus
     error_message: str | None = None
@@ -487,6 +509,8 @@ def run_development_game(
         status = (
             "capped"
             if loop_result.stop_reason in {"max_phases", "max_actions"}
+            else "reference-terminal"
+            if reference is not None
             else "development-terminal"
         )
         outcome = {

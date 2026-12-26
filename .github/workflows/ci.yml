@@ -33,3 +33,5 @@ jobs:
       - run: uv run sgs-rules-audit --check
       - name: Require the reviewed S0 release and its executed coverage
         run: uv run sgs-gate
+      - name: Verify the admitted reference run, offline report and replay
+        run: uv run python -m experiments.verify_reference_smoke

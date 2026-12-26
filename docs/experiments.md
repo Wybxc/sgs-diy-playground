@@ -2,9 +2,26 @@
 
 本项目采用 Trace-first 实验工作流：先运行自然对局并保存语义轨迹，再从同一批数据提取多个指标。只有需要对照、消融或反事实时，才追加相应模拟。
 
-当前命令运行的是开发模式（`development-not-admitted`）；正式强度实验必须通过[准入门禁](coverage-gate.md)。
+有两条使用同一生产执行器的入口。任意 DIY、策略包、固定座次等探索走 `sgs-dev`，记录为 `development-not-admitted`。要验证[准入门禁](coverage-gate.md)覆盖的历史参考池，用 `sgs-study`。规则准入对策略有效性、抽样设计、武将强度不作保证。
 
-## 命令入口
+## 受检参考池
+
+在源码仓库的同一提交运行。每次指定尚不存在的批次或报告目录，避免旧文件混入。
+
+```sh
+uv run sgs-study run --seed 1228201 --draft-policy first --output-dir /tmp/sgs-first
+uv run sgs-study replay /tmp/sgs-first/1228201.trace.json
+uv run sgs-study analyze /tmp/sgs-first --output-dir /tmp/sgs-first-report --metric experiments/metrics/first_play.py
+```
+
+- `run` 在读取参考包前及批次结束后检查已审发布、覆盖与本地全量测试回执。只允许该版本完整的 25 人包和自然随机身份，无外部扩展、指定武将、预设手牌、替换台账或规则覆写。每局保存文件及逐字节摘要，在 `study.json` 记录批次配置、版本、准入证据、选项、分配、策略解释摘要与逐局状态。每个 `--seed` 对应一局。全部正常终局返回 0，有删失或失败返回 1 并保留证据。输入错误、准入阻断或 I/O 错误返回 2，缺失索引的批次不可分析。
+- 各席独立使用 `belief`。选将暂时没有武将估值，`--draft-policy first` 取菜单首项，默认 `uniform` 用每席独立的策略随机流在可见候选中等概率打破同分。固定 `--draft-seed`（默认 1228299），与游戏种子及座号一起派生。该流不消耗发牌或分配身份的随机数。主公先选可以改变其他席位候选。均匀选择不能解释为择优。
+- `replay` 需要相同发布、测试回执和内容，使用存档的随机结果与合法选择重走生产执行路径，核对整份文档。支持原始 JSON 和 gzip。核对策略本身需按原提交和参数重新启动独立对局，再比较原始轨迹。失败局的流可能不完整。
+- `analyze` 不重演，不需要旧发布可执行。它检查种子序列、相对路径、字节摘要、版本、选将、终局或删失状态，输出 `analysis.json` 和 `analysis.md`。归档是全知分析材料，含私选、手牌和身份。记录声明只供复核，不能认证来源或让外来文件自动取得准入。只加载显式指定且信任的分析模块，轨迹数据不得传给策略。
+
+上例的 [first_play 分析器](../experiments/metrics/first_play.py)读取 `extensions.first_play.per_run` 各席第一次出牌菜单、首次有结束以外的操作、此前首个出牌跳过事件、死亡记录和其他询问数。用同一 `game_id` 下的 `seq` 查原始记录。仅分析可验证的决胜局，缺少菜单和被迫结束出牌分开，触顶也不补零。回合外能否响应或发动技能要另外检查。
+
+## 开发命令入口
 
 在仓库根目录运行：
 

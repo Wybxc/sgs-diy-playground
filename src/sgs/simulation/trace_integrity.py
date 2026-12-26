@@ -77,26 +77,63 @@ def victory_frames(
     """
     outcome = document.outcome or {}
     if (
-        outcome.get("status") != "development-terminal"
+        outcome.get("status") not in {"development-terminal", "reference-terminal"}
         or not outcome.get("victory")
         or document.final_state is None
     ):
-        raise ValueError("not a classified complete development victory")
+        kind = (
+            "reference" if document.scenario.get("mode") == "reference-identity" else "development"
+        )
+        raise ValueError(f"not a classified complete {kind} victory")
+    yield from outcome_frames(document)
+
+
+def outcome_frames(
+    document: TraceDocument,
+) -> Iterator[tuple[TraceRecord, ResolutionRecord | None, dict[str, Any]]]:
+    """Check classified results and censored prefixes against their recorded transitions.
+
+    Only an effect budget may interrupt an open resolution. A capped prefix
+    cannot contribute any victory or draw, even with eight accepted offers.
+    """
+    outcome = document.outcome or {}
+    capped = outcome.get("status") == "capped"
+    interrupted = capped and outcome.get("stop_reason") == "max_effects"
+    if capped:
+        if outcome.get("stop_reason") not in {"max_actions", "max_phases", "max_effects"}:
+            raise ValueError("missing cap reason")
+        expected = None
+    elif outcome.get("status") in {"development-terminal", "reference-terminal"}:
+        expected = {"identity_victory": "identity.victory", "draw": "game.draw"}.get(
+            outcome.get("stop_reason", "")
+        )
+        if expected is None:
+            raise ValueError("missing terminal classification")
+    else:
+        raise ValueError("not a classified result")
+    if (
+        document.final_state is None
+        or (outcome.get("victory") is not None) != (expected == "identity.victory")
+        or (outcome.get("draw") is not None) != (expected == "game.draw")
+        or outcome.get("error") is not None
+    ):
+        raise ValueError("inconsistent terminal data")
     stack: list[ResolutionRecord] = []
     seen: set[int] = set()
     decisions: set[int] = set()
     reconstructed = deepcopy(document.initial_state)
-    victory = False
+    terminal = None
     for seq, record in enumerate(document.records, 1):
         if record.seq != seq:
             raise ValueError(f"record gap at {seq}")
         top = stack[-1] if stack else None
         if isinstance(record, StateRecord):
             apply_operations(reconstructed, record.operations)
-        elif isinstance(record, EventRecord) and record.timing == "identity.victory":
-            if victory or record.payload != outcome["victory"]:
-                raise ValueError(f"duplicate or conflicting victory at {seq}")
-            victory = True
+        elif isinstance(record, EventRecord) and record.timing in {"identity.victory", "game.draw"}:
+            key = "victory" if record.timing == "identity.victory" else "draw"
+            if terminal is not None or record.timing != expected or record.payload != outcome[key]:
+                raise ValueError(f"duplicate or conflicting result at {seq}")
+            terminal = record.timing
         elif isinstance(record, ResolutionRecord):
             if record.action == "opened":
                 if record.resolution_id in seen or record.parent != (
@@ -111,7 +148,10 @@ def victory_frames(
                 or record.resolution_id != top.resolution_id
                 or record.frame_kind != top.frame_kind
                 or record.parent != top.parent
-                or record.outcome not in {"settled", "terminated"}
+                or (
+                    record.outcome not in {"settled", "terminated"}
+                    and not (interrupted and record.outcome == "aborted")
+                )
             ):
                 raise ValueError(f"invalid resolution closure at {seq}")
             else:
@@ -121,10 +161,10 @@ def victory_frames(
                 raise ValueError(f"rejected, empty or duplicate decision at {seq}")
             decisions.add(record.decision_id)
         yield record, top, reconstructed
-    if stack:
+    if stack and not interrupted:
         raise ValueError("unclosed resolution frames")
-    if not victory or reconstructed != document.final_state:
-        raise ValueError("missing victory event or inconsistent final snapshot")
+    if terminal != expected or reconstructed != document.final_state:
+        raise ValueError("missing terminal event or inconsistent final snapshot")
 
 
 def first_choice_difference(left: TraceDocument, right: TraceDocument) -> int | None:
