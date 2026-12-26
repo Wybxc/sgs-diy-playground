@@ -1507,6 +1507,9 @@ def test_zhuque_fan_applies_after_wusheng_conversion() -> None:
     )
     assert execution.use.logical.source_skill == WUSHENG
     assert execution.use.logical.virtual
+    assert execution.use.logical.name == FIRE_SLASH
+    assert execution.use.logical.materials == (material,)
+    assert execution.use.history_name == execution.committed.logical.name == SLASH
     assert state.players[P2].health == 3
     assert len(_decisions(recorder)) == 1
     assert state.invariant_violations() == []

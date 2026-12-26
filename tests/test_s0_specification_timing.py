@@ -13,8 +13,23 @@ import pytest
 
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.trace import DecisionRecord, EventRecord, RuleEffectRecord
-from sgs.rules.authoring import CARD_TARGET, CARD_TARGET_SPECIFIED, BoundPlayer, General, Skill
-from sgs.rules.domain import UsePermission, UseWaiver, rule_effect_ledger
+from sgs.rules.authoring import (
+    CARD_TARGET,
+    CARD_TARGET_SPECIFIED,
+    CARD_USE_DECLARED,
+    BoundPlayer,
+    General,
+    Skill,
+)
+from sgs.rules.domain import (
+    CARD_USE_OPENED,
+    HEALTH_CHANGED,
+    CardUseOpened,
+    HealthChange,
+    UsePermission,
+    UseWaiver,
+    rule_effect_ledger,
+)
 from sgs.rules.standard_military.basic import SLASH, BasicUseStatus
 from sgs.rules.standard_military.usage import UseCardRequest, use_card
 from tests.helpers import drive, enter_play
@@ -133,3 +148,104 @@ def test_cixiong_discard_already_visible_to_recipient_trigger() -> None:
     draw = next(r for r in records if isinstance(r, EventRecord) and "目标后已经空手" in r.summary)
     assert discard.seq < recipient.seq < draw.seq
     assert not state.invariant_violations()
+
+
+def test_fan_conversion_precedes_opened_use_and_survives_weapon_removal() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (SLASH,)}, triggers=_book(WindowProbe))
+    state = runtime.state
+    _equip(state, P1, "朱雀羽扇")
+    _equip(state, P2, "藤甲")
+    runtime.grant_skill(P1, REMOVE)
+    enter_play(runtime)
+    result = drive(runtime, rules.use_slash(P1, ids[1][0], P2))
+    assert result.nature_changed_by == "朱雀羽扇"
+    assert result.damage and result.damage.dealt == 2
+    assert result.committed.logical.name == SLASH
+    assert result.use.logical.name == result.use.logical.face.name == "火杀"
+    assert result.use.logical.materials == result.committed.logical.materials == (ids[1][0],)
+    assert result.use.logical.face.suit == result.committed.logical.face.suit
+    assert rules.context.card_uses.use_for_commit(result.committed.event_id) == result.use
+    assert rules.context.used_in_phase(P1, SLASH) == 1
+    assert rules.context.used_in_phase(P1, "火杀") == 0
+    records = recorder.ordered()
+    (prompt,) = [
+        r for r in records if isinstance(r, DecisionRecord) and r.context.endswith("zhuque_fan")
+    ]
+    windows = {
+        r.timing: r
+        for r in records
+        if isinstance(r, EventRecord)
+        and r.timing
+        in {
+            "card_committed",
+            "card_use.declared",
+            "card_use.opened",
+            "card.target_specified",
+            "card.target",
+        }
+    }
+    assert windows["card_committed"].payload["name"] == SLASH
+    assert windows["card_use.declared"].seq < prompt.seq < windows["card_use.opened"].seq
+    for timing in ("card_use.opened", "card.target_specified", "card.target"):
+        assert windows[timing].payload["name"] == "火杀"
+        assert windows[timing].payload["card_use"] == int(result.use.id)
+    assert not state.invariant_violations()
+
+
+def test_declaration_skill_can_remove_fan_before_equipment_opportunity() -> None:
+    skill = SkillId("test.declaration.remove")
+
+    class RemoveFan(General):
+        id = "test.declaration"
+        name = "声明后探针"
+        faction = "test"
+        max_health = 4
+        remove = Skill("停扇", id=skill)
+
+        @remove.trigger(CARD_USE_DECLARED.where(lambda owner, fact: fact.user == owner.id))
+        async def act(self: BoundPlayer, fact: CardUseOpened) -> None:
+            if fact.name == SLASH and self.equipment:
+                await self.commit_skill()
+                await self.discard_cards(self.equipment)
+
+    runtime, rules, recorder, ids = _runtime({1: (SLASH,)}, triggers=_book(RemoveFan))
+    _equip(runtime.state, P1, "朱雀羽扇")
+    _equip(runtime.state, P2, "藤甲")
+    runtime.grant_skill(P1, skill)
+    enter_play(runtime)
+    result = drive(runtime, rules.use_slash(P1, ids[1][0], P2))
+    assert result.status == BasicUseStatus.INVALIDATED
+    assert result.use.logical == result.committed.logical
+    assert not any(isinstance(r, DecisionRecord) for r in recorder.ordered())
+    assert not runtime.state.invariant_violations()
+
+
+def test_bound_author_receives_decoded_use_and_health_facts_in_a_real_slash() -> None:
+    skill = SkillId("test.typed.author")
+    seen: list[tuple[str, int]] = []
+
+    class Typed(General):
+        id = "test.typed-general"
+        name = "用牌与体力变化探针"
+        faction = "test"
+        max_health = 4
+        record = Skill("观察", id=skill)
+
+        @record.trigger(CARD_USE_OPENED.where(lambda owner, fact: fact.user == owner.id))
+        async def opened(self: BoundPlayer, fact: CardUseOpened) -> None:
+            assert isinstance(fact, CardUseOpened)
+            await self.commit_skill()
+            seen.append((fact.name, int(fact.card_use)))
+
+        @record.trigger(HEALTH_CHANGED.where(lambda owner, fact: fact.target != owner.id))
+        async def change(self: BoundPlayer, fact: HealthChange) -> None:
+            assert isinstance(fact, HealthChange)
+            await self.commit_skill()
+            seen.append(("delta", fact.health_delta))
+
+    runtime, rules, _, ids = _runtime({1: (SLASH,)}, triggers=_book(Typed))
+    _equip(runtime.state, P1, "朱雀羽扇")
+    runtime.grant_skill(P1, skill)
+    enter_play(runtime)
+    use = drive(runtime, rules.use_slash(P1, ids[1][0], P2)).use
+    assert seen == [("火杀", int(use.id)), ("delta", -1)]

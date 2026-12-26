@@ -948,6 +948,7 @@ def _trigger_handler(
     skill: SkillId,
     limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
     activation: TriggerActivation = TriggerActivation.OPTIONAL,
+    pattern: EventPattern[Any] | None = None,
 ) -> TriggerHandler:
     usage_counter, usage_scope = _usage_limit(limit)
 
@@ -974,8 +975,12 @@ def _trigger_handler(
             usage_counter=usage_counter,
             usage_scope=usage_scope,
         )
-        typed = typed_window(event)
-        payload = event if typed is None else typed
+        # Editing windows deliberately expose the domain capability rather
+        # than the predicate's immutable snapshot (notably DamageEditor).
+        # Other patterns must deliver the same fact type as their predicate.
+        payload: Any = typed_window(event)
+        if payload is None:
+            payload = event if pattern is None else pattern.decode(event)
         actor = BoundPlayer(PlayerRef(player), ctx)
 
         async def execute() -> None:
@@ -1293,6 +1298,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                         skill_id,
                         capability.limit,
                         capability.activation,
+                        pattern=capability.pattern,
                     ),
                     capability.pattern,
                     counter,

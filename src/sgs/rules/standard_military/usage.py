@@ -26,6 +26,9 @@ from sgs.rules.domain import (
     CARD_TARGET_EVENT,
     CARD_TARGET_SPECIFIED_EVENT,
     CARD_USE_CLOSED_EVENT,
+    CARD_USE_DECLARED_EVENT,
+    CardOperation,
+    CardUseOpened,
     LogicalCard,
     RuleEffect,
     RuleEffectEvent,
@@ -415,6 +418,39 @@ async def _signal_card_use_closed(rules: ClosedPlayRules, use_id: Any) -> None:
     await rules.context.signal_rule_event(RuleEffectEvent(CARD_USE_CLOSED_EVENT, card_use=use_id))
 
 
+async def _dispatch_declaration(
+    rules: ClosedPlayRules,
+    settlement: CardUseSettlement | GeneratedCardUseSettlement,
+    plan: CardUsePlan | GeneratedCardUsePlan,
+) -> None:
+    """Resolve declaration-after changes once, before observers of the effective use."""
+
+    use = settlement.use
+    if use.logical.operation is not CardOperation.USE:
+        return
+    checker = getattr(rules.runtime.triggers, "has_granted_trigger", None)
+    factory = getattr(plan, "declaration_step", None)
+    step = None
+    if callable(factory) and rules._state.players[use.user].alive:
+        step = factory(settlement)
+    if not (
+        (callable(checker) and checker(CARD_USE_DECLARED_EVENT, rules._state))
+        or (step is not None and step.eligible())
+    ):
+        return
+    materials = use.logical.materials
+    await rules.runtime.dispatch(
+        CARD_USE_DECLARED_EVENT,
+        actor=use.user,
+        actor_step=step,
+        targets=use.targets,
+        source_card=materials[0] if len(materials) == 1 else None,
+        source_skill=use.logical.source_skill,
+        summary=f"{rules._state.players[use.user].name} declares {use.logical.name}",
+        payload=CardUseOpened.from_use(use).to_payload(),
+    )
+
+
 async def _resolve_plan_with_use_effects(
     rules: ClosedPlayRules,
     request: UseCardRequest,
@@ -422,6 +458,7 @@ async def _resolve_plan_with_use_effects(
     plan: CardUsePlan,
     invocation: CardUseInvocation | None,
 ) -> Any:
+    await _dispatch_declaration(rules, settlement, plan)
     await notify_card_use_opened(rules.context, settlement.use)
     effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:
@@ -443,6 +480,7 @@ async def _resolve_generated_plan_with_use_effects(
     plan: GeneratedCardUsePlan,
     invocation: CardUseInvocation | None,
 ) -> Any:
+    await _dispatch_declaration(rules, settlement, plan)
     await notify_card_use_opened(rules.context, settlement.use)
     effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:

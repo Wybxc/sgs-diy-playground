@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Callable, Generator
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
@@ -77,6 +77,14 @@ class CardUse:
     turn_number: int = 0
     phase: str | None = None
     phase_instance: int = 0
+    declared_name: str | None = None
+    face_changed_by: str | None = None
+
+    @property
+    def history_name(self) -> str:
+        """Already-used history is fixed before declaration-after conversions."""
+
+        return self.declared_name or self.logical.name
 
 
 @dataclass(frozen=True, slots=True)
@@ -633,7 +641,7 @@ class CardUseLedger:
             and use.turn_number == turn_number
             and use.phase == phase
             and (phase_instance is None or use.phase_instance == phase_instance)
-            and (names is None or use.logical.name in names)
+            and (names is None or use.history_name in names)
             and (operation is None or use.logical.operation is operation)
         )
 
@@ -774,6 +782,35 @@ class CardUseLedger:
             msg = "card use logical identity does not match its committed card"
             raise RuleViolation(msg)
         self._committed_uses[committed.event_id] = use.id
+
+    def _change_declared_face(
+        self, settlement: CardUseSettlement, name: str, *, source: str
+    ) -> None:
+        """Trusted declaration edge. Preserve the paid record and its history name."""
+
+        use = settlement.use
+        if (
+            not name.strip()
+            or not source.strip()
+            or settlement.context.card_uses is not self
+            or self.use_for_commit(settlement.committed.event_id) is not use
+            or use.logical.operation is not CardOperation.USE
+            or use.logical != settlement.committed.logical
+            or settlement.effects
+            or use.declared_name is not None
+            or use.resolution is None
+            or not settlement.context.resolutions.is_active(use.resolution)
+        ):
+            msg = "effective face needs a live, unmodified committed declaration"
+            raise RuleViolation(msg)
+        logical = replace(
+            use.logical, name=name, effective_face=replace(use.logical.face, name=name)
+        )
+        updated = replace(
+            use, logical=logical, declared_name=use.logical.name, face_changed_by=source
+        )
+        self._uses[use.id] = updated
+        settlement.use = updated
 
     def active_materials(self, frames: frozenset[ResolutionId]) -> frozenset[CardId]:
         """Physical materials bound to paid uses on the live resolution stack."""
@@ -1150,6 +1187,10 @@ async def notify_card_use_opened(ctx: RuleContext, use: CardUse) -> CardUseOpene
     engine = ctx._engine
     user_name = engine.state.players[use.user].name
     materials = use.logical.materials
+    payload = opened.to_payload()
+    if use.declared_name is not None:
+        payload["declared_name"] = use.declared_name
+        payload["changed_by"] = use.face_changed_by
     await engine.dispatch(
         CARD_USE_OPENED_EVENT,
         actor=use.user,
@@ -1157,7 +1198,7 @@ async def notify_card_use_opened(ctx: RuleContext, use: CardUse) -> CardUseOpene
         source_card=materials[0] if len(materials) == 1 else None,
         source_skill=use.logical.source_skill,
         summary=f"{user_name} uses {use.logical.name}",
-        payload=opened.to_payload(),
+        payload=payload,
     )
     return opened
 

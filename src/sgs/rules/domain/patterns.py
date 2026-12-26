@@ -73,6 +73,14 @@ class EventPattern[T]:
         if self._activation_limit is not None and not callable(self._activation_limit):
             raise ValueError("EventPattern activation limit must be callable")
 
+    def decode(self, event: GameEvent) -> T:
+        """Read the same domain fact for predicates and bound handlers."""
+
+        if event.timing != self.timing:
+            msg = f"pattern for {self.timing!r} cannot inspect {event.timing!r}"
+            raise ValueError(msg)
+        return self._decode(event)
+
     def where(self, predicate: Callable[[BoundPlayer, T], bool]) -> EventPattern[T]:
         """Return a narrowed pattern without changing this value or its timing."""
 
@@ -132,7 +140,7 @@ class EventPattern[T]:
         )
         if not binding.open:
             return 0
-        typed = self._decode(event)
+        typed = self.decode(event)
         owner_view = BoundPlayer(PlayerRef(owner), binding)
         if self._predicate is not None and not bool(self._predicate(owner_view, typed)):
             return 0
@@ -282,6 +290,12 @@ CARD_TARGET_BECOMING: EventPattern[GameEvent] = EventPattern(
     CARD_TARGET_BECOMING_EVENT, _decode_event
 )
 CARD_TARGET_TRANSFERRED_EVENT = "card.target_transferred"
+# Declaration is complete. History and payment are fixed, but the effective
+# face can still change before the opened-use and target windows.
+CARD_USE_DECLARED_EVENT = "card_use.declared"
+CARD_USE_DECLARED: EventPattern[CardUseOpened] = EventPattern(
+    CARD_USE_DECLARED_EVENT, _decode_card_use_opened
+)
 # One committed formal card use opened its settlement frame before its effects.
 CARD_USE_OPENED: EventPattern[CardUseOpened] = EventPattern(
     CARD_USE_OPENED_EVENT, _decode_card_use_opened
@@ -307,6 +321,8 @@ __all__ = [
     "CARD_TARGET_SPECIFIED",
     "CARD_TARGET_SPECIFIED_EVENT",
     "CARD_TARGET_TRANSFERRED_EVENT",
+    "CARD_USE_DECLARED",
+    "CARD_USE_DECLARED_EVENT",
     "CARD_USE_OPENED",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",

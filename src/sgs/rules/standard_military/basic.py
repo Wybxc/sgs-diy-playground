@@ -115,7 +115,7 @@ from .capabilities import (
     SLASH_TARGET_EFFECT_SETTLED,
     resolve_slash_invalidation,
 )
-from .geometry import EquippedWeapon, equipped_production_weapon
+from .geometry import EquippedWeapon, equipped_production_weapon, equipped_production_weapon_card
 from .identity import identity_victory
 from .play import ClosedPlayRules
 from .usage import UseCardRequest, UsePermission, UseWaiver, use_card
@@ -447,7 +447,6 @@ async def _resolve_slash_effect(
     effect: CardEffect,
     *,
     target: PlayerId,
-    face: str,
     weapon: EquippedWeapon | None,
     wine_bonus: int,
     amount: int,
@@ -459,23 +458,12 @@ async def _resolve_slash_effect(
     """Resolve one already-opened target effect of a Slash use."""
 
     user = request.user
-    logical = settlement.committed.logical
+    logical = settlement.use.logical
     effective_card = logical.face
     causal_source_card = (
         logical.materials[0] if not logical.virtual and len(logical.materials) == 1 else None
     )
-    nature_changed_by: str | None = None
-    if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
-        accepted = await rules.context.confirm(
-            user,
-            "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
-            reason="standard_military.weapon/zhuque_fan",
-            accept_label="发动朱雀羽扇",
-            decline_label="不发动",
-        )
-        if accepted:
-            nature = DamageNature.FIRE
-            nature_changed_by = "朱雀羽扇"
+    nature_changed_by = settlement.use.face_changed_by
     invalidated_by = resolve_slash_invalidation(
         rules.context, target, effective_card, nature=nature
     )
@@ -705,7 +693,6 @@ async def _settle_slash_target(
     *,
     target: PlayerId,
     order: int = 0,
-    face: str,
     wine_bonus: int,
     amount: int,
     nature: DamageNature,
@@ -739,7 +726,6 @@ async def _settle_slash_target(
                 settlement,
                 effect,
                 target=target,
-                face=face,
                 weapon=weapon,
                 wine_bonus=wine_bonus,
                 amount=amount,
@@ -765,11 +751,41 @@ class _SlashPlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    face: str
     materials: tuple[CardId, ...]
     wine_bonus: int
     charge_commit: Callable[[], None] | None
     sword_choices: tuple[tuple[int, CixiongSwordsEffect], ...] = field(default=(), kw_only=True)
+
+    def declaration_step(self, settlement: CardUseSettlement) -> ActorStep:
+        """A fan changes the effective use once, without a second commitment."""
+
+        rules = self.rules
+        user = self.request.user
+
+        def eligible() -> bool:
+            if settlement.use.logical.name != SLASH or not rules._state.players[user].alive:
+                return False
+            weapon = equipped_production_weapon(rules._state, user)
+            return weapon is not None and weapon.changes_normal_slash_to_fire
+
+        async def resolve(event: GameEvent) -> None:
+            if await rules.context.confirm(
+                user,
+                "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
+                reason="standard_military.weapon/zhuque_fan",
+                accept_label="发动朱雀羽扇",
+                decline_label="不发动",
+            ):
+                rules.context.card_uses._change_declared_face(
+                    settlement, FIRE_SLASH, source="朱雀羽扇"
+                )
+                event.payload["modifier_equipment"] = equipped_production_weapon_card(
+                    rules._state, user
+                )
+                event.payload["effective_name"] = FIRE_SLASH
+                event.payload["changed_by"] = "朱雀羽扇"
+
+        return ActorStep(rules.context.queries.turn_order(), eligible, resolve)
 
     def specification_step(
         self, settlement: CardUseSettlement, order: int, update: Callable[[Self], None]
@@ -855,10 +871,9 @@ class SlashUsePlan(_SlashPlan):
             self.request,
             settlement,
             target=target,
-            face=self.face,
             wine_bonus=self.wine_bonus,
             amount=1 + self.wine_bonus,
-            nature=slash_nature(self.face),
+            nature=slash_nature(settlement.use.logical.name),
             state=rules._state,
             evade_requirement=evade_requirement,
             cixiong=dict(self.sword_choices).get(0),
@@ -950,10 +965,9 @@ class MultiTargetSlashUsePlan(_SlashPlan):
                 settlement,
                 target=target,
                 order=order,
-                face=self.face,
                 wine_bonus=self.wine_bonus,
                 amount=1 + self.wine_bonus,
-                nature=slash_nature(self.face),
+                nature=slash_nature(settlement.use.logical.name),
                 state=rules._state,
                 evade_requirement=evade_requirements[order],
                 cixiong=dict(self.sword_choices).get(order),
@@ -1160,7 +1174,6 @@ class SlashCardRule:
                     state.cards[card].rank,
                 )
                 materials = request.materials
-            face = request.name
         else:
             actor = state.players.get(user)
             if actor is None or not actor.alive or actor.health <= 0:
@@ -1180,7 +1193,6 @@ class SlashCardRule:
                 raise rules.violation(msg)
             logical_face = request.committed.logical.face
             materials = request.materials
-            face = request.name
         if not request.targets:
             msg = "Slash must target at least one other living player"
             raise rules.violation(msg)
@@ -1274,7 +1286,6 @@ class SlashCardRule:
             return MultiTargetSlashUsePlan(
                 rules=rules,
                 request=request,
-                face=face,
                 targets=request.targets,
                 materials=materials,
                 wine_bonus=wine_bonus,
@@ -1283,7 +1294,6 @@ class SlashCardRule:
         return SlashUsePlan(
             rules=rules,
             request=request,
-            face=face,
             target=request.targets[0],
             materials=materials,
             wine_bonus=wine_bonus,

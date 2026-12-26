@@ -5425,8 +5425,8 @@
           "The decision belongs to the equipped owner and creates no separate card movement; accepting records 朱雀羽扇 attribution in the Slash outcome and all later response/damage/outcome facts use fire nature."
         ],
         "exceptions": [
-          "The chosen 2018 界限突破/3V3 朱雀羽扇 clause is used; the different interpretation that changes physical Slash selection is excluded by footnote 70.",
-          "Declaration-time ordering relative to other simultaneous declaration/target-trigger skills is part of shared timing obligations; the current weapon-exclusive production Slash paths exercise single-target/forced uses without a second equipped weapon's multi-target declaration."
+          "The chosen 2018 軍爭/3V3/國-標 朱雀羽扇 clause is used; the different interpretation that changes physical Slash selection is excluded by footnote 70.",
+          "The printed conversion is resolved after declaration, before the opened-use and target windows. It preserves the declared history name while the effective face is visible to subsequent queries. Later weapon loss does not undo this conversion."
         ],
         "notes": [
           "The target deck contains one physical 朱雀羽扇 card; this obligation binds the card-name effect.",
@@ -5437,6 +5437,9 @@
       "production": {
         "status": "complete",
         "paths": [
+          "sgs.rules.standard_military.basic:_SlashPlan.declaration_step",
+          "sgs.rules.standard_military.usage:_dispatch_declaration",
+          "sgs.rules.domain.carduse:CardUseLedger._change_declared_face",
           "sgs.rules.standard_military.basic:_resolve_slash_effect",
           "sgs.rules.standard_military.basic:SlashCardRule",
           "sgs.rules.standard_military.geometry:equipped_production_weapon",
@@ -5445,6 +5448,9 @@
         "remaining": []
       },
       "full_duty_tests": [
+        "tests/test_s0_specification_timing.py::test_fan_conversion_precedes_opened_use_and_survives_weapon_removal",
+        "tests/test_s0_specification_timing.py::test_declaration_skill_can_remove_fan_before_equipment_opportunity",
+        "tests/test_s0_specification_timing.py::test_bound_author_receives_decoded_use_and_health_facts_in_a_real_slash",
         "tests/test_s0_reference_weapon_evidence.py::test_zhuque_fan_nature_change_matches_source_oracle",
         "tests/test_s0_reference_weapon_evidence.py::test_zhuque_fan_oracle_rejects_counterfactual_mutations",
         "tests/test_s0_reference_weapon_evidence.py::test_zhuque_fan_applies_after_wusheng_conversion",

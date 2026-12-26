@@ -111,3 +111,7 @@
 ### 区分同一次用牌的多个目标
 
 `CARD_TARGET_BECOMING` 允许转移目标。转移结束后，使用者的“指定目标后”用 `CARD_TARGET_SPECIFIED`，目标的“成为目标后”沿用 `CARD_TARGET`。例如[铁骑](../generals/ma_chao.py)按杀的目标条目独立判定。两条目可能指向同一人，记录 `card_use` 和角色不足以区分它们。对逐目标结算的杀，`card_effect` 在指定时已分配，影响单条目响应应绑定这个 ID。只有真正开始该条目结算后才能响应它。
+
+### 牌面与作者事件
+
+在共享用牌路径，`CARD_USE_DECLARED` 读取声明，`CARD_USE_OPENED` 读取经过声明后处理的有效牌面。例如武圣转化的普通杀可经朱雀羽扇成为火杀，支付材料、来源技能和使用历史仍按原声明保存。用牌与体力变化的类型化模式现在会将 `CardUseOpened` 和 `HealthChange` 真正传给执行函数。若旧扩展依赖意外传入的原始 `event.payload`，改读相应字段。字符串时机保持原有低层入口。可编辑伤害窗口仍向条件提供只读快照，向执行函数提供受控编辑器。见[生产路径示例](../tests/test_s0_specification_timing.py)。
