@@ -110,6 +110,20 @@ v18 在快照及状态差分中记录布尔值 `turn_scope_active`，与合法�
 
 [原始连续闪避样本](../experiments/results/trace_cases/partial_response/README.md)和[濒死救援样本](../experiments/results/trace_cases/pre_treasure/README.md)可直接读档。1227032 按原配置和旧策略重跑 v13，去掉唯一新增的响应进度后 2,836 条记录、终态和结果均与 v12 一致。这是语义差异检查，不代替同版本完整重放。
 
+## 主动技的实际资源流
+
+[单席对照](../experiments/plans/voluntary_loss.md)检验策略是否因看不见代价而多次付至濒死。可从空目录开始跑开发段，再任选一局离线复核。触顶或异常会保存结果并返回非零状态，保留全部配对记录。
+
+```sh
+uv run python -m experiments.run_voluntary_loss --stage development --output-dir /tmp/self-cost
+uv run sgs-dev analyze /tmp/self-cost/traces/baseline/1228001.trace.json \
+  --metric experiments/metrics/voluntary_loss.py --json-out /tmp/self-cost-observed.json
+```
+
+`--metric` 只加载可信的本地 Python 代码。[示例](../experiments/metrics/voluntary_loss.py)固定 4 号、技能 ID 与声明的顺序。更换研究对象时，向 `active_resource_report` 传自己的三项条件。它从决策和状态差分还原体力、实际摸牌及死亡，关联救援方、技能和决定号。身份与手牌证据只用于事后分析。旧菜单缺少步骤、同名触发嵌套造成歧义或缺少直接结算证据时返回不可观测及原因，不能按零次计入。一个决定可能同时给出多个入口，核对时使用同一决定内的动作标识。
+
+先对照 `summary.json` 的 `first_difference`，再逐项看原始记录。分歧后的机会数已经受策略影响，不能把每个菜单当成一次独立实验，也不能只报减少了多少次死亡而略去损失的摸牌。
+
 ## 连续支付的实际代价
 
 分析谁在为谁承担防御成本时，用 `sgs-dev analyze PATH --defensive-assistance` 对照[协助对照的完整样例](../experiments/results/defensive_assistance/README.md)。用 `--json-out` 保存每个提供者的询问、所选材料、移牌序号、实际承诺位置、调用及结算帧。如果一人拒绝而同一调用下另一人支付，`later_payment_seq` 指向后者的承诺。一笔付款可以对应多名先前拒绝者。按人次解释 `declined_then_covered`，按实际承诺解释 `committed`。这些字段能定位机制和策略疑点，无法直接说明是否最终避免了伤害。

@@ -21,6 +21,13 @@ from sgs.contracts.action import (
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, legal_selection, pick
 from sgs.contracts.observation import DecisionRequest, Observation, PlayerView
 
+from ..valuation import (
+    DEFAULT_PUBLIC_RESOURCE_MODEL,
+    PublicResourceModel,
+    ResourceEstimate,
+    draw_priority,
+)
+
 _SLASH_NAMES = frozenset({"杀", "火杀", "雷杀"})
 _EQUIPMENT_NAMES = frozenset(
     {
@@ -130,10 +137,11 @@ class StructuredDevelopmentPolicy:
     """
 
     policy_id = "structured-development"
-    version = "2"
+    version = "3"
 
     def __init__(self) -> None:
         self._play_attempts: _PlayAttempts | None = None
+        self._resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL
         self._skipped_retries: tuple[tuple[str, int], ...] = ()
 
     async def decide(
@@ -304,6 +312,13 @@ class StructuredDevelopmentPolicy:
             return 0
         return self._action_score(observation, option.action.typed())
 
+    def _active_estimate(
+        self, observation: Observation, action: UseActiveActionView
+    ) -> ResourceEstimate | None:
+        if self._resource_model is None:
+            return None
+        return self._resource_model.active_resources(observation, action)
+
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         if isinstance(action, UseCardActionView):
             return self._card_name_score(
@@ -318,8 +333,9 @@ class StructuredDevelopmentPolicy:
         kind = action.kind
         if kind == "end_play":
             return 0
-        if kind == "use_active":
-            return 80
+        if isinstance(action, UseActiveActionView):
+            estimate = self._active_estimate(observation, action)
+            return 80 if estimate is None else estimate.score
         if kind == "recast_card":
             return 20
         if kind == "deal_damage":
@@ -343,7 +359,7 @@ class StructuredDevelopmentPolicy:
             return (110 if target == int(observation.observer) else 65) + min(missing, 3)
         if kind == "draw_cards":
             count = _int_parameter(action, "count") or 0
-            return 55 + count * 5
+            return draw_priority(count)
         if kind == "judge":
             return 35
         if kind == "discard_cards":

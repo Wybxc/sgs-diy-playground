@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from typing import Any
 
 from sgs.contracts.action import CommitCardActionView
 from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, TraceDocument
 
-from .trace_integrity import victory_records
-from .trace_report import _player_roles, locate_decision, locate_event
+from .trace_integrity import identity_seats, victory_records
+from .trace_report import locate_decision, locate_event
 
 
 def _menu(row: DecisionRecord, invocation: InvocationRecord) -> dict[str, CommitCardActionView]:
@@ -98,23 +97,7 @@ def _confirm(row: dict[str, Any], action: CommitCardActionView, event: EventReco
 
 
 def _collect(document: TraceDocument) -> list[dict[str, Any]]:
-    roles = _player_roles(document)
-    generals = document.scenario.get("general_ids")
-    if (
-        set(roles) != set(range(1, 9))
-        or Counter(roles.values()) != {"lord": 1, "loyalist": 2, "rebel": 4, "renegade": 1}
-        or document.final_state is None
-        or document.scenario.get("ruleset") != "standard-military"
-    ):
-        raise ValueError("missing seat roles or final state")
-    players = document.final_state["players"]
-    if (
-        set(players) != {str(i) for i in roles}
-        or any(players[str(i)]["role"] != role for i, role in roles.items())
-        or sorted(p["seat"] for p in players.values()) != list(range(1, 9))
-        or (generals is not None and (not isinstance(generals, list) or len(generals) != 8))
-    ):
-        raise ValueError("inconsistent recorded roster")
+    roles, players, generals = identity_seats(document)
     active: dict[int, InvocationRecord] = {}
     pending: dict[int, tuple[dict[str, Any], CommitCardActionView]] = {}
     paid: set[int] = set()

@@ -216,8 +216,8 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
-    assert first.version.startswith("6+8+9@")
-    assert "+resource:sgs.public-resources@4#" in first.version
+    assert first.version.startswith("6+8+10@")
+    assert "+resource:sgs.public-resources@5#" in first.version
     assert "+survival:30+response_gate:0.35+" in first.version
     assert "+behavior:" in first.version
     assert "+threat:sgs.public-threat@2#" in first.version
@@ -306,7 +306,7 @@ def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> N
         for source in rationale.sources
     )
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@6+8+9@")
+        version.startswith("diy.user-design.cao-cao.recommended@6+8+10@")
         and f"+bundle:{ablated.fingerprint[:12]}" in version
         for version in run.trace.policies.values()
     )
@@ -1138,7 +1138,7 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@6+8+9@")
+        version.startswith("diy.user-design.cao-cao.recommended@6+8+10@")
         for version in recommended.trace.policies.values()
     )
     assert all(
@@ -1146,11 +1146,11 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
         for version in recommended.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@9@")
+        version.startswith("cognitive-structured@10@")
         for version in generic_active.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@9@")
+        version.startswith("cognitive-structured@10@")
         for version in generic_ablated.trace.policies.values()
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies

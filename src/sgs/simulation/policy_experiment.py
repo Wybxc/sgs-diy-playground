@@ -222,6 +222,7 @@ def summarize_policy_telemetry(
 
     observations: list[tuple[PlayerId, Any]] = []
     retries: list[dict[str, Any]] = []
+    resource_scores: list[dict[str, Any]] = []
     for player, policy in policies.items():
         telemetry = getattr(policy, "telemetry", None)
         if telemetry is not None and hasattr(telemetry, "total_decisions"):
@@ -249,6 +250,7 @@ def summarize_policy_telemetry(
             },
             "decision_rationale_samples": [],
             "skipped_retries": [],
+            "resource_scores": [],
         }
     total = sum(item.total_decisions for _player, item in observations)
     covered = sum(item.covered_decisions for _player, item in observations)
@@ -276,6 +278,15 @@ def summarize_policy_telemetry(
     ] = {}
     for player, item in observations:
         for rationale in item.decisions:
+            for score in getattr(rationale, "resource_scores", ()):
+                resource_scores.append(
+                    {
+                        "player": int(player),
+                        "decision_id": int(rationale.decision_id),
+                        "selected": score.handle == rationale.selected_handle,
+                        **score.to_dict(),
+                    }
+                )
             for handle, earlier in getattr(rationale, "skipped_retries", ()):
                 retries.append(
                     {
@@ -401,6 +412,7 @@ def summarize_policy_telemetry(
         },
         "decision_rationale_samples": rationale_samples,
         "skipped_retries": sorted(retries, key=lambda row: row["decision_id"]),
+        "resource_scores": sorted(resource_scores, key=lambda row: row["decision_id"]),
     }
 
 

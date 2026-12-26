@@ -6,9 +6,11 @@ missing payment as zero require a verified end, unlike a read-only viewer.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterator
 from copy import deepcopy
 from dataclasses import replace
+from typing import Any
 
 from sgs.contracts.trace import (
     DecisionRecord,
@@ -20,12 +22,53 @@ from sgs.contracts.trace import (
     apply_operations,
 )
 
+from .trace_report import _player_roles
+
+
+def identity_seats(
+    document: TraceDocument,
+) -> tuple[dict[int, str], dict[str, Any], list[str] | None]:
+    """Read analyst-only labels. Never infer roles from actions or strategy estimates."""
+    roles = _player_roles(document)
+    generals = document.scenario.get("general_ids")
+    if (
+        set(roles) != set(range(1, 9))
+        or Counter(roles.values()) != {"lord": 1, "loyalist": 2, "rebel": 4, "renegade": 1}
+        or document.final_state is None
+        or document.scenario.get("ruleset") != "standard-military"
+    ):
+        raise ValueError("missing seat roles or final state")
+    players = document.final_state["players"]
+    if (
+        set(players) != {str(i) for i in roles}
+        or any(players[str(i)]["role"] != role for i, role in roles.items())
+        or sorted(p["seat"] for p in players.values()) != list(range(1, 9))
+        or (generals is not None and (not isinstance(generals, list) or len(generals) != 8))
+    ):
+        raise ValueError("inconsistent recorded roster")
+    explicit = document.scenario.get("roles")
+    if explicit is not None and explicit != {str(p): r for p, r in roles.items()}:
+        raise ValueError("assigned roles disagree with the final roster")
+    return roles, players, generals
+
 
 def victory_records(
     document: TraceDocument,
 ) -> Iterator[tuple[TraceRecord, ResolutionRecord | None]]:
     """Yield each record and the active frame on entry. Consume fully before reporting."""
 
+    for record, frame, _ in victory_frames(document):
+        yield record, frame
+
+
+def victory_frames(
+    document: TraceDocument,
+) -> Iterator[tuple[TraceRecord, ResolutionRecord | None, dict[str, Any]]]:
+    """Also expose current reconstructed state, borrowed until the next yield.
+
+    Consumers must never mutate or retain this buffer. Exhaust the iterator to
+    validate the result before emitting a metric.
+    """
     outcome = document.outcome or {}
     if (
         outcome.get("status") != "development-terminal"
@@ -71,7 +114,7 @@ def victory_records(
             if not record.accepted or record.selected is None or record.decision_id in decisions:
                 raise ValueError(f"rejected, empty or duplicate decision at {seq}")
             decisions.add(record.decision_id)
-        yield record, top
+        yield record, top, reconstructed
     if stack:
         raise ValueError("unclosed resolution frames")
     if not victory or reconstructed != document.final_state:

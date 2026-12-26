@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from sgs.contracts.action import ActionView, SelectCardActionView
+from sgs.contracts.action import ActionView, SelectCardActionView, UseActiveActionView
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import Observation, PlayerView, VisibleCard
 
@@ -78,6 +78,37 @@ class DefensiveAssistance:
         }
 
 
+def draw_priority(count: int) -> int:
+    """Existing baseline for a draw action. Charge its fixed component only once."""
+    return 55 + count * 5
+
+
+@dataclass(frozen=True, slots=True)
+class ResourceEstimate:
+    """Self-only outlook without predicting a rescue, not a settlement result."""
+
+    health: int
+    health_cost: int
+    draws: int
+    draw_credit: int
+    loss_cost: int
+
+    @property
+    def score(self) -> int:
+        return self.draw_credit - self.loss_cost
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "health": self.health,
+            "health_cost": self.health_cost,
+            "draws_before_dying": self.draws,
+            "reaches_dying": self.health_cost >= self.health,
+            "draw_credit": self.draw_credit,
+            "loss_cost": self.loss_cost,
+            "resource_score": self.score,
+        }
+
+
 @dataclass(frozen=True, slots=True)
 class PublicResourceModel:
     """Policy-side public response, retention and target-pressure estimates.
@@ -89,7 +120,7 @@ class PublicResourceModel:
     stable typed action semantics rather than skill names or localized labels.
     """
 
-    version: str = "4"
+    version: str = "5"
     rescue_hostility_threshold: float = 0.10
     nullify_hostility_threshold: float = 0.10
     target_pressure_weight: float = 3.0
@@ -101,10 +132,13 @@ class PublicResourceModel:
     max_health_gain_weight: float = 70.0
     plan_consecutive_responses: bool = True
     plan_defensive_assistance: bool = True
+    plan_active_resources: bool = True
 
     def __post_init__(self) -> None:
         if not isinstance(self.plan_consecutive_responses, bool):
             raise TypeError("plan_consecutive_responses must be a bool")
+        if not isinstance(self.plan_active_resources, bool):
+            raise TypeError("plan_active_resources must be a bool")
         if not isinstance(self.plan_defensive_assistance, bool):
             raise TypeError("plan_defensive_assistance must be a bool")
         if not isinstance(self.version, str) or not self.version.strip():
@@ -146,6 +180,7 @@ class PublicResourceModel:
             "version": self.version,
             "plan_consecutive_responses": self.plan_consecutive_responses,
             "plan_defensive_assistance": self.plan_defensive_assistance,
+            "plan_active_resources": self.plan_active_resources,
             "response_plan_max_payments": MAX_PAYMENTS,
             "response_plan_max_branches": MAX_BRANCHES,
             "rescue_hostility_threshold": float(self.rescue_hostility_threshold),
@@ -219,6 +254,46 @@ class PublicResourceModel:
         # The generic baseline otherwise undervalues 无懈可击 relative to 杀.
         return 28
 
+    def _loss_cost(self, health: int, amount: int) -> int:
+        remaining = health - amount
+        cost = self.health_loss_weight * amount
+        if remaining <= 0:
+            cost += self.lethal_health_loss_weight
+        elif remaining == 1:
+            cost += self.exposed_health_loss_weight
+        return round(cost)
+
+    def active_resources(
+        self, observation: Observation, action: UseActiveActionView
+    ) -> ResourceEstimate | None:
+        """Price the visible prefix only. No hidden rescue or card-face forecast."""
+        if (
+            not self.plan_active_resources
+            or not action.steps
+            or action.player != observation.observer
+        ):
+            return None
+        owner = _view(observation, observation.observer)
+        if owner is None or not owner.alive or owner.health <= 0:
+            return None
+        loss = draws = 0
+        for step in action.steps:
+            if step.kind == "draw_cards":
+                draws += step.amount
+            elif step.kind == "lose_health":
+                loss += step.amount
+                if loss >= owner.health:
+                    break
+            else:
+                return None
+        return ResourceEstimate(
+            owner.health,
+            loss,
+            draws,
+            draw_priority(draws) if draws else 0,
+            self._loss_cost(owner.health, loss) if loss else 0,
+        )
+
     def self_resource_action_score(self, observation: Observation, action: ActionView) -> int:
         """Value generic self-only health/max-health actions from public state.
 
@@ -245,13 +320,7 @@ class PublicResourceModel:
             raw_amount = action.get("amount")
             if isinstance(raw_amount, bool) or not isinstance(raw_amount, int) or raw_amount <= 0:
                 return 0
-            remaining = owner.health - raw_amount
-            cost = self.health_loss_weight * raw_amount
-            if remaining <= 0:
-                cost += self.lethal_health_loss_weight
-            elif remaining == 1:
-                cost += self.exposed_health_loss_weight
-            return -round(cost)
+            return -self._loss_cost(owner.health, raw_amount)
         raw_delta = action.get("delta")
         if isinstance(raw_delta, bool) or not isinstance(raw_delta, int) or raw_delta == 0:
             return 0
@@ -380,4 +449,6 @@ __all__ = [
     "TARGET_PRESSURE_CARDS",
     "DefensiveAssistance",
     "PublicResourceModel",
+    "ResourceEstimate",
+    "draw_priority",
 ]

@@ -12,6 +12,7 @@ from sgs.contracts.action import (
     ActionView,
     CommitCardActionView,
     SelectCardActionView,
+    UseActiveActionView,
     UseCardActionView,
 )
 from sgs.contracts.choice import ChoiceView, Selection, pick
@@ -39,6 +40,7 @@ from ..valuation import (
     DEFENSIVE_CARDS,
     DefensiveAssistance,
     PublicResourceModel,
+    ResourceEstimate,
 )
 from .structured import KNOWN_STRUCTURED_ACTION_KINDS, StructuredDevelopmentPolicy
 
@@ -112,6 +114,18 @@ class PolicyResponseGate:
 
 
 @dataclass(frozen=True, slots=True)
+class PolicyResourceScore:
+    """An active option, including options rejected in favor of ending play."""
+
+    handle: str
+    estimate: ResourceEstimate
+    total_score: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"handle": self.handle, "total_score": self.total_score, **self.estimate.to_dict()}
+
+
+@dataclass(frozen=True, slots=True)
 class PolicyDecisionRationale:
     """Policy-side explanation for one decision; never a rule fact."""
 
@@ -128,6 +142,7 @@ class PolicyDecisionRationale:
     cognition_evidence: tuple[PolicyCognitionEvidence, ...] = ()
     response_gate: PolicyResponseGate | None = None
     unknown_action_kinds: tuple[str, ...] = ()
+    resource_scores: tuple[PolicyResourceScore, ...] = ()
     skipped_retries: tuple[tuple[str, int], ...] = ()
     """Current option handle and earlier selected decision in the same visible position."""
 
@@ -148,6 +163,7 @@ class PolicyDecisionRationale:
             "cognition_evidence": [item.to_dict() for item in self.cognition_evidence],
             "response_gate": (None if self.response_gate is None else self.response_gate.to_dict()),
             "unknown_action_kinds": list(self.unknown_action_kinds),
+            "resource_scores": [row.to_dict() for row in self.resource_scores],
             "skipped_retries": [
                 {"handle": handle, "attempted_at": earlier}
                 for handle, earlier in self.skipped_retries
@@ -264,7 +280,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 scope = item.skill_id if item.skill_id is not None else f"general:{item.general_id}"
                 seed.update(f"{scope}:{item.source}".encode())
             self._version = (
-                f"9@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+                f"10@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -290,7 +306,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                     self._engine = StrategyBundle().cognition_engine()
                     environment = StrategyBundle().fingerprint
             self._version = (
-                f"9@{environment[:16]}+resource:{self._resource_source()}"
+                f"10@{environment[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -301,6 +317,8 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         self._current_score_snapshot: PolicyScoreSnapshot | None = None
         self._current_cognition_evidence: dict[tuple[object, ...], PolicyCognitionEvidence] = {}
         self._current_response_gate: PolicyResponseGate | None = None
+        self._active_estimates: dict[ActionView, ResourceEstimate] = {}
+        self._resource_scores: list[PolicyResourceScore] = []
 
     @property
     def version(self) -> str:
@@ -392,6 +410,16 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
     def _assess_score(self, query: Any) -> float:
         score = self._assess_covered_score(query)
         return 0.0 if score is None else score
+
+    def _active_estimate(
+        self, observation: Observation, action: UseActiveActionView
+    ) -> ResourceEstimate | None:
+        estimate = super()._active_estimate(observation, action)
+        if estimate is not None and self._resource_model is not None:
+            self._used_sources.add(self._resource_model.source)
+            if self._capture_option_scores:
+                self._active_estimates[action] = estimate
+        return estimate
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
@@ -678,6 +706,11 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             (self._option_score(observation, option), index, option)
             for index, option in enumerate(choice.options)
         ]
+        for score, _, option in scored:
+            if option.action is not None and option.action in self._active_estimates:
+                self._resource_scores.append(
+                    PolicyResourceScore(option.handle, self._active_estimates[option.action], score)
+                )
         ascending = self._uses_ascending_order(choice.options)
         if ascending:
             ranked = sorted(scored, key=lambda item: (item[0], item[1]))
@@ -711,12 +744,15 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         self._current_response_gate = None
         try:
             selection = self._decide_current(observation, request, choice)
+            resource_scores = tuple(self._resource_scores)
             score_snapshot = self._current_score_snapshot
             cognition_evidence = tuple(self._current_cognition_evidence.values())
             response_gate = self._current_response_gate
             unknown_action_kinds = self._unknown_selected_action_kinds(choice, selection)
         finally:
             self._capture_option_scores = False
+            self._active_estimates.clear()
+            self._resource_scores.clear()
             self._current_score_snapshot = None
             self._current_cognition_evidence = {}
             self._current_response_gate = None
@@ -750,6 +786,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 response_gate=response_gate,
                 unknown_action_kinds=unknown_action_kinds,
                 skipped_retries=self._skipped_retries,
+                resource_scores=resource_scores,
             )
         )
         return selection
@@ -759,6 +796,7 @@ __all__ = [
     "CognitiveStructuredPolicy",
     "PolicyCognitionEvidence",
     "PolicyDecisionRationale",
+    "PolicyResourceScore",
     "PolicyResponseGate",
     "PolicyScoreSnapshot",
     "PolicyTelemetry",

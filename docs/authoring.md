@@ -218,6 +218,12 @@ if seals:
 
 源码示例：[曹操策略](../experiments/original_designs/cao_cao_strategy.py)、[董卓策略](../experiments/original_designs/dong_zhuo_strategy.py)、[郭嘉策略](../experiments/original_designs/guo_jia_strategy.py)。如何加载扩展、运行、消融与重放，见 [实验使用指南](experiments.md)。
 
+### 主动技中的支付与收益
+
+`PublicResourceModel` v5 的 `plan_active_resources` 只为行动者本人可见的固定步骤估值。它累加到首次付至零为止，之前计划摸的牌合计计一次摸牌分，扣除体力代价和低体力风险。默认值下，先失去一点再摸两张，在三点以上得 15 分，在两点得 −20 分，在一点得 −150 分。调换顺序时，已经安排在失去体力之前的摸牌仍计分。此处没有用手牌预言自救或判断他人一定会救，也不会删去低分的合法选项。
+
+完整通用排序还要和其他动作比较，专属贡献也可能改变结果。用摘要里 `policy_telemetry.resource_scores` 的决定号及本次候选 `handle` 核对体力、预计摸牌、风险、各项分数和选择。没有步骤时沿用原估值，不宣称已理解收益。实际损益另从[轨迹复核](experiments.md#主动技的实际资源流)取得。按席关闭该开关可保留同一套规则和其他所有席位的策略，用于区分技能设计和风险偏好。
+
 ### 连续响应的进度
 
 Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀时，每项 `CommitCardActionView` 都有可选的 `response_progress`。读取 `required`、`completed` 和 `remaining` 即可知道本轮需要几张、已成功几张、连同当前机会还欠几张。对方开始响应或下一轮交换时重新计数。协助者看到的是受益人的进度，不表示需要由同一个人付完。

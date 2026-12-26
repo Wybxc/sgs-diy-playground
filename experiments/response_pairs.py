@@ -48,6 +48,19 @@ class ResponseExperiment:
     observe: Callable[[TraceDocument], dict[str, Any]]
     aggregate: Callable[[list[dict[str, Any]], str], dict[str, Any]]
 
+    switch_seat: int | None = None
+    resamples: int = RESAMPLES
+    telemetry_fields: tuple[str, ...] = ()
+    verify_pair: Callable[[dict[str, Any]], None] | None = None
+
+    def __post_init__(self) -> None:
+        if self.switch_seat is not None and (
+            type(self.switch_seat) is not int or not 1 <= self.switch_seat <= len(self.roster)
+        ):
+            raise ValueError("invalid treatment seat")
+        if type(self.resamples) is not int or self.resamples <= 0:
+            raise ValueError("resamples must be a positive integer")
+
     def stage(self, seeds: tuple[int, ...]) -> str:
         if (
             not seeds
@@ -67,11 +80,20 @@ def _variants(spec: ResponseExperiment) -> tuple[PolicyVariant, ...]:
 
     def variant(name: str, enabled: bool) -> PolicyVariant:
         model = spec.model(enabled)
+        common = spec.model(False)
+        manifest: dict[str, Any] = {"response_model": model.manifest()}
+        if spec.switch_seat is not None:
+            manifest.update(switch_seat=spec.switch_seat, other_seats=common.manifest())
         return PolicyVariant(
             name,
-            lambda _game, _player, _seed: BeliefStructuredPolicy(bundle, resource_model=model),
+            lambda _game, player, _seed: BeliefStructuredPolicy(
+                bundle,
+                resource_model=(
+                    model if spec.switch_seat is None or player == spec.switch_seat else common
+                ),
+            ),
             strategy_bundle=bundle,
-            strategy_manifest={"response_model": model.manifest()},
+            strategy_manifest=manifest,
         )
 
     off, on = (spec.model(flag).manifest() for flag in (False, True))
@@ -93,6 +115,10 @@ def _entry(
     if entry["seed"] != document.seed or entry["game_id"] != document.game_id:
         raise ValueError("trace locator differs from recorded run")
     observed = design.observe(document)
+    for key in design.telemetry_fields:
+        if key in observed:
+            raise ValueError(f"policy field would overwrite trace evidence: {key}")
+        observed[key] = entry["policy_telemetry"][key]
     if entry["status"] != (document.outcome or {}).get("status"):
         raise ValueError("trace outcome differs from run status")
     return {
@@ -116,7 +142,7 @@ def paired_comparison(design: ResponseExperiment, pairs: list[dict[str, Any]]) -
             estimates[key] = {
                 "mean_difference": sum(diffs) / len(diffs),
                 "paired_95_interval": _bootstrap_mean_ci(
-                    diffs, seed=design.bootstrap_seed, resamples=RESAMPLES
+                    diffs, seed=design.bootstrap_seed, resamples=design.resamples
                 ),
                 "negative": sum(v < 0 for v in diffs),
                 "zero": diffs.count(0),
@@ -149,7 +175,7 @@ def paired_report(
         max_phases=384,
         max_actions=1000,
         bootstrap_seed=design.bootstrap_seed,
-        bootstrap_resamples=RESAMPLES,
+        bootstrap_resamples=design.resamples,
     )
     variants = _variants(design)
     full = run_policy_experiment(
@@ -171,6 +197,15 @@ def paired_report(
                 raise ValueError("paired run order differs from protocol")
         pair["included"] = all(pair[arm]["status"] == "observed" for arm in ARMS)
         left, right = games["baseline"], games["planned"]
+        if design.switch_seat is not None:
+            seats = {str(j) for j in range(1, len(design.roster) + 1)}
+            if (
+                set(left.policies) != seats
+                or set(right.policies) != seats
+                or {player for player in seats if left.policies[player] != right.policies[player]}
+                != {str(design.switch_seat)}
+            ):
+                raise ValueError("observed policy versions disagree with the treatment seat")
         if pair["included"] or all(
             pair[a]["run_status"] in {"development-terminal", "capped"} for a in ARMS
         ):
@@ -180,14 +215,20 @@ def paired_report(
             if design.check_first_window and not all(
                 seq in {w["locator"]["seq"] for w in pair[a]["windows"]} for a in ARMS
             ):
-                raise ValueError("first difference is not an observed assistance decision")
+                raise ValueError("first difference is not an observed study opportunity")
+        if design.verify_pair is not None:
+            design.verify_pair(pair)
         pairs.append(pair)
     return {
         "schema": design.schema,
         "stage": stage,
         "plan_sha256": sha256(design.plan.read_bytes()).hexdigest(),
         "primary": design.primary,
-        "contrast": "planned minus baseline, paired by seed, all seats switch",
+        "contrast": (
+            "planned minus baseline, paired by seed, all seats switch"
+            if design.switch_seat is None
+            else f"planned minus baseline, paired by seed, only seat {design.switch_seat} switches"
+        ),
         **{
             k: full[k]
             for k in (
