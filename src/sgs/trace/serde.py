@@ -42,6 +42,8 @@ from sgs.contracts.trace import (
     TraceRecord,
 )
 
+from .catalog import validate_catalogs
+
 
 def option_to_dict(option: OptionView) -> dict[str, Any]:
     return {
@@ -396,9 +398,10 @@ def document_from_dict(data: dict[str, Any]) -> TraceDocument:
     # v13 adds response progress. v14 adds named general placements.
     # v15 adds ownerless storage and distinct equipment entries.
     # v16 binds logical names and original use IDs to judge-zone entries.
+    # v17 includes offline catalogs and complete delayed nullification payments.
     # Preserve the recorded schema. Never synthesize missing zones for old games.
     version = data["schema_version"]
-    if type(version) is not int or version not in (12, 13, 14, 15, SCHEMA_VERSION):
+    if type(version) is not int or version not in (12, 13, 14, 15, 16, SCHEMA_VERSION):
         msg = f"unsupported trace schema version {version}, expected 12 through {SCHEMA_VERSION}"
         raise ValueError(msg)
     scenario = dict(data.get("scenario", {}))
@@ -406,6 +409,8 @@ def document_from_dict(data: dict[str, Any]) -> TraceDocument:
     schemas = provenance.get("schemas") if isinstance(provenance, dict) else None
     if isinstance(schemas, dict) and "trace" in schemas and schemas["trace"] != version:
         raise ValueError("trace schema does not match its provenance")
+    if version >= 17:
+        validate_catalogs(scenario)
     return TraceDocument(
         game_id=str(data["game_id"]),
         rules_version=str(data["rules_version"]),

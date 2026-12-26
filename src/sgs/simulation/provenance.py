@@ -10,6 +10,8 @@ from typing import Any
 
 from sgs.contracts.observation import OBSERVATION_SCHEMA_VERSION
 from sgs.contracts.trace import SCHEMA_VERSION
+from sgs.engine.state import Card
+from sgs.trace.catalog import card_catalog_digest
 
 PROVENANCE_SCHEMA = "sgs.implementation-provenance/1"
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -44,10 +46,10 @@ def _source_digest(root: Path, relatives: tuple[str, ...]) -> str:
     return digest.hexdigest()
 
 
-def target_deck_digest(cards: Any) -> str:
-    """Hash the ordered physical target deck values, including local IDs."""
+def card_catalog(cards: tuple[Card, ...]) -> list[dict[str, Any]]:
+    """Serialize the physical faces once, preserving deck order and local IDs."""
 
-    payload = [
+    return [
         {
             "id": int(card.id),
             "name": card.name,
@@ -57,13 +59,12 @@ def target_deck_digest(cards: Any) -> str:
         }
         for card in cards
     ]
-    encoded = json.dumps(
-        payload,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return hashlib.sha256(encoded).hexdigest()
+
+
+def target_deck_digest(cards: tuple[Card, ...]) -> str:
+    """Hash the ordered physical target deck values, including local IDs."""
+
+    return card_catalog_digest(card_catalog(cards))
 
 
 @lru_cache(maxsize=1)

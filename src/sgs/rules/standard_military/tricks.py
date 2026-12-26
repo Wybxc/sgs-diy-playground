@@ -278,7 +278,9 @@ class TrickCardArea(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class NullificationUse:
-    """One physical 无懈可击 committed against a pending card effect.
+    """One logical 无懈可击 committed against a pending card effect.
+
+    ``card`` is the first material. Use ``materials`` for the full payment.
 
     ``effect`` is the nullification's own negation effect; its
     ``target_effect`` names the opposed effect (the original trick's effect

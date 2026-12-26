@@ -1238,6 +1238,6 @@
 
 - Catalog digest `6732d5b9901a9a1d561404911e799a58e62608b21665e6f2707bd583ea2b91fc`.
 - Audit policy digest `0675357d043f726d8ca9b00d2d0d5845ef48ad00a552b6418c4508df7650888b`.
-- Review-map digest `b04e6b141b9cd377e1923f8a1f5f1e13d57d4090a2f47da6529ba5a9f4aa02ad`.
+- Review-map digest `2d3ad677193ac590c2a03e4c81533002415f69d4182b7837fc115afa7212b699`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle and confirmed normative interpretation, and all referenced review-map links resolve. Shared interpretation records separate versioned source-fidelity cross-checks from production conformance observations; a confirmed interpretation needs a source-level anchor and an explicit distinguishing case, and unresolved contradictions block confirmation.
 - Each entry records SHA-256 digests of its referenced production and full-duty test source files. A semantic code or test change therefore makes the checked-in report stale until it is explicitly regenerated and reviewed.

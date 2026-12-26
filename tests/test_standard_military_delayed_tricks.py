@@ -1093,6 +1093,35 @@ def test_lightning_thunder_damage_propagates_through_chained_players() -> None:
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment, lightning)
 
 
+def _physical_negation(
+    player: PlayerId,
+    card: CardId,
+    *,
+    use: int,
+    effect: int,
+    opposed: int,
+    resolution: int,
+    effective: bool,
+) -> dict[str, Any]:
+    return {
+        "card_use": use,
+        "user": int(player),
+        "name": NULLIFY,
+        "operation": "use",
+        "materials": [int(card)],
+        "targets": [],
+        "source_skill": None,
+        "source_instance": None,
+        "generated_by": None,
+        "card_effect": effect,
+        "target_effect": opposed,
+        "effect_resolution": resolution,
+        "player": int(player),
+        "card": int(card),
+        "effective": effective,
+    }
+
+
 def test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip() -> None:
     runtime, _rules, recorder, ids = _runtime(
         {1: (INDULGENCE,), 2: (NULLIFY,), 3: ()},
@@ -1145,7 +1174,11 @@ def test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip()
         "damage_dealt": None,
         "moved_to": None,
         "nullified": True,
-        "nullifications": [{"player": int(P2), "card": int(nullify), "effective": True}],
+        "nullifications": [
+            _physical_negation(
+                P2, nullify, use=2, effect=2, opposed=1, resolution=4, effective=True
+            )
+        ],
     }
 
 
@@ -1192,7 +1225,7 @@ def test_judge_phase_nullification_relocates_lightning_to_next_legal_target() ->
     assert resolved[0].payload["judgment"] is None
     assert resolved[0].payload["moved_to"] == int(P3)
     assert resolved[0].payload["nullifications"] == [
-        {"player": int(P2), "card": int(nullify), "effective": True}
+        _physical_negation(P2, nullify, use=2, effect=2, opposed=1, resolution=4, effective=True)
     ]
     assert state.invariant_violations() == []
 
@@ -1272,6 +1305,10 @@ def test_judge_phase_failed_nullification_chain_judges_normally_and_records_chai
     assert resolved[0].payload["judgment"] == int(judgment)
     assert resolved[0].payload["skipped"] is True
     assert resolved[0].payload["nullifications"] == [
-        {"player": int(P2), "card": int(first_nullify), "effective": False},
-        {"player": int(P3), "card": int(second_nullify), "effective": True},
+        _physical_negation(
+            P2, first_nullify, use=1, effect=2, opposed=1, resolution=3, effective=False
+        ),
+        _physical_negation(
+            P3, second_nullify, use=2, effect=3, opposed=2, resolution=5, effective=True
+        ),
     ]

@@ -18,6 +18,7 @@ from sgs.simulation.provenance import (
 )
 from sgs.simulation.trace_report import analyze_traces
 from sgs.trace.replay import ReplayMismatch
+from sgs.trace.serde import document_from_dict, document_to_dict
 
 
 def test_implementation_provenance_binds_sources_deck_and_schemas() -> None:
@@ -37,7 +38,7 @@ def test_implementation_provenance_binds_sources_deck_and_schemas() -> None:
         assert isinstance(value, str) and len(value) == 64
         int(value, 16)
     assert first["target_manifest_status"] == "structure-locked-effects-pending"
-    assert first["schemas"] == {"trace": 16, "observation": "sgs.observation/4"}
+    assert first["schemas"] == {"trace": 17, "observation": "sgs.observation/4"}
 
     cards = build_target_deck()
     changed = (replace(cards[0], rank=2 if cards[0].rank != 2 else 3), *cards[1:])
@@ -120,3 +121,39 @@ def test_cli_replay_distinguishes_verified_and_legacy_unrecorded_provenance(
     assert main(["replay", str(legacy_path), "--json"]) == 0
     legacy = json.loads(capsys.readouterr().out)
     assert legacy["implementation_provenance"] == "legacy-unrecorded"
+
+
+def test_offline_catalogs_bind_physical_faces_and_preserve_legacy_absence() -> None:
+    config = DevelopmentConfig(seed=566, max_phases=1, max_actions=5)
+    document = run_development_game(config).trace
+    assert document.scenario["provenance"] is not implementation_provenance()
+    assert document_from_dict(document_to_dict(document)) == document
+    raw = document_to_dict(document)
+    scenario = raw["scenario"]
+    cards = scenario["card_catalog"]
+    assert [entry["id"] for entry in cards] == list(range(1, 162))
+    assert cards[82] == {
+        "id": 83,
+        "name": "诸葛连弩",
+        "suit": "club",
+        "rank": 1,
+        "kind": "equipment",
+    }
+    assert scenario["skill_catalog"] == {}
+    scenario["skill_catalog"] = {"skill": {"private": 1}}
+    with pytest.raises(ValueError, match="skill_catalog"):
+        document_from_dict(raw)
+    del scenario["skill_catalog"]
+    scenario["card_catalog"] = [*cards, cards[0]]
+    with pytest.raises(ValueError, match="duplicate"):
+        document_from_dict(raw)
+    scenario["card_catalog"] = [{**cards[0], "name": "changed"}, *cards[1:]]
+    with pytest.raises(ValueError, match="deck provenance"):
+        document_from_dict(raw)
+    del scenario["card_catalog"]
+    with pytest.raises(ValueError, match="missing"):
+        document_from_dict(raw)
+    raw["schema_version"] = scenario["provenance"]["schemas"]["trace"] = 16
+    legacy = document_from_dict(raw)
+    assert "card_catalog" not in legacy.scenario and "skill_catalog" not in legacy.scenario
+    assert implementation_provenance()["schemas"]["trace"] == 17

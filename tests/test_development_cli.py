@@ -61,6 +61,10 @@ def test_config_rebuilds_from_trace_document_including_roles_generals_and_policy
     assert DevelopmentConfig.from_document(result.trace) == config
     assert result.trace.scenario["generals"] == ["孙权"] * 8
     assert result.trace.scenario["general_ids"] == [general_id] * 8
+    assert result.trace.scenario["skill_catalog"] == {
+        str(definition.id): definition.display_name for definition in content.skills
+    }
+    assert "制衡" in result.trace.scenario["skill_catalog"].values()
     assert result.trace.scenario["content"] == {
         "version": content.version,
         "packages": [{"name": "test.development-cli", "version": "1", "digest": "b" * 64}],

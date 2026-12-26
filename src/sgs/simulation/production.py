@@ -9,6 +9,7 @@ formal experiments.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
@@ -19,7 +20,7 @@ from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
-from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
+from sgs.engine.state import Card, GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation
 from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.identity import Role, Victory
@@ -38,7 +39,7 @@ from sgs.strategy.sdk.policy import Policy
 from sgs.trace.recorder import MemoryRecorder
 from sgs.trace.replay import Playback, PlaybackChanceOracle, ReplayMismatch
 
-from .provenance import implementation_provenance
+from .provenance import card_catalog, implementation_provenance
 
 type RunStatus = Literal[
     "development-terminal",
@@ -229,9 +230,13 @@ def _resolve_generals(
 def _scenario_for(
     config: DevelopmentConfig,
     generals: tuple[GeneralDef, ...] | None,
+    cards: tuple[Card, ...],
+    bundle: ContentBundle,
 ) -> dict[str, Any]:
     scenario = config.scenario()
-    scenario["provenance"] = implementation_provenance()
+    scenario["provenance"] = deepcopy(implementation_provenance())
+    scenario["card_catalog"] = card_catalog(cards)
+    scenario["skill_catalog"] = {str(skill.id): skill.display_name for skill in bundle.skills}
     if generals is not None:
         scenario["generals"] = [general.name for general in generals]
         scenario["general_ids"] = [general.id for general in generals]
@@ -254,9 +259,9 @@ def _runtime(
     replay: TraceDocument | None,
     content: ContentBundle,
     general_defs: tuple[GeneralDef, ...] | None,
+    cards: tuple[Card, ...],
 ):
     rules = RuleBook(content)
-    cards = build_target_deck()
     if general_defs is None:
         players = tuple(
             PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4)
@@ -382,7 +387,8 @@ def run_development_game(
         PlayerId(seat): factory(config.game_id, PlayerId(seat), config.seed) for seat in range(1, 9)
     }
     general_defs = _resolve_generals(config, bundle)
-    scenario = _scenario_for(config, general_defs)
+    cards = build_target_deck()
+    scenario = _scenario_for(config, general_defs, cards, bundle)
     if replay is not None and (
         replay.game_id != config.game_id
         or replay.seed != config.seed
@@ -390,7 +396,7 @@ def run_development_game(
     ):
         raise ReplayMismatch("development replay config does not match the recorded scenario")
     runtime, _rules, recorder, oracle, playback = _runtime(
-        config, policies, replay, bundle, general_defs
+        config, policies, replay, bundle, general_defs, cards
     )
     initial_state = runtime.state.snapshot()
     if replay is not None:

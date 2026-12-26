@@ -1,10 +1,10 @@
 {
   "schema": "sgs.s0.rule-test-evidence/1",
   "inputs": {
-    "src/sgs": "b511037962cb2253ee6c45ddb32a27c4d889a185e1daf94712e7b22bbe6905d7",
+    "src/sgs": "f89ba838f9738483a200fcfc92439aa43ffd25d829c87a1f9b3b98ea42f49291",
     "generals": "f6b004be29bff827b80496e0ad27922047a153a7cc878ca5d859d06d9199e5bf",
-    "tests": "2bd99881a3015ec1fb77960bce857f5ff1bb8c052c6a7314d2fa002555b32d25",
-    "audit": "02e07154b0ee5b97aea061091e5a85cd71f8d2ed6fe1438bc6c155492e547196",
+    "tests": "067488a38b66acec65acb1164b0bb856ba94352ed775515f71966263d3e06fc5",
+    "audit": "7809b0491de02597858652a87c229ace910b7b75ddb6292dc3f24107dd2fb5fc",
     "runner": "d1cbb424a880d44590a5c067cc18bf1adb5b16b9d6deb24a67cae8922de681a5"
   },
   "full_duty": {
@@ -12,8 +12,8 @@
     "cases": 901
   },
   "additional_review": {
-    "functions": 130,
-    "cases": 156
+    "functions": 131,
+    "cases": 157
   },
   "required_phases": [
     "setup",
@@ -30,6 +30,7 @@
     "tests/test_damage_weapon_capture.py::test_nested_damage_does_not_consume_outer_qilin_bow_capture",
     "tests/test_delayed_special_use.py::test_departing_and_returning_same_card_must_wait_until_the_next_phase",
     "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
+    "tests/test_delayed_special_use.py::test_nested_delayed_sheng_lun_records_both_materials_and_exact_opposed_effects",
     "tests/test_delayed_special_use.py::test_seeded_lightning_has_no_invented_user_or_history_and_can_be_obtained",
     "tests/test_delayed_special_use.py::test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck",
     "tests/test_delayed_special_use.py::test_transferred_lightning_keeps_placement_and_opens_a_fresh_userless_effect",

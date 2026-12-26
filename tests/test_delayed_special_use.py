@@ -282,3 +282,43 @@ def test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck() -> No
         if isinstance(r, EventRecord) and r.timing == "delayed_trick.before_effect"
     ]
     assert before.seq < decision.seq and before.payload["placement_use"] == placed.use.id
+
+
+def test_nested_delayed_sheng_lun_records_both_materials_and_exact_opposed_effects() -> None:
+    from experiments.original_designs.guo_jia import SHENG_LUN
+    from tests.test_guo_jia_sheng_lun import _cards
+    from tests.test_guo_jia_sheng_lun import _runtime as sheng_lun_runtime
+
+    pair = _cards("闪", count=2, suit="heart")
+    [physical] = _cards(NULLIFY)
+    [trick] = _cards(INDULGENCE)
+    runtime, _, recorder = sheng_lun_runtime({1: pair, 2: (physical,)}, skills={1: (SHENG_LUN,)})
+    state = runtime.state
+    _put_judge(state, P1, trick)
+    _, phases = _enter_judge(runtime)
+    [result] = drive(runtime, phases.resolve_judge_phase(P1)).resolutions
+    assert not result.nullified and result.judgment is not None
+    assert state.cards_in(DISCARD)[:3] == (physical, *pair)
+    assert not state.invariant_violations()
+    events = [r for r in recorder.records if isinstance(r, EventRecord)]
+    [resolved] = [e.payload for e in events if e.timing == "delayed_trick.resolved"]
+    opened = [e.payload for e in events if e.timing == "card_use.opened"]
+    assert len(opened) == 2
+    outer, inner = resolved["nullifications"]
+    assert resolved["placement_use"] is None
+    assert outer["materials"] == list(pair) and outer["card"] == pair[0]
+    assert outer["source_skill"] == str(SHENG_LUN) and outer["source_instance"] == 1
+    assert outer["target_effect"] == resolved["card_effect"] == 1
+    assert inner["target_effect"] == outer["card_effect"] == 2
+    assert inner["materials"] == [physical] and inner["source_skill"] is None
+    assert (outer["effective"], inner["effective"]) == (False, True)
+    for reply, use, outcome in zip((outer, inner), opened, result.nullifications, strict=True):
+        assert {key: reply[key] for key in use} == use
+        assert reply["effect_resolution"] == outcome.effect.resolution
+        assert reply["card_effect"] == outcome.effect.id
+        assert any(
+            isinstance(r, ResolutionRecord)
+            and r.frame_kind == "card_effect"
+            and r.resolution_id == reply["effect_resolution"]
+            for r in recorder.records
+        )

@@ -98,7 +98,11 @@ uv run python -m experiments.run_candidate_substitution_experiment
 
 v16 用 `judge_placements` 按实体牌 ID 记录逻辑名 `name` 和原置入 `use`（预设局面可为空）。移动事件的 `from_judge` 和 `to_judge` 与状态差分对应。特殊使用从判定区进入处理区时保留这份关联，在弃置、取得等离开路径清除。闪电转入新判定区保留初次使用 ID，每次生效有独立的 `card_effect`。`delayed_trick.before_effect` 和 `delayed_trick.resolved` 的 `user` 为空，`player` 是当次目标，`placement_use` 仅作回溯。进入处理区后若终局截断，读者必须显示记录中的位置。
 
-`document_from_json` 可读取 v12–16，保留记录原版，不向历史快照补造仓廪、置入或效果 ID。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
+v17 的八人生产轨迹附带 `scenario.card_catalog`（按目标牌堆次序的实体 ID、名称、花色、点数、类别）和 `skill_catalog`（稳定 ID 到展示名）。只读工具可以脱离扩展源码解析牌面。读入时校验实体唯一性，并对有目标牌堆摘要的记录核对完整顺序和数值。摘要校验只能证明记录内部一致。展示名不参与规则，目录也不会进入策略观察。
+
+[胜论的双材料无懈](../experiments/results/trace_cases/multimaterial_nullification/README.md)展示 `delayed_trick.resolved.nullifications` 的变化。每条按承诺顺序保存 `card_use.opened` 的用牌信息、`card_effect`、`effect_resolution`、`target_effect` 和最终是否生效。用 `materials` 查付款，旧 `card` 只标识首张。旧轨迹若只有单张摘要，不能假定实际只付了一张。
+
+`document_from_json` 可读取 v12–17，保留记录原版，不向历史快照补造仓廪、置入或效果 ID。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
 
 [延时锦囊与原创胜论](../experiments/results/trace_cases/delayed_placement/README.md)提供 24 对跨实现回归的决策索引、四对完整轨迹和逐条检查命令。从 1227322 的胜论实例 16 可核对，一处多余的无懈询问怎样改变后续转化材料。该归档只允许明示的 v15 到 v16 初始结构迁移，正式门禁和普通配对要求不变。
 

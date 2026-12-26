@@ -19,6 +19,8 @@ from sgs.rules.domain import (
     CardEffect,
     CardOperation,
     CardUse,
+    CardUseLedger,
+    CardUseOpened,
     CardUseSettlement,
     CommittedCard,
     DamageNature,
@@ -189,10 +191,17 @@ def _lightning_reaches_judge_zone(state: GameState, card: CardId, destination: P
 
 
 def _nullification_payloads(
+    ledger: CardUseLedger,
     nullifications: tuple[NullificationUse, ...],
 ) -> list[dict[str, Any]]:
     return [
         {
+            # Derive from the committed use, even if its grant is now gone.
+            # Legacy "card" identifies only the first material.
+            **CardUseOpened.from_use(ledger.use(item.effect.use)).to_payload(),
+            "card_effect": item.effect.id,
+            "target_effect": item.effect.target_effect,
+            "effect_resolution": item.effect.resolution,
             "player": int(item.user),
             "card": int(item.card),
             "effective": item.effective,
@@ -678,7 +687,9 @@ async def _resolve_pending(
             "damage_dealt": None if damage is None else damage.dealt,
             "moved_to": moved_to,
             "nullified": canceled,
-            "nullifications": _nullification_payloads(nullifications),
+            "nullifications": _nullification_payloads(
+                rules.context._card_uses_ledger(), nullifications
+            ),
         },
     )
     return outcome
