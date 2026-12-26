@@ -7,13 +7,12 @@ from collections import Counter
 from sgs.contracts.cards import CardKind
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import PublicEvent, VisibleCard, VisibleMark
-from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.engine.state import JudgePlacement, ZoneKind, ZoneRef
 from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE
 from sgs.rules.identity import Role
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.observation import build_production_observation
 from sgs.rules.standard_military.play import CHAIN_KEY, CHAIN_NAMESPACE
-from sgs.rules.standard_military.session_state import standard_military_state
 from tests.helpers import drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime
 from tests.test_standard_military_identity_rules import (
@@ -135,8 +134,7 @@ def test_public_observation_projects_judge_logical_name_chain_and_public_skill_m
     runtime, _rules, _recorder, _ids = _identity_runtime({2: ("闪",)})
     state = runtime.state
     converted = state.hand(P2)[0]
-    state.move_cards((converted,), ZoneRef(ZoneKind.JUDGE, P2))
-    standard_military_state(runtime).delayed_trick_names[converted] = "乐不思蜀"
+    state.move_cards((converted,), ZoneRef(ZoneKind.JUDGE, P2), judge=JudgePlacement("乐不思蜀"))
     runtime.set_mark(P2, CHAIN_NAMESPACE, CHAIN_KEY, 1)
     runtime.set_mark(P2, SKILL_MARK_NAMESPACE, "storm", 2)
     runtime.set_mark(P2, SKILL_MARK_NAMESPACE, "expired", 0)

@@ -244,7 +244,7 @@ class CardUseOpened:
 
 @dataclass(frozen=True, slots=True)
 class CardEffect:
-    """One pending effect of a :class:`CardUse`.
+    """One pending card effect, including a delayed card with no current user.
 
     A normal card effect names the ``target`` player it applies to and its
     zero-based ``order`` among that use's targets. A negation effect (for
@@ -253,11 +253,18 @@ class CardEffect:
     """
 
     id: CardEffectId
-    use: CardUseId
+    use: CardUseId | None
     target: PlayerId | None = None
     order: int = 0
     target_effect: CardEffectId | None = None
     resolution: ResolutionId | None = None
+    # A delayed effect has no current card user. The optional use is the
+    # original placement, absent for a pre-existing judge-zone position.
+    delayed: LogicalCard | None = None
+
+    @property
+    def current_use(self) -> CardUseId | None:
+        return self.use if self.delayed is None else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -668,8 +675,9 @@ class CardUseLedger:
 
     def open_effect(
         self,
-        use: CardUse,
+        use: CardUse | None,
         *,
+        delayed: LogicalCard | None = None,
         target: PlayerId | None = None,
         order: int = 0,
         target_effect: CardEffectId | None = None,
@@ -682,9 +690,19 @@ class CardUseLedger:
         and has no player target.
         """
 
-        if self._uses.get(use.id) != use:
+        if use is None and delayed is None:
+            raise ValueError("an effect requires a registered use or a delayed logical card")
+        if use is not None and self._uses.get(use.id) != use:
             msg = f"card use {use.id!r} is not registered in this ledger"
             raise ValueError(msg)
+        if delayed is not None and (
+            target is None
+            or not isinstance(delayed, LogicalCard)
+            or delayed.operation is not CardOperation.USE
+            or len(delayed.materials) != 1
+            or (use is not None and use.logical != delayed)
+        ):
+            raise ValueError("delayed effect needs a target and matching placement")
         if (target is None) == (target_effect is None):
             msg = "a card effect needs exactly one of player target or target effect"
             raise ValueError(msg)
@@ -702,11 +720,23 @@ class CardUseLedger:
         ):
             msg = f"invalid card-effect resolution {resolution!r}"
             raise ValueError(msg)
-        reserved = None if target is None else self._reserved.pop((use.id, order, target), None)
+        reserved = (
+            None
+            if target is None or use is None or delayed is not None
+            else self._reserved.pop((use.id, order, target), None)
+        )
         if reserved is None:
             self._next_effect += 1
             reserved = CardEffectId(self._next_effect)
-        effect = CardEffect(reserved, use.id, target, order, target_effect, resolution)
+        effect = CardEffect(
+            reserved,
+            use.id if use is not None else None,
+            target,
+            order,
+            target_effect,
+            resolution,
+            delayed,
+        )
         self._effects[effect.id] = effect
         self._effect_status[effect.id] = CardEffectStatus.PENDING
         self._pending.add(effect.id)
@@ -732,8 +762,9 @@ class CardUseLedger:
     @contextmanager
     def effect_scope(
         self,
-        use: CardUse,
+        use: CardUse | None,
         *,
+        delayed: LogicalCard | None = None,
         target: PlayerId | None = None,
         order: int = 0,
         target_effect: CardEffectId | None = None,
@@ -743,6 +774,7 @@ class CardUseLedger:
 
         effect = self.open_effect(
             use,
+            delayed=delayed,
             target=target,
             order=order,
             target_effect=target_effect,
@@ -882,7 +914,16 @@ class CardUseLedger:
             raise ValueError(msg)
         return self._effect_status[effect.id]
 
-    def use(self, use_id: CardUseId) -> CardUse:
+    def effect_card(self, effect: CardEffect) -> LogicalCard:
+        if self._effects.get(effect.id) != effect:
+            raise ValueError("unknown card effect")
+        if effect.delayed is not None:
+            return effect.delayed
+        return self.use(effect.use).logical
+
+    def use(self, use_id: CardUseId | None) -> CardUse:
+        if use_id is None:
+            raise ValueError("card effect has no originating use")
         try:
             return self._uses[use_id]
         except KeyError:

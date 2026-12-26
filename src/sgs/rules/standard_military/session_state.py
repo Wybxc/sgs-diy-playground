@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from sgs.contracts.ids import CardId, CardUseId
+from sgs.contracts.ids import CardId
 from sgs.engine.runtime import GameRuntime
 from sgs.rules.domain.session import RuleSession, get_session
 
@@ -24,8 +24,6 @@ class StandardMilitaryState:
     identity_deaths: list[Any] = field(default_factory=list)
     identity_victory: Any | None = None
     identity_interrupted: bool = False
-    delayed_trick_uses: dict[CardId, CardUseId] = field(default_factory=dict)
-    delayed_trick_names: dict[CardId, str] = field(default_factory=dict)
     loop_progress: GameLoopProgress = field(default_factory=GameLoopProgress)
 
 
@@ -51,11 +49,9 @@ def optional_standard_military_state(runtime: GameRuntime) -> StandardMilitarySt
 def delayed_trick_logical_name(runtime: GameRuntime, card: CardId) -> str | None:
     """Return a judge-zone card's recorded logical delayed-trick name if any."""
 
-    mode = optional_standard_military_state(runtime)
-    if mode is not None:
-        recorded = mode.delayed_trick_names.get(card)
-        if recorded is not None:
-            return recorded
+    placement = runtime.state.judge_placements.get(card)
+    if placement is not None:
+        return placement.name
     face = runtime.state.cards.get(card)
     return None if face is None else face.name
 

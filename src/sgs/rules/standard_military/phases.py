@@ -136,12 +136,20 @@ class TurnPhaseRules(ClosedPlayRules):
         # first judgment, newest placement first. A nested effect may remove a
         # pending member (which must then be skipped), but a delayed trick
         # newly placed during this phase waits for a later turn.
-        scheduled = tuple(reversed(self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))))
-        for card in scheduled:
+        scheduled = tuple(
+            (card, self._state.judge_placements[card])
+            for card in reversed(self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player)))
+        )
+        for card, entry in scheduled:
             member = self._state.players.get(player)
             if member is None or not member.alive or member.health <= 0:
                 break
-            if card not in self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player)):
+            # Even the same physical card can leave and return under a new
+            # placement. That new entry waits for the next judge phase.
+            if (
+                self._state.locations.get(card) != ZoneRef(ZoneKind.JUDGE, player)
+                or self._state.judge_placements.get(card) is not entry
+            ):
                 continue
             resolution = await resolve_delayed_trick_judgment(self, player, card)
             judged.append(card)

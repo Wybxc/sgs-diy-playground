@@ -33,10 +33,12 @@ from sgs.rules.standard_military.actions import (
     generate_play_actions,
 )
 from sgs.rules.standard_military.basic import EVADE, SLASH, BasicCardRules, BasicUseStatus
+from sgs.rules.standard_military.delayed import INDULGENCE
 from sgs.rules.standard_military.loop import run_game
 from sgs.rules.standard_military.tricks import ARCHERY, NULLIFY, TrickCardRules
 from tests.helpers import drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime
+from tests.test_standard_military_delayed_tricks import _enter_judge
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 
@@ -307,6 +309,28 @@ def test_production_response_query_carries_use_effect_source_and_purpose_context
         and record.player == P2
         and record.context == "standard_military.tricks/nullify"
     ]
+
+
+def test_response_rule_cannot_treat_delayed_placement_as_a_current_p3_use() -> None:
+    runtime, recorder, ids = _custom_runtime(
+        (_ContextGeneral,),
+        {1: (), 2: (NULLIFY,), 3: (INDULGENCE,)},
+        seats=(1, 2, 3),
+    )
+    _grant(runtime, P1, CONTEXT_SKILL)
+    enter_play(runtime, 3, 1)
+    placement = drive(runtime, TrickCardRules(runtime).use_indulgence(P3, ids[3][0], P2))
+    assert placement.placed and placement.use.user == P3
+    assert not any(isinstance(r, DecisionRecord) for r in recorder.records)
+    _scheduler, phases = _enter_judge(runtime, P2, order=(P2, P3, P1))
+    [result] = drive(runtime, phases.resolve_judge_phase(P2)).resolutions
+    # The same restriction which stops responses to P3's Archery must
+    # allow the userless effect, even with a known P3 placement.
+    assert result.nullified and result.judgment is None
+    assert result.nullifications[0].user == P2
+    assert runtime.state.hand(P2) == ()
+    [decision] = [r for r in recorder.records if isinstance(r, DecisionRecord)]
+    assert decision.context == "standard_military.tricks/nullify" and decision.player == P2
 
 
 def test_response_contribution_order_is_deterministic_and_denial_outranks_affirmation() -> None:

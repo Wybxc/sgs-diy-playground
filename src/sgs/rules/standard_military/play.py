@@ -956,12 +956,12 @@ def _adjust_damage_amount(
     if source_effect is not None:
         try:
             effect = ctx.card_uses.effect(source_effect)
-            use = ctx.card_uses.use(effect.use)
+            logical = ctx.card_uses.effect_card(effect)
         except (RuleViolation, ValueError):
             pass
         else:
-            card_name = use.logical.name
-            source_use = use.id
+            card_name = logical.name
+            source_use = effect.current_use
     query = DamageQuery(
         source=source_actor,
         target=target_actor,
@@ -1008,7 +1008,7 @@ def _is_slash_effect_damage(
     ledger = ctx.card_uses
     try:
         effect = ledger.effect(source_effect)
-        use = ledger.use(effect.use)
+        use = ledger.use(effect.current_use)
     except (RuleViolation, ValueError):
         return False
     return (

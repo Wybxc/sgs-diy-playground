@@ -716,7 +716,7 @@ async def resolve_nullification(
     The window targets a pending :class:`CardEffect` rather than a
     physical card, so it applies equally to ordinary tricks and to a
     preceding 无懈可击's own negation effect. Each living player is
-    offered only their own held physical ``无懈可击`` cards once, in
+    shown their own legal responses (including authorized materials) once, in
     ascending seat order starting at the current turn player. Declines
     advance the cursor; the first actual commitment opens a new use with a
     negation effect targeting ``target_effect``, immediately opens a
@@ -744,7 +744,7 @@ async def resolve_nullification(
         if player.alive
     )
     positions = {player: index for index, player in enumerate(seats)}
-    target_name = ledger.use(target_effect.use).logical.name
+    target_name = ledger.effect_card(target_effect).name
     cursor = current
     for _ in range(len(seats)):
         responder = cursor
@@ -759,7 +759,9 @@ async def resolve_nullification(
                 reason="standard_military.tricks/nullify",
                 commit_reason="standard_military.tricks/use-Nullify",
                 purpose=ResponsePurpose.NULLIFY,
-                source_use=target_effect.use,
+                # The response targets an effect, never its player. The
+                # decision view projects the affected player separately.
+                source_use=target_effect.current_use,
                 source_effect=target_effect.id,
             )
         )

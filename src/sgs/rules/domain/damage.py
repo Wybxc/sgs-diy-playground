@@ -415,7 +415,7 @@ def damage_channel_cards(
     A pending card effect identifies its complete logical card and therefore
     all physical materials of a multi-material conversion. When no card effect
     is supplied, the concrete channel card carried by the damage fact (for
-    example a delayed trick in the judge zone) is the channel. Only physical
+    example a card in a saved fixture) is the channel. Only physical
     cards still in a public channel zone (processing or judge) remain
     obtainable; skill-only and material-less generated damage has no physical
     card channel.
@@ -429,10 +429,10 @@ def damage_channel_cards(
             effect = ledger.effect(damage.source_effect)
             if not ledger.is_pending(effect):
                 return ()
-            use = ledger.use(effect.use)
+            logical = ledger.effect_card(effect)
         except (ValueError, RuleViolation):
             return ()
-        materials = use.logical.materials
+        materials = logical.materials
     elif damage.card is not None:
         materials = (damage.card,)
     else:

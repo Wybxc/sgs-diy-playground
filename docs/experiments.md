@@ -96,7 +96,9 @@ uv run python -m experiments.run_candidate_substitution_experiment
 
 存档报告和轨迹均绑定当次实现、配置与协议。v12 记录多来源技能标记，v13 在连续响应候选上增加[支付进度](authoring.md#连续响应的进度)。v14 增加 `general:<座位>`、`beside:<座位>` 和按实体 ID 索引的 `general_placements`，记录来源授予、名称与扣置。移牌事实在进出时携带相应元数据。观察协议 v3 仅对持有者揭示扣牌。v15 增加无主的 `warehouse:`、辎到实体宝物的映射 `containers`、装备进入序号 `equipment_serial`、当前实例 `equipment_instances` 和本阶段耗用 `equipment_charges`。入仓支付和耗用属于同一条差分。离开装备区时移除本次实例和对应耗用，阶段变化也清除耗用。移牌事件可含 `from_container`、`to_container`、`exchange` 和已在前窗登记的 `loss_marks`。观察协议 v4 只给当前获准的装备者查看辎的牌面，他人只能看对应装备与数量。交换经过处理区时没有装备者。原始移动中 `from_owner` 保持空值。只有辎离开时容器仍在装备区，才记录 `from_container_holder`。该字段用于追溯当时的装备者，用牌权限在移动前另行复验。
 
-`document_from_json` 可读取 v12–15，保留记录原版，不向历史快照补造仓廪。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
+v16 用 `judge_placements` 按实体牌 ID 记录逻辑名 `name` 和原置入 `use`（预设局面可为空）。移动事件的 `from_judge` 和 `to_judge` 与状态差分对应。特殊使用从判定区进入处理区时保留这份关联，在弃置、取得等离开路径清除。闪电转入新判定区保留初次使用 ID，每次生效有独立的 `card_effect`。`delayed_trick.before_effect` 和 `delayed_trick.resolved` 的 `user` 为空，`player` 是当次目标，`placement_use` 仅作回溯。进入处理区后若终局截断，读者必须显示记录中的位置。
+
+`document_from_json` 可读取 v12–16，保留记录原版，不向历史快照补造仓廪、置入或效果 ID。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
 
 [原始连续闪避样本](../experiments/results/trace_cases/partial_response/README.md)和[濒死救援样本](../experiments/results/trace_cases/pre_treasure/README.md)可直接读档。1227032 按原配置和旧策略重跑 v13，去掉唯一新增的响应进度后 2,836 条记录、终态和结果均与 v12 一致。这是语义差异检查，不代替同版本完整重放。
 

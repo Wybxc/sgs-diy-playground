@@ -23,6 +23,14 @@ from sgs.experiment.obligation_audit import (
 ROOT = Path(__file__).resolve().parents[1]
 S0 = ROOT / "rulesets" / "standard-military" / "s0"
 READY_IDS = {
+    "card-rule:乐不思蜀",
+    "card-rule:兵粮寸断",
+    "card-rule:闪电",
+    "card-rule:无懈可击",
+    "timing:delayed-trick-judgment",
+    "timing:card-use-windows",
+    "timing:nullification-and-invalidity",
+    "skill:std-general-20:国色",
     "card-rule:赤兔",
     "card-rule:大宛",
     "card-rule:紫骍",

@@ -397,7 +397,7 @@ def test_resolution_frames_are_recorded_in_trace_with_open_close_order() -> None
         outcome=None,
     )
     raw = document_to_dict(document)
-    assert raw["schema_version"] == SCHEMA_VERSION == 15
+    assert raw["schema_version"] == SCHEMA_VERSION == 16
     restored = document_from_dict(json.loads(json.dumps(raw)))
     assert restored == document
     assert restored.resolutions == tuple(records)

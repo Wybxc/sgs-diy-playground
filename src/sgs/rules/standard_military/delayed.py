@@ -1,45 +1,10 @@
-"""Production delayed-trick placement, judgment phase and phase-skipping slice.
+"""Delayed tricks have separate initial placement and special use.
 
-This candidate slice implements all three target-deck delayed tricks —
-【乐不思蜀】, 【兵粮寸断】 and 【闪电】 — on real physical cards, using the shared
-``use_card`` / play-action entry for placement and the production judge phase
-for judgment. It does not freeze S0 or claim formal coverage.
-
-A fresh play-phase use commits the physical card through ``CommitCard`` into
-processing, resolves one before-effect 无懈可击 window, and then either places
-the card in the appropriate judge zone or settles it for cancellation. A
-player's judge zone cannot contain two copies of the same delayed trick name.
-乐不思蜀 targets another living player with positive health; 兵粮寸断 additionally
-requires directed distance one at commitment; 闪电 targets its user themself
-and requires that their judge zone does not already contain 闪电. All three
-play-phase uses settle to discard when their placement is canceled by an
-effective nullification.
-
-During the owner's judge phase each delayed trick still in the judge zone is
-processed in reverse placement order (the most recently placed card first,
-"后置先判") as a candidate slice order, not a frozen timing answer. Its
-judgment reveals and discards the real top deck card through the shared
-domain ``judge`` operation. A 乐不思蜀 judgment that is not a heart schedules
-the owner's upcoming play phase to be skipped; a 兵粮寸断 judgment that is not
-a club schedules the upcoming draw phase to be skipped. A 闪电 judgment that is
-a spade of rank 2–9 deals three points of thunder damage with no damage source
-to the owner (through the shared production damage resolver, so chained
-propagation and dying apply) and then settles to discard; any other judgment
-moves the physical 闪电 to the next legal living target's judge zone in seat
-order (skipping dead players and players that already contain 闪电), or
-discards it if no such target exists. Before judgment each delayed trick opens a
-pending judge-phase card effect and the same nested 无懈可击 window used for
-ordinary tricks. An effective nullification cancels that judgment without
-consuming a deck card: 乐不思蜀/兵粮寸断 settle to discard with no skip, while
-闪电's judge-phase special use applies its default-destination rewrite to the
-next legal judge zone (or discard when none exists). A nullification chain
-that ultimately fails is recorded but does not stop judgment. Each processed
-delayed trick publishes a ``delayed_trick.resolved`` public event with judgment and
-nullification details. A lethal 闪电 stops further judge-phase processing
-after the shared low-level death cleanup discards the dead player's remaining
-judge-zone cards. The scheduler omits scheduled phases and ``run_game``
-publishes ``phase.skipped`` for each consumed skip. Judgment modifiers and
-formal death windows remain outside this slice.
+Placement ends pre-settlement with a logical card bound to a physical
+judge-zone entry. Only a surviving entry at the scheduled judge-phase
+step moves to processing for a userless before-effect window. A successful
+negation consumes no judgment card. Lightning then relocates on cancellation
+or a missed judgment. Its damage has a card channel and no damaging player.
 """
 
 from __future__ import annotations
@@ -48,8 +13,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from sgs.contracts.ids import CardId, CardUseId, PlayerId
-from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.engine.state import GameState, JudgePlacement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
     CardOperation,
@@ -75,6 +40,8 @@ INDULGENCE = "乐不思蜀"
 SUPPLY_SHORTAGE = "兵粮寸断"
 LIGHTNING = "闪电"
 LIGHTNING_DAMAGE = 3
+PROCESSING = ZoneRef(ZoneKind.PROCESSING)
+DISCARD = ZoneRef(ZoneKind.DISCARD)
 LIGHTNING_SUIT = "spade"
 LIGHTNING_MIN_RANK = 2
 LIGHTNING_MAX_RANK = 9
@@ -117,7 +84,7 @@ class DelayedTrickUseStatus(StrEnum):
     """Result status of one delayed-trick play-phase use."""
 
     PLACED = "placed"
-    NULLIFIED = "nullified"
+    NULLIFIED = "nullified"  # pre-v16 result retained for reading old output
     UNAVAILABLE = "unavailable"
 
 
@@ -125,13 +92,8 @@ class DelayedTrickUseStatus(StrEnum):
 class DelayedTrickUseOutcome:
     """Typed observation of one completed delayed-trick use.
 
-    ``destination`` is the judge-zone owner receiving the physical card: the
-    request target for a placed card, or ``None`` when a canceled play-phase
-    card settled to discard. An
-    ``UNAVAILABLE`` use means the target left play, settlement closed, or the
-    target judge zone already gained the same delayed trick during the
-    commitment or nested nullification window, so the card settled to discard
-    instead of entering the judge zone.
+    Destination is absent if the target left or the slot became unavailable
+    before placement completed. No before-effect window opens at this stage.
     """
 
     status: DelayedTrickUseStatus
@@ -182,7 +144,7 @@ class DelayedTrickResolution:
 
     @property
     def nullified(self) -> bool:
-        return self.judgment is None
+        return bool(self.nullifications and self.nullifications[0].effective)
 
 
 def _judge_has(rules: ClosedPlayRules, player: PlayerId, name: str) -> bool:
@@ -226,59 +188,6 @@ def _lightning_reaches_judge_zone(state: GameState, card: CardId, destination: P
     )
 
 
-def _delayed_trick_uses(runtime: Any) -> dict[CardId, CardUseId]:
-    from .session_state import standard_military_state
-
-    return standard_military_state(runtime).delayed_trick_uses
-
-
-def _remember_delayed_use(runtime: Any, card: CardId, use_id: CardUseId, logical_name: str) -> None:
-    _delayed_trick_uses(runtime)[card] = use_id
-    from .session_state import standard_military_state
-
-    standard_military_state(runtime).delayed_trick_names[card] = logical_name
-
-
-def _forget_delayed_use(runtime: Any, card: CardId) -> None:
-    _delayed_trick_uses(runtime).pop(card, None)
-    from .session_state import optional_standard_military_state
-
-    mode = optional_standard_military_state(runtime)
-    if mode is not None:
-        mode.delayed_trick_names.pop(card, None)
-
-
-def _delayed_effect_use(rules: ClosedPlayRules, card: CardId, player: PlayerId) -> CardUse:
-    """Return the original placement CardUse, or a synthetic judge-phase one.
-
-    Cards placed through the shared ``use_card`` path keep their real placement
-    ``CardUse`` identity in a runtime map so the judge-phase effect and any
-    targeted 无懈可击 refer back to that use. Tests or tables that seeded a
-    delayed trick directly into a judge zone have no recorded placement use;
-    this creates one ordinary physical-card use identity for the owner so the
-    pending effect and nullification window still have a valid typed target.
-    """
-
-    ledger = rules.context.card_uses
-    mapping = _delayed_trick_uses(rules.runtime)
-    use_id = mapping.get(card)
-    if use_id is not None:
-        try:
-            return ledger.use(use_id)
-        except ValueError:
-            pass
-    face = rules._state.cards[card]
-    use = ledger.open_use(
-        LogicalCard(face.name, CardOperation.USE, (card,)),
-        player,
-        targets=(player,),
-        turn_number=rules._state.turn_number,
-        phase=rules._state.current_phase,
-    )
-    _remember_delayed_use(rules.runtime, card, use.id, face.name)
-    return use
-
-
 def _nullification_payloads(
     nullifications: tuple[NullificationUse, ...],
 ) -> list[dict[str, Any]]:
@@ -318,29 +227,6 @@ class DelayedTrickUsePlan:
         rules._require_committed_materials_in_processing(
             settlement.committed, label=f"{self.spec.reason_prefix} card"
         )
-        with settlement.effect(target=target) as effect:
-            canceled, nullifications = await resolve_nullification(rules, effect)
-        rules._require_committed_materials_in_processing(
-            settlement.committed, label=f"{self.spec.reason_prefix} card"
-        )
-        if canceled:
-            await rules._discard_committed(
-                settlement.committed,
-                user,
-                summary=f"{self.spec.reason_prefix} canceled; settled to discard",
-            )
-            _forget_delayed_use(rules.runtime, card)
-            return DelayedTrickUseOutcome(
-                status=DelayedTrickUseStatus.NULLIFIED,
-                user=user,
-                target=target,
-                card=card,
-                committed=settlement.committed,
-                use=settlement.use,
-                effects=(effect,),
-                nullifications=nullifications,
-                destination=None,
-            )
         target_state = rules._state.players.get(target)
         if (
             target_state is None
@@ -356,7 +242,6 @@ class DelayedTrickUsePlan:
                     "the same delayed trick; settled to discard"
                 ),
             )
-            _forget_delayed_use(rules.runtime, card)
             return DelayedTrickUseOutcome(
                 status=DelayedTrickUseStatus.UNAVAILABLE,
                 user=user,
@@ -364,13 +249,12 @@ class DelayedTrickUsePlan:
                 card=card,
                 committed=settlement.committed,
                 use=settlement.use,
-                effects=(effect,),
-                nullifications=nullifications,
                 destination=None,
             )
-        await rules._move_cards(
+        await rules.runtime.move_cards(
             (card,),
             ZoneRef(ZoneKind.JUDGE, target),
+            judge=JudgePlacement(settlement.use.logical.name, settlement.use.id),
             reason=f"standard_military.delayed/{self.spec.reason_prefix} placed in judge zone",
             actor=user,
         )
@@ -381,7 +265,6 @@ class DelayedTrickUsePlan:
             or not target_state.alive
             or target_state.health <= 0
         ):
-            _forget_delayed_use(rules.runtime, card)
             return DelayedTrickUseOutcome(
                 status=DelayedTrickUseStatus.UNAVAILABLE,
                 user=user,
@@ -389,11 +272,8 @@ class DelayedTrickUsePlan:
                 card=card,
                 committed=settlement.committed,
                 use=settlement.use,
-                effects=(effect,),
-                nullifications=nullifications,
                 destination=None,
             )
-        _remember_delayed_use(rules.runtime, card, settlement.use.id, settlement.use.logical.name)
         return DelayedTrickUseOutcome(
             status=DelayedTrickUseStatus.PLACED,
             user=user,
@@ -401,8 +281,6 @@ class DelayedTrickUsePlan:
             card=card,
             committed=settlement.committed,
             use=settlement.use,
-            effects=(effect,),
-            nullifications=nullifications,
             destination=target,
         )
 
@@ -596,159 +474,117 @@ DELAYED_TRICK_CARD_RULE = DelayedTrickCardRule()
 async def resolve_delayed_trick_judgment(
     rules: ClosedPlayRules, player: PlayerId, card: CardId
 ) -> DelayedTrickResolution:
-    """Perform one delayed trick's judge-phase nullification window and judgment."""
+    """Start one userless special use on a live judge-zone entry."""
 
     state = rules._state
-    face = state.cards.get(card)
-    if face is None or card not in state.cards_in(ZoneRef(ZoneKind.JUDGE, player)):
-        msg = "delayed-trick judgment requires a card in the player's judge zone"
-        raise rules.violation(msg)
-    effect_use = _delayed_effect_use(rules, card, player)
-    spec = DELAYED_TRICK_SPECS.get(effect_use.logical.name)
+    if state.locations.get(card) != ZoneRef(ZoneKind.JUDGE, player):
+        raise rules.violation("delayed-trick judgment requires a card in the player's judge zone")
+    entry = state.judge_placements[card]
+    spec = DELAYED_TRICK_SPECS.get(entry.name)
     if spec is None:
-        msg = f"this slice does not implement delayed trick {effect_use.logical.name!r}"
-        raise rules.violation(msg)
+        raise rules.violation(f"unsupported delayed trick {entry.name!r}")
     ledger = rules.context._card_uses_ledger()
-    with (
-        rules.context._resolution_ledger().frame("card_effect") as frame,
-        ledger.effect_scope(effect_use, target=player, order=0, resolution=frame.id) as effect,
-    ):
-        canceled, nullifications = await resolve_nullification(rules, effect)
-    if not state.players[player].alive:
-        _forget_delayed_use(rules.runtime, card)
-        return DelayedTrickResolution(
-            card=card,
-            name=spec.name,
-            player=player,
-            judgment=None,
-            judgment_suit=None,
-            judgment_rank=None,
-            skipped_phase=None,
-            skipped_phase_id=None,
-            nullifications=nullifications,
-        )
-    if canceled:
-        moved_to: PlayerId | None = None
-        if spec.is_lightning:
-            moved_to = _next_legal_lightning_target(rules, player)
-            if moved_to is None:
-                await rules._discard(
-                    card,
-                    player,
-                    summary=(
-                        "Lightning nullified before judgment; "
-                        "no legal next judge zone; settled to discard"
-                    ),
-                )
-                _forget_delayed_use(rules.runtime, card)
-                summary = f"【{spec.name}】被【无懈可击】抵消，无合法转移目标"
-            else:
-                await rules._move_cards(
-                    (card,),
-                    ZoneRef(ZoneKind.JUDGE, moved_to),
-                    reason=(
-                        "standard_military.delayed/Lightning nullified before judgment; "
-                        "moved to next legal judge zone"
-                    ),
-                    actor=player,
-                )
-                if _lightning_reaches_judge_zone(state, card, moved_to):
-                    _remember_delayed_use(
-                        rules.runtime, card, effect_use.id, effect_use.logical.name
-                    )
-                    summary = f"【{spec.name}】被【无懈可击】抵消，移动到下一名合法目标"
-                else:
-                    _forget_delayed_use(rules.runtime, card)
-                    moved_to = None
-                    summary = f"【{spec.name}】被【无懈可击】抵消，转移目标在移动中离场，闪电已弃置"
-        else:
-            await rules._discard(
-                card,
-                player,
-                summary=f"{spec.reason_prefix} nullified before judgment; settled to discard",
-            )
-            _forget_delayed_use(rules.runtime, card)
-            summary = f"【{spec.name}】被【无懈可击】抵消，未执行判定"
-        await rules.runtime.dispatch(
-            "delayed_trick.resolved",
-            actor=player,
-            targets=(player,),
-            source_card=card,
-            summary=summary,
-            payload={
-                "player": int(player),
-                "card": int(card),
-                "name": spec.name,
-                "judgment": None,
-                "judgment_suit": None,
-                "judgment_rank": None,
-                "skipped": False,
-                "skipped_phase": None,
-                "skipped_phase_id": None,
-                "damage_dealt": None,
-                "moved_to": None if moved_to is None else int(moved_to),
-                "nullified": True,
-                "nullifications": _nullification_payloads(nullifications),
-            },
-        )
-        return DelayedTrickResolution(
-            card=card,
-            name=spec.name,
-            player=player,
-            judgment=None,
-            judgment_suit=None,
-            judgment_rank=None,
-            skipped_phase=None,
-            skipped_phase_id=None,
-            moved_to=moved_to,
-            nullifications=nullifications,
-        )
-    judgment_result = await perform_judgment_result(
-        rules.context,
-        player,
-        reason=f"【{spec.name}】判定",
+    # A seeded judge zone is an existing position. Never invent a placement
+    # or add a use to the current actor's history.
+    placement = ledger.use(entry.use) if entry.use is not None else None
+    logical = (
+        placement.logical if placement else LogicalCard(entry.name, CardOperation.USE, (card,))
     )
-    if not judgment_result.revealed:
-        if not state.players[player].alive:
-            _forget_delayed_use(rules.runtime, card)
-        return DelayedTrickResolution(
-            card=card,
-            name=spec.name,
-            player=player,
-            judgment=None,
-            judgment_suit=None,
-            judgment_rank=None,
-            skipped_phase=None,
-            skipped_phase_id=None,
-            nullifications=nullifications,
+    if logical.name != entry.name or logical.materials != (card,):
+        raise rules.violation("delayed card disagrees with its original placement")
+    with rules.context._resolution_ledger().frame("card_effect") as frame:
+        await rules.runtime.move_cards(
+            (card,),
+            PROCESSING,
+            reason=f"standard_military.delayed/{spec.reason_prefix} special use",
         )
-    judgment = judgment_result.card
-    if judgment is None:  # pragma: no cover - revealed implies a concrete card
-        msg = f"{spec.name} judgment was revealed without a card"
-        raise rules.violation(msg)
-    if not state.players[player].alive:
-        _forget_delayed_use(rules.runtime, card)
-        return DelayedTrickResolution(
-            card=card,
-            name=spec.name,
-            player=player,
-            judgment=judgment.id,
-            judgment_suit=judgment.suit,
-            judgment_rank=judgment.rank,
-            skipped_phase=None,
-            skipped_phase_id=None,
-            nullifications=nullifications,
-        )
-    skipped = False
-    skipped_phase_id: int | None = None
-    damage: DamageOutcome | None = None
+        if not state.players[player].alive or state.judge_placements.get(card) is not entry:
+            return await _interrupted(rules, player, card, spec, entry)
+        with ledger.effect_scope(
+            placement,
+            delayed=logical,
+            target=player,
+            order=0,
+            resolution=frame.id,
+        ) as effect:
+            await rules.runtime.dispatch(
+                "delayed_trick.before_effect",
+                actor=None,
+                source_card=card,
+                targets=(player,),
+                summary=f"【{entry.name}】生效前",
+                payload={
+                    "name": entry.name,
+                    "card": card,
+                    "player": player,
+                    "placement_use": entry.use,
+                    "card_effect": effect.id,
+                    "user": None,
+                },
+            )
+            if not state.players[player].alive or state.judge_placements.get(card) is not entry:
+                return await _interrupted(rules, player, card, spec, entry)
+            return await _resolve_pending(rules, player, card, entry, spec, effect)
+
+
+async def _interrupted(
+    rules: ClosedPlayRules,
+    player: PlayerId,
+    card: CardId,
+    spec: DelayedTrickSpec,
+    entry: JudgePlacement,
+    nullifications: tuple[NullificationUse, ...] = (),
+) -> DelayedTrickResolution:
+    # A live departure cleans its own zones. A pending system card has
+    # already left the judge zone and must settle separately.
+    if rules._state.judge_placements.get(card) is entry:
+        await rules.runtime.move_cards((card,), DISCARD, reason="delayed trick lost its target")
+    return DelayedTrickResolution(
+        card=card,
+        name=spec.name,
+        player=player,
+        judgment=None,
+        judgment_suit=None,
+        judgment_rank=None,
+        skipped_phase=None,
+        skipped_phase_id=None,
+        nullifications=nullifications,
+    )
+
+
+async def _resolve_pending(
+    rules: ClosedPlayRules,
+    player: PlayerId,
+    card: CardId,
+    entry: JudgePlacement,
+    spec: DelayedTrickSpec,
+    effect: CardEffect,
+) -> DelayedTrickResolution:
+    state = rules._state
+    canceled, nullifications = await resolve_nullification(rules, effect)
+    if not state.players[player].alive or state.judge_placements.get(card) is not entry:
+        return await _interrupted(rules, player, card, spec, entry, nullifications)
+    judgment = None
+    if not canceled:
+        result = await perform_judgment_result(rules.context, player, reason=f"【{spec.name}】判定")
+        if not result.revealed:
+            return await _interrupted(rules, player, card, spec, entry, nullifications)
+        judgment = result.card
+        if judgment is None:
+            raise rules.violation("revealed judgment lacks a card")
+    damage = None
     moved_to = None
-    if spec.is_lightning:
-        success = (
-            judgment.suit == LIGHTNING_SUIT
-            and LIGHTNING_MIN_RANK <= judgment.rank <= LIGHTNING_MAX_RANK
-        )
-        if success:
+    skip_phase = None
+    skip_id = None
+    if state.players[player].alive:
+        if (
+            spec.is_lightning
+            and judgment is not None
+            and (
+                judgment.suit == LIGHTNING_SUIT
+                and LIGHTNING_MIN_RANK <= judgment.rank <= LIGHTNING_MAX_RANK
+            )
+        ):
             damage = (
                 await rules._deal_production_damage(
                     None,
@@ -756,123 +592,95 @@ async def resolve_delayed_trick_judgment(
                     LIGHTNING_DAMAGE,
                     nature=DamageNature.THUNDER,
                     card=card,
+                    source_effect=effect.id,
                 )
             ).outcome
-            if card in state.cards_in(ZoneRef(ZoneKind.JUDGE, player)):
-                await rules._move_cards(
-                    (card,),
-                    ZoneRef(ZoneKind.DISCARD),
-                    reason="standard_military.delayed/Lightning resolved to discard",
-                    actor=player,
-                )
-            _forget_delayed_use(rules.runtime, card)
-            summary = f"【{spec.name}】判定为{describe(judgment)}，造成{damage.dealt}点雷电伤害"
-        else:
+        elif spec.is_lightning:
             moved_to = _next_legal_lightning_target(rules, player)
-            if moved_to is None:
-                await rules._discard(
-                    card,
-                    player,
-                    summary="Lightning has no legal next judge zone; settled to discard",
-                )
-                _forget_delayed_use(rules.runtime, card)
-                summary = f"【{spec.name}】判定为{describe(judgment)}，无合法转移目标"
-            else:
-                await rules._move_cards(
-                    (card,),
-                    ZoneRef(ZoneKind.JUDGE, moved_to),
-                    reason=("standard_military.delayed/Lightning moved to next legal judge zone"),
-                    actor=player,
-                )
-                if _lightning_reaches_judge_zone(state, card, moved_to):
-                    _remember_delayed_use(
-                        rules.runtime, card, effect_use.id, effect_use.logical.name
-                    )
-                    summary = f"【{spec.name}】判定为{describe(judgment)}，移动到下一名合法目标"
-                else:
-                    _forget_delayed_use(rules.runtime, card)
-                    moved_to = None
-                    summary = (
-                        f"【{spec.name}】判定为{describe(judgment)}，"
-                        "转移目标在移动中离场，闪电已弃置"
-                    )
-    else:
-        should_skip = judgment.suit != spec.avoids_skip_suit
-        await rules._move_cards(
-            (card,),
-            ZoneRef(ZoneKind.DISCARD),
-            reason=f"standard_military.delayed/{spec.reason_prefix} settled to discard",
-            actor=player,
-        )
-        _forget_delayed_use(rules.runtime, card)
-        if not (state.players[player].alive and state.players[player].health > 0):
-            # Death during the discard move ends this delayed trick's remaining
-            # work: no skip is scheduled and no resolved fact is published.
-            skipped = False
-            return DelayedTrickResolution(
-                card=card,
-                name=spec.name,
-                player=player,
-                judgment=judgment.id,
-                judgment_suit=judgment.suit,
-                judgment_rank=judgment.rank,
-                skipped_phase=None,
-                skipped_phase_id=None,
-                nullifications=nullifications,
-            )
-        elif should_skip:
-            skipped = True
+        elif judgment is not None and judgment.suit != spec.avoids_skip_suit:
             skip_phase = spec.skip_phase
-            if skip_phase is None:
-                msg = f"delayed trick {spec.name!r} has no configured skip phase"
-                raise rules.violation(msg)
-            try:
-                skipped_phase_id = rules.runtime.scheduler.schedule_turn_phase_skip(
-                    player,
-                    skip_phase,
-                    f"{spec.name} judgment skipped the {skip_phase} phase",
-                )
-            except (ValueError, RuntimeError) as error:
-                raise rules.violation(str(error)) from None
-            summary = f"【{spec.name}】判定为{describe(judgment)}，跳过{skip_phase}阶段"
+    # The channel card can have been obtained during nested damage such as
+    # 奸雄. Move only the original stay, never a reacquired or displaced card.
+    if state.judge_placements.get(card) is entry:
+        if moved_to is not None:
+            reason = (
+                "standard_military.delayed/Lightning nullified before judgment; "
+                "moved to next legal judge zone"
+                if canceled
+                else "standard_military.delayed/Lightning moved to next legal judge zone"
+            )
+            await rules.runtime.move_cards(
+                (card,), ZoneRef(ZoneKind.JUDGE, moved_to), reason=reason
+            )
+            if not _lightning_reaches_judge_zone(state, card, moved_to):
+                moved_to = None
         else:
-            skipped = False
-            summary = f"【{spec.name}】判定为{describe(judgment)}，不跳过{spec.skip_phase}阶段"
-    await rules.runtime.dispatch(
-        "delayed_trick.resolved",
-        actor=player,
-        targets=(player,),
-        source_card=card,
-        summary=summary,
-        payload={
-            "player": int(player),
-            "card": int(card),
-            "name": spec.name,
-            "judgment": int(judgment.id),
-            "judgment_suit": judgment.suit,
-            "judgment_rank": judgment.rank,
-            "skipped": skipped,
-            "skipped_phase": spec.skip_phase if skipped else None,
-            "skipped_phase_id": skipped_phase_id,
-            "damage_dealt": None if damage is None else damage.dealt,
-            "moved_to": None if moved_to is None else int(moved_to),
-            "nullified": False,
-            "nullifications": _nullification_payloads(nullifications),
-        },
-    )
-    return DelayedTrickResolution(
+            await rules.runtime.move_cards(
+                (card,),
+                DISCARD,
+                reason=f"standard_military.delayed/{spec.reason_prefix} settled to discard",
+            )
+    else:
+        moved_to = None
+    if not state.players[player].alive or state.players[player].health <= 0:
+        skip_phase = None
+    if skip_phase is not None:
+        try:
+            skip_id = rules.runtime.scheduler.schedule_turn_phase_skip(
+                player,
+                skip_phase,
+                f"{spec.name} judgment skipped the {skip_phase} phase",
+            )
+        except (ValueError, RuntimeError) as error:
+            raise rules.violation(str(error)) from None
+    outcome = DelayedTrickResolution(
         card=card,
         name=spec.name,
         player=player,
-        judgment=judgment.id,
-        judgment_suit=judgment.suit,
-        judgment_rank=judgment.rank,
-        skipped_phase=spec.skip_phase if skipped else None,
-        skipped_phase_id=skipped_phase_id,
+        judgment=None if judgment is None else judgment.id,
+        judgment_suit=None if judgment is None else judgment.suit,
+        judgment_rank=None if judgment is None else judgment.rank,
+        skipped_phase=skip_phase,
+        skipped_phase_id=skip_id,
         damage=damage,
         moved_to=moved_to,
         nullifications=nullifications,
     )
+    if not state.players[player].alive and damage is None:
+        return outcome
+    result_text = "被抵消，未判定" if judgment is None else f"判定为{describe(judgment)}"
+    if damage is not None:
+        result_text += f"，造成{damage.dealt}点雷电伤害"
+    elif moved_to is not None:
+        result_text += f"，移至{state.players[moved_to].name}的判定区"
+    elif skip_phase is not None:
+        result_text += f"，跳过{skip_phase}阶段"
+    await rules.runtime.dispatch(
+        "delayed_trick.resolved",
+        actor=None,
+        targets=(player,),
+        source_card=card,
+        summary=f"【{spec.name}】{result_text}",
+        payload={
+            "player": int(player),
+            "card": int(card),
+            "name": spec.name,
+            "user": None,
+            "placement_use": entry.use,
+            "card_effect": effect.id,
+            "judgment": outcome.judgment,
+            "judgment_suit": outcome.judgment_suit,
+            "judgment_rank": outcome.judgment_rank,
+            "skipped": outcome.skipped,
+            "skipped_phase": skip_phase,
+            "skipped_phase_id": skip_id,
+            "damage_dealt": None if damage is None else damage.dealt,
+            "moved_to": moved_to,
+            "nullified": canceled,
+            "nullifications": _nullification_payloads(nullifications),
+        },
+    )
+    return outcome
 
 
 __all__ = [

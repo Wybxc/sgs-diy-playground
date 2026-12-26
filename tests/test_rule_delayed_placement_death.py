@@ -69,7 +69,7 @@ def test_target_killed_during_indulgence_placement_reports_unavailable() -> None
     assert state.invariant_violations() == []
 
 
-def test_nullified_play_phase_lightning_never_relocates_to_next_target() -> None:
+def test_play_phase_lightning_places_without_response_or_relocation() -> None:
     runtime, _rules, _recorder, ids = _identity_runtime(
         {1: (LIGHTNING,), 2: ("无懈可击",)},
         policies={P2: ScriptedPolicy(_nullify_once_then_decline)},
@@ -86,12 +86,15 @@ def test_nullified_play_phase_lightning_never_relocates_to_next_target() -> None
 
     outcome = drive(runtime, TrickCardRules(runtime).use_lightning(P1, lightning))
 
-    assert outcome.status is DelayedTrickUseStatus.NULLIFIED
-    assert outcome.destination is None
+    assert outcome.status is DelayedTrickUseStatus.PLACED
+    assert outcome.destination == P1
+    assert outcome.effects == outcome.nullifications == ()
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (lightning,)
+    assert state.hand(P2) == (ids[2][0],)
     assert state.players[P2].alive
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second_lightning,)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P4)) == ()
-    assert set(state.cards_in(ZoneRef(ZoneKind.DISCARD))) == {ids[2][0], lightning}
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert identity_victory(runtime) is None
     assert state.invariant_violations() == []

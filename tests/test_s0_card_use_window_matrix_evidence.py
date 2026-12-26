@@ -450,7 +450,17 @@ def _violations(observation: MatrixObservation, expected: MatrixExpectation) -> 
             return None
         return tuple(value for value in values if value is not None)
 
-    if expected.has_physical_commit:
+    if expected.scenario == "delayed_indulgence":
+        ordered = integer_values(
+            (use_open, main_move, commit, opened, first_target, last_target, main_dest, use_close)
+        )
+        if ordered is None or first_effect_open is not None or last_effect_close is not None:
+            violations.add("M2_SEQUENCE")
+        else:
+            start, move, paid, announced, first, last, placed, end = ordered
+            if not start < move < paid < announced < first <= last < placed < end:
+                violations.add("M2_SEQUENCE")
+    elif expected.has_physical_commit:
         ordered = integer_values(
             (
                 use_open,
@@ -686,7 +696,7 @@ def _delayed_indulgence() -> tuple[MatrixObservation, MatrixExpectation]:
         committed_names=(INDULGENCE,),
         target_event_targets=(int(P2),),
         main_use=(int(P1), INDULGENCE, "use", (int(indulgence),), (int(P2),), None, None),
-        main_effects=((int(P2), 0),),
+        main_effects=(),
         secondary_uses=(),
         main_destination="judge:2",
         health=(4, 4, 4),
@@ -793,6 +803,19 @@ def test_card_use_window_matrix_oracle_rejects_counterfactual_mutations() -> Non
     }
     slash, slash_expected = by_name["physical_slash_evade"]
     assert "M1_OPENED_FACTS" in _violations(replace(slash, opened_uses=()), slash_expected)
+    delayed, delayed_expected = _delayed_indulgence()
+    assert "M2_SEQUENCE" in _violations(
+        replace(delayed, sequence=(*delayed.sequence[:6], 100, 101, *delayed.sequence[8:])),
+        delayed_expected,
+    )
+    assert "M2_SEQUENCE" in _violations(
+        replace(delayed, sequence=(*delayed.sequence[:8], None, delayed.sequence[-1])),
+        delayed_expected,
+    )
+    assert "M3_EFFECT_TARGET_ORDER" in _violations(
+        replace(delayed, main_effects=((int(P2), 0),)),
+        delayed_expected,
+    )
     assert "M2_SEQUENCE" in _violations(
         replace(
             slash,

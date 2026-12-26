@@ -30,6 +30,7 @@ from .state import (
     CardTransfer,
     EquipmentCharge,
     GeneralPlacement,
+    JudgePlacement,
     MarkSource,
     Placement,
     ZoneRef,
@@ -104,6 +105,7 @@ class MoveCardsEffect(Effect[tuple[Any, ...]]):
     container: CardId | None = None
     charge: EquipmentCharge | None = None
     exchange: bool = False
+    judge: JudgePlacement | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 

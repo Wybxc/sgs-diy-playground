@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any, Literal
 
 from sgs.contracts.cards import CardKind
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, CardUseId, PlayerId, SkillId
 
 Suit = Literal["spade", "heart", "club", "diamond"]
 Placement = Literal["append", "top", "bottom"]
@@ -136,6 +136,23 @@ class PlayerState:
 
 
 @dataclass(frozen=True, slots=True)
+class JudgePlacement:
+    """A fresh judge-zone entry. A seeded position has no prior use."""
+
+    name: str
+    use: CardUseId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("judge placement needs a logical name")
+        if self.use is not None and (type(self.use) is not int or self.use <= 0):
+            raise ValueError("judge placement needs a positive use ID")
+
+    def snapshot(self) -> dict[str, Any]:
+        return {"name": self.name, "use": self.use}
+
+
+@dataclass(frozen=True, slots=True)
 class CardTransfer:
     """One ordered destination in a simultaneous movement."""
 
@@ -145,6 +162,7 @@ class CardTransfer:
     general: GeneralPlacement | None = None
     container: CardId | None = None
     exchange: bool = False
+    judge: JudgePlacement | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,6 +193,8 @@ class CardMove:
     to_index: int
     from_general: GeneralPlacement | None = None
     to_general: GeneralPlacement | None = None
+    from_judge: JudgePlacement | None = None
+    to_judge: JudgePlacement | None = None
     loss_marks: tuple[LossMark, ...] = ()
     from_container: CardId | None = None
     from_container_holder: PlayerId | None = None
@@ -224,6 +244,7 @@ class GameState:
 
         self.locations: dict[CardId, ZoneRef] = {}
         self.general_placements: dict[CardId, GeneralPlacement] = {}
+        self.judge_placements: dict[CardId, JudgePlacement] = {}
         # The warehouse has no player owner. Storage follows a physical card,
         # while a wearer's use limit belongs to a particular equipment entry.
         self.containers: dict[CardId, CardId] = {}
@@ -314,6 +335,8 @@ class GameState:
             self.locations[card] = zone
             if zone.kind is ZoneKind.EQUIPMENT:
                 self._enter_equipment(card)
+            if zone.kind is ZoneKind.JUDGE:
+                self.judge_placements[card] = JudgePlacement(self.cards[card].name)
 
     # -- card movement ---------------------------------------------------
 
@@ -331,6 +354,14 @@ class GameState:
                 raise IllegalMoveError("warehouse needs an equipped container")
         elif transfer.container is not None:
             raise IllegalMoveError("container is only valid for warehouse placement")
+        if transfer.judge is not None and (
+            to.kind is not ZoneKind.JUDGE
+            or len(transfer.cards) != 1
+            or not isinstance(transfer.judge, JudgePlacement)
+        ):
+            raise IllegalMoveError(
+                "a logical judge placement requires one card entering a judge zone"
+            )
         if type(transfer.exchange) is not bool:
             raise IllegalMoveError("invalid exchange flag")
         if to.kind in GENERAL_ZONES:
@@ -355,6 +386,7 @@ class GameState:
         simultaneous: tuple[CardTransfer, ...] = (),
         container: CardId | None = None,
         exchange: bool = False,
+        judge: JudgePlacement | None = None,
     ) -> tuple[CardMove, ...]:
         """Validate all legs against the same initial state and publish one result.
 
@@ -371,6 +403,7 @@ class GameState:
                 simultaneous=simultaneous,
                 container=container,
                 exchange=exchange,
+                judge=judge,
             )
         )
 
@@ -384,9 +417,10 @@ class GameState:
         simultaneous: tuple[CardTransfer, ...] = (),
         container: CardId | None = None,
         exchange: bool = False,
+        judge: JudgePlacement | None = None,
     ) -> _PlannedMovement:
         transfers = (
-            CardTransfer(cards, to, placement, general, container, exchange),
+            CardTransfer(cards, to, placement, general, container, exchange, judge),
             *simultaneous,
         )
         if not cards and not simultaneous:
@@ -442,6 +476,8 @@ class GameState:
                 to_index=remaining[group.to].index(card),
                 from_general=self.general_placements.get(card),
                 to_general=group.general,
+                from_judge=self.judge_placements.get(card),
+                to_judge=self._judge_entry(card, group),
                 from_container=self.containers.get(card),
                 from_container_holder=(
                     self.locations[self.containers[card]].owner
@@ -454,6 +490,15 @@ class GameState:
             for card, source, index, group in sources
         )
         return _PlannedMovement(moves, remaining)
+
+    def _judge_entry(self, card: CardId, group: CardTransfer) -> JudgePlacement | None:
+        if group.to.kind is ZoneKind.PROCESSING:
+            return self.judge_placements.get(card)
+        if group.to.kind is not ZoneKind.JUDGE:
+            return None
+        prior = group.judge or self.judge_placements.get(card)
+        # A transfer preserves logical identity but starts a new stay.
+        return replace(prior) if prior is not None else JudgePlacement(self.cards[card].name)
 
     def _commit_movement(self, plan: _PlannedMovement) -> tuple[CardMove, ...]:
         self.zones = plan.zones
@@ -471,6 +516,10 @@ class GameState:
                 self.containers[move.card] = move.to_container
             elif move.from_container is not None:
                 del self.containers[move.card]
+            if move.to_judge is not None:
+                self.judge_placements[move.card] = move.to_judge
+            elif move.from_judge is not None:
+                del self.judge_placements[move.card]
             if move.to_general is not None:
                 self.general_placements[move.card] = move.to_general
             else:
@@ -518,6 +567,12 @@ class GameState:
             not 0 < i <= self._equipment_serial for i in instances
         ):
             problems.append("invalid equipment instance")
+        if not (
+            {c for c, z in seen.items() if z.kind is ZoneKind.JUDGE}
+            <= self.judge_placements.keys()
+            <= {c for c, z in seen.items() if z.kind in {ZoneKind.JUDGE, ZoneKind.PROCESSING}}
+        ):
+            problems.append("judge placements disagree with card locations")
         for card, metadata in self.general_placements.items():
             source = metadata.source
             if source.actor not in self.players:
@@ -588,6 +643,7 @@ class GameState:
                 str(card): entry for card, entry in self.equipment_instances.items()
             },
             "containers": {str(card): container for card, container in self.containers.items()},
+            "judge_placements": {str(c): p.snapshot() for c, p in self.judge_placements.items()},
             "general_placements": {
                 str(card): placement.snapshot()
                 for card, placement in self.general_placements.items()

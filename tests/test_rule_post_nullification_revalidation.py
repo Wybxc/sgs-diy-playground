@@ -22,6 +22,7 @@ from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_rule_multi_target_death import KillTargetOnEvent
 from tests.test_standard_military_borrow_sword import BorrowResponder
+from tests.test_standard_military_delayed_tricks import _enter_judge
 from tests.test_standard_military_tricks import _responder_runtime, _runtime
 
 P1, P2, P4, P5 = (PlayerId(index) for index in (1, 2, 4, 5))
@@ -201,7 +202,7 @@ def test_snatch_reports_unavailable_when_user_dies_during_nested_nullification()
     assert state.invariant_violations() == []
 
 
-def test_delayed_trick_does_not_enter_dead_target_judge_zone() -> None:
+def test_delayed_trick_stops_when_target_dies_during_judge_counter_nullification() -> None:
     runtime, rules, _recorder, ids, _responder, first_nullify, counter_nullify = (
         _counter_nullify_runtime({1: (INDULGENCE,), 4: (NULLIFY,), 5: (NULLIFY,)})
     )
@@ -210,8 +211,21 @@ def test_delayed_trick_does_not_enter_dead_target_judge_zone() -> None:
 
     outcome = drive(runtime, rules.use_indulgence(P1, indulgence, P2))
 
-    assert outcome.status is DelayedTrickUseStatus.UNAVAILABLE
-    assert outcome.destination is None and not outcome.placed
+    assert outcome.status is DelayedTrickUseStatus.PLACED
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (indulgence,)
+    assert state.players[P2].alive and not outcome.nullifications
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    scheduler, phases = _enter_judge(
+        runtime, P2, order=(P2, *[who for who in state.players if who != P2])
+    )
+    [delayed] = drive(runtime, phases.resolve_judge_phase(P2)).resolutions
+    assert [(item.user, item.effective) for item in delayed.nullifications] == [
+        (P4, False),
+        (P5, True),
+    ]
+    assert delayed.judgment is None and scheduler.skipped == []
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck
+    assert indulgence not in state.judge_placements
     assert not state.players[P2].alive
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()

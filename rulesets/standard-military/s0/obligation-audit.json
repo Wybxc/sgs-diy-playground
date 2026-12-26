@@ -1067,7 +1067,7 @@
         {
           "source": "bahamut-2018.3-16",
           "locator": "sn=122【樂不思蜀】【兵糧寸斷】【閃電】及【閃電】判定階段特殊使用目的地註",
-          "claim": "The three target delayed tricks are 乐不思蜀 (play phase, another character; judgment non-heart skips that character's play phase), 兵粮寸断 (play phase, another character at distance one; judgment non-club skips that character's draw phase), and 闪电 (play phase, target self; judgment spade 2–9 deals three unsourced thunder damage). Lightning's note scopes the rewrite of its default discard destination to its special use during the judge phase: if that use's judgment fails or the special use is nullified before judgment, move the physical card to the next legal living target's judge zone in seat order after its owner; if no legal target exists or the judgment succeeds, the destination remains discard. The note does not rewrite the ordinary play-phase placement cancellation."
+          "claim": "The three target delayed tricks are 乐不思蜀 (play phase, another character; judgment non-heart skips that character's play phase), 兵粮寸断 (play phase, another character at distance one; judgment non-club skips that character's draw phase), and 闪电 (play phase, target self; judgment spade 2–9 deals three unsourced thunder damage). Lightning's note scopes the rewrite of its default discard destination to its special use during the judge phase: if that use's judgment fails or the special use is nullified before judgment, move the physical card to the next legal living target's judge zone in seat order after its owner; if no legal target exists or the judgment succeeds, the destination remains discard."
         },
         {
           "source": "bahamut-2018.3-16",
@@ -1091,7 +1091,7 @@
           "source": "gltjk-3.0-2014",
           "locator": "card/scroll：【閃電】【樂不思蜀】【兵糧寸斷】",
           "result": "version_difference_excluded",
-          "detail": "The earlier page agrees on the play-phase use targets, the heart/club skip conditions and Lightning's spade 2–9 three thunder damage. Its Lightning note, however, describes relocation after use settlement/cancellation more broadly and places the card in the origin's judge zone when no legal target exists. The selected 2018 baseline scopes the destination rewrite to Lightning's judge-phase special use and keeps discard when no target is legal, so the earlier wording is explicitly excluded; a play-phase canceled Lightning settles to discard."
+          "detail": "The earlier page agrees on the play-phase use targets, the heart/club skip conditions and Lightning's spade 2–9 three thunder damage. Its Lightning note, however, describes relocation after use settlement/cancellation more broadly and places the card in the origin's judge zone when no legal target exists. The selected 2018 baseline scopes the destination rewrite to Lightning's judge-phase special use and keeps discard when no target is legal, so the earlier wording is explicitly excluded."
         },
         {
           "kind": "section_cross_reference",
@@ -1103,7 +1103,7 @@
       ],
       "conformance_checks": [
         "The independent delayed-trick oracle drives real TrickCardRules placement and TurnPhaseRules judgment for Indulgence (heart versus spade) and Supply Shortage (club versus spade), checks target placement, exact judgment card/event, skip-phase polarity and scheduler consumption, discard order and closure, and rejects counterfactuals; existing production tests cover reverse ordering, nullification chains, fixed membership, nested removal/insertion and terminal/death stops.",
-        "Reopened by the 1227324 physical storage trace. Require a negative placement-window test and an explicit judge-to-processing transition before the sole before-effect response, including converted material."
+        "Seed 1227324 exposed an early response. The placement oracle rejects any effect or payment there. Nested production tests follow converted material into processing, through two counters and to final disposal without attributing the special use to the earlier player. Re-entry of the same material is independently exercised."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -4484,8 +4484,9 @@
         "conditions": [
           "普通【无懈可击】是在锦囊牌对目标生效前使用的响应牌，使用目标是该待结算牌/效果，作用为抵消该目标效果；它不能在出牌阶段无待结算锦囊时主动使用。国战【无懈可击】的额外方法与本项分开。",
           "被无懈可击指向的普通锦囊效果本身亦可成为新的无懈目标；每次实际使用无懈可击都建立自己的使用结算与嵌套无懈窗口。链条最内层无懈总是有效，向外按层数交替有效/被抵消；奇数张总链抵消原目标效果，偶数张总链恢复原目标效果，恢复后不凭空重开另一轮外层窗口。",
-          "同一时机多名角色可回应时，从当前回合角色起按存活座次顺序依次询问；每次只在自己当前手牌中选择一张实体普通无懈可击或拒绝，拒绝不移动牌。嵌套窗口重新按实时手牌提供选项，已经使用的牌不再出现，未使用和拒绝的牌可保留；角色可使用自己的无懈可击抵消自己正在结算的锦囊/无懈效果。",
-          "实际承诺的无懈可击进入处理区并作为独立 USE 提交；结算顺序由内向外逐张回弃牌堆，最后原锦囊按其是否被抵消继续效果或进入被抵消后流程，再按原规则收尾。伪造承诺、非手牌来源或终局后的回应均失败封闭；即时终局打断承诺链时不再开启嵌套窗口或伪造弃牌。"
+          "同一时机多名角色可回应时，从当前回合角色起按存活座次顺序依次询问；每次在当前合法材料中选择，包括依法可用的辎，亦可拒绝，拒绝不移动牌。嵌套窗口重新按实时权限与材料提供选项，已经使用的牌不再出现，未使用和拒绝的牌可保留；角色可使用自己的无懈可击抵消自己正在结算的锦囊/无懈效果。",
+          "实际承诺的无懈可击进入处理区并作为独立 USE 提交；结算顺序由内向外逐张回弃牌堆，最后原锦囊按其是否被抵消继续效果或进入被抵消后流程，再按原规则收尾。伪造承诺、未获许可的来源或终局后的回应均失败封闭；即时终局打断承诺链时不再开启嵌套窗口或伪造弃牌。",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "国【无懈可击】使用方法②及势力相关目标限制不属于本项；1V1/3V3 的普通无懈效果与身份模式相同。",
@@ -4494,25 +4495,46 @@
         ],
         "notes": [
           "候选表与选定目标结构牌堆均有七张普通无懈可击（黑桃 J/K、方块 Q、梅花 Q/K、红桃 A/K），本项只确认普通无懈效果与这七张副本，不冻结整体牌堆。",
-          "独立生产证据覆盖位置顺序、外层拒绝后嵌套接受、同手两张实体牌的剩余重报价、奇数/偶数链条、效果对象链接、内到外弃牌、手牌保留与主动使用拒绝；嵌套链证据与现有生产回归继续绑定。",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "独立生产证据覆盖位置顺序、外层拒绝后嵌套接受、同手两张实体牌的剩余重报价、奇数/偶数链条、效果对象链接、内到外弃牌、手牌保留与主动使用拒绝；嵌套链证据与现有生产回归继续绑定。"
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.tricks:resolve_nullification",
           "sgs.rules.domain.cardrequest:request_card",
           "sgs.rules.domain.carduse:open_committed_use",
-          "sgs.rules.standard_military.usage:use_card"
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_production_matches_source_seat_order_parity_and_materials",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_cannot_be_used_proactively_or_outside_its_window",
+        "tests/test_s0_nullification_chain_evidence.py::test_production_nullification_chains_match_independent_parity_and_lifo_oracle",
+        "tests/test_s0_nullification_chain_evidence.py::test_counterfactual_nullification_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_tricks.py::test_all_living_nullify_holders_decline_in_order_and_keep_cards_then_draw",
+        "tests/test_standard_military_tricks.py::test_nullify_window_starts_at_current_turn_player_and_wraps_living_seats",
+        "tests/test_standard_military_tricks.py::test_user_may_use_own_physical_nullify_on_own_insight",
+        "tests/test_standard_military_tricks.py::test_multiple_nullifiers_are_own_opaque_options_and_nested_window_reoffers_remaining",
+        "tests/test_standard_military_tricks.py::test_two_level_chain_restores_draw_and_resolves_innermost_first",
+        "tests/test_standard_military_tricks.py::test_three_level_chain_alternates_effectiveness_and_discard_order",
+        "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup",
+        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
+        "tests/test_delayed_special_use.py::test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck",
+        "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_stops_when_target_dies_during_judge_counter_nullification",
+        "tests/test_response_rules.py::test_production_response_query_carries_use_effect_source_and_purpose_context",
+        "tests/test_response_rules.py::test_response_rule_cannot_treat_delayed_placement_as_a_current_p3_use"
+      ],
+      "oracle": "Two independent source-derived oracles cover ordinary Nullify: a test-local chain/effect-link/parity/LIFO material checker and a real production seat-order scenario with two cards, outer decline, nested acceptance, remaining-card reoffer and decline, plus proactive-request zero-side-effect rejection and counterfactual mutations. Existing production chain/decline/anchor/own-card/terminal tests complete the full-duty set. A pending userless effect can be countered with a stored card. A counter to the counter has a real source player and a nested target effect. No placement prompt is legal."
     },
     "card-rule:赤兔": {
       "interpretation_refs": ["interp.mount-distance-modifiers"],
@@ -4972,36 +4994,56 @@
         "locator": "bahamut-2018.3-16 sn=122【樂不思蜀】（界限突破/3V3/國-標）；sn=115 A.6 判定階段；sn=117 使用／移動與涅槃例；sn=118 G/O；sn=112 專題二",
         "conditions": [
           "乐不思蜀是出牌阶段使用的延时锦囊，目标为另一名存活且体力为正的角色。",
+          "使用前检查目标判定区没有同名牌、时机、距离及材料合法性。承诺后若目标已离场或已有同名牌，材料弃置。置入移牌时发生离场清理，不能报告牌仍在判定区。",
           "合法使用在预结算将实体材料置入判定区，保留逻辑牌的关联，结束该次使用。此时不进入生效前响应。判定阶段按既定顺序将仍在判定区的相应材料移到处理区，在无使用者的特殊使用中进入生效前，允许响应。",
-          "若实际揭示的判定牌为红桃，不跳过出牌阶段；若不为红桃，则安排目标本回合后续的出牌阶段跳过，后续调度必须按同一阶段标识消费且不伪造阶段执行。非终局中判定或移牌事件导致目标死亡时，离场清理拥有其判定区牌且不再安排跳过或重复移牌；即时终局吸收余下判定、跳过与收尾。"
+          "阶段开始固定各次置入，后置先判。前序判定中移除的成员跳过，期间新置入的牌留待后续回合，即使是离开又返回的同一实体。仍在处理区的牌独立收尾，离场清理不再处理它。即时终局保留当时已发生的移动。",
+          "有效抵消不消耗牌堆判定牌，不安排跳过。否则揭示牌堆顶判定牌，按最终判定结果判断跳过。判定牌与延时锦囊仍在处理区时依次弃置。",
+          "若实际揭示的判定牌为红桃，不跳过出牌阶段；若不为红桃，则安排目标本回合后续的出牌阶段跳过，后续调度必须按同一阶段标识消费且不伪造阶段执行。判定、响应或移牌导致目标非终局死亡时不再安排跳过。",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "The separate 1V1 target-opponent listing is excluded; the selected identity-mode entry targets another living character without a distance restriction.",
-          "A canceled play-phase placement and a canceled judge-phase judgment both avoid a new stage skip and do not consume a judgment card; they discard the delayed card through their respective active path.",
+          "An effective judge-phase cancellation consumes no judgment card and schedules no skip. Placement has no before-effect window.",
           "Judgment-result modifying/retrial skills are separate shared interactions, not an extra printed clause of 乐不思蜀; this obligation uses the revealed physical judgment card's suit on the closed target slice."
         ],
         "notes": [
           "The normalized target deck contains the 乐不思蜀 physical copies; the obligation binds the identity-mode card effect and the target physical cards rather than entire deck freeze.",
-          "Independent evidence covers both heart and spade production judgments, placement, skip scheduling/consumption, discard order and closure, with counterfactual mutations. Existing production tests add nullification, reverse order, phase-entry membership, nested removal/insertion and terminal/death boundaries.",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "Independent evidence covers both heart and spade production judgments, placement, skip scheduling/consumption, discard order and closure, with counterfactual mutations. Existing production tests add nullification, reverse order, phase-entry membership, nested removal/insertion and terminal/death boundaries."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.delayed:DelayedTrickCardRule",
           "sgs.rules.standard_military.delayed:DelayedTrickUsePlan",
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
           "sgs.rules.standard_military.phases:TurnPhaseRules",
-          "sgs.rules.standard_military.tricks:TrickCardRules"
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_delayed_tricks_evidence.py::test_indulgence_production_matches_source_heart_and_spade_oracle",
+        "tests/test_s0_delayed_tricks_evidence.py::test_skip_trick_oracles_reject_counterfactual_mutations",
+        "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
+        "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+        "tests/test_standard_military_delayed_tricks.py::test_indulgence_offers_nullification_only_after_leaving_judge_zone",
+        "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_plan_requires_entered_play_phase",
+        "tests/test_standard_military_delayed_tricks.py::test_run_game_skips_indulgence_play_phase_and_dispatches_phase_skipped",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip",
+        "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member",
+        "tests/test_rule_delayed_revalidation.py::test_indulgence_occupied_during_commit_settles_to_discard_instead_of_duplicating",
+        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
+        "tests/test_delayed_special_use.py::test_departing_and_returning_same_card_must_wait_until_the_next_phase",
+        "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_stops_when_target_dies_during_judge_counter_nullification"
+      ],
+      "oracle": "Independent production observation places Indulgence on another target, checks target judge placement and zero placement decisions, reveals a real deck judgment of heart and non-heart suits, verifies the exact judgment/resolved event identities, compares skip/no-skip polarity with the owner's play phase and scheduler consumption, checks delayed and judgment card discard, and rejects counterfactual placement, judgment, skip, material and closure mutations. Existing production tests cover cancellation, reverse ordering, phase-entry membership, removal/insertion and terminal/death stops. The committed conversion retains both the material and the placement ID. The target dying in the judge-phase counter-chain receives no judgment or skip and the pending card is disposed once."
     },
     "card-rule:兵粮寸断": {
       "interpretation_refs": [
@@ -5012,8 +5054,12 @@
         "locator": "bahamut-2018.3-16 sn=122【兵糧寸斷】（軍爭/3V3/國-標）；sn=115 A.6 判定階段；sn=117 使用／移動；sn=118 G/O；sn=112 專題二",
         "conditions": [
           "兵粮寸断是出牌阶段使用的延时锦囊，目标为距离 1 的另一名存活且体力为正的角色，距离按包含已装备坐骑的有向终值计算。",
+          "使用前检查目标判定区没有同名牌、时机、距离及材料合法性。承诺后若目标已离场或已有同名牌，材料弃置。置入移牌时发生离场清理，不能报告牌仍在判定区。",
           "合法使用在预结算将实体材料置入判定区，保留逻辑牌的关联，结束该次使用。此时不进入生效前响应。判定阶段按既定顺序将仍在判定区的相应材料移到处理区，在无使用者的特殊使用中进入生效前，允许响应。",
-          "若揭示的判定牌为梅花，不跳过摸牌阶段；若不为梅花，则安排目标本回合后续的摸牌阶段跳过，调度消费同一阶段标识且不得伪造跳过阶段执行。非终局死亡或即时终局在判定、移牌或后代效果中发生时，死亡清理拥有已离场牌、不再重复移牌或安排后续跳过，余下判定被终局吸收。"
+          "阶段开始固定各次置入，后置先判。前序判定中移除的成员跳过，期间新置入的牌留待后续回合，即使是离开又返回的同一实体。仍在处理区的牌独立收尾，离场清理不再处理它。即时终局保留当时已发生的移动。",
+          "有效抵消不消耗牌堆判定牌，不安排跳过。否则揭示牌堆顶判定牌，按最终判定结果判断跳过。判定牌与延时锦囊仍在处理区时依次弃置。",
+          "若揭示的判定牌为梅花，不跳过摸牌阶段；若不为梅花，则安排目标本回合后续的摸牌阶段跳过，调度消费同一阶段标识且不得伪造跳过阶段执行。判定、响应或移牌导致目标非终局死亡时不再安排跳过。",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "The separate 1V1 opponent listing is excluded; selected identity-mode targets are other living positive characters at final directed distance one, including supported equippable mount effects.",
@@ -5022,26 +5068,41 @@
         ],
         "notes": [
           "The normalized target deck contains two physical 兵粮寸断 cards; this obligation binds their card effect without freezing the global deck.",
-          "Independent evidence checks actual deterministic placements, both club/no-skip and spade/skip outcomes, exact judgment material order, scheduler phase skip and closure against source-derived expectations and mutations. Existing production tests add distance-one action space, nullification, reverse order, phase membership, terminal/death and full loop skip events.",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "Independent evidence checks actual deterministic placements, both club/no-skip and spade/skip outcomes, exact judgment material order, scheduler phase skip and closure against source-derived expectations and mutations. Existing production tests add distance-one action space, nullification, reverse order, phase membership, terminal/death and full loop skip events."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.delayed:DelayedTrickCardRule",
           "sgs.rules.standard_military.delayed:DelayedTrickUsePlan",
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
           "sgs.rules.standard_military.phases:TurnPhaseRules",
-          "sgs.rules.standard_military.tricks:TrickCardRules"
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_delayed_tricks_evidence.py::test_supply_shortage_production_matches_source_club_and_spade_oracle",
+        "tests/test_s0_delayed_tricks_evidence.py::test_skip_trick_oracles_reject_counterfactual_mutations",
+        "tests/test_standard_military_delayed_tricks.py::test_supply_shortage_action_space_filters_distance_one_and_places_in_judge_zone",
+        "tests/test_standard_military_delayed_tricks.py::test_supply_shortage_judgment_skips_draw_only_when_not_club",
+        "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+        "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_plan_rejects_invalid_requests_before_any_change",
+        "tests/test_standard_military_delayed_tricks.py::test_run_game_skips_supply_shortage_draw_phase_and_still_enters_play",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgment",
+        "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_added_during_judge_phase_waits_for_later_turn",
+        "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member",
+        "tests/test_delayed_special_use.py::test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck",
+        "tests/test_delayed_special_use.py::test_departing_and_returning_same_card_must_wait_until_the_next_phase"
+      ],
+      "oracle": "Independent production observation places Supply Shortage through the distance-one play entry, checks physical placement and real judgment for both club (no skip) and spade (skip), compares skip scheduling against the owner's draw phase, verifies exact judgment/resolved identities, judgment-then-card discard and ledger closure, and rejects mutations. Boundary production tests cover distance actions, nullification, reverse order, membership changes, loop skip events and terminal/death stops. A stored Nullify is offered at judgment only. Canceling conserves the deck and leaves no skipped draw or dangling material."
     },
     "card-rule:闪电": {
       "interpretation_refs": [
@@ -5052,38 +5113,61 @@
         "locator": "bahamut-2018.3-16 sn=122【閃電】（界限突破/EX/國-標）及判定階段特殊使用目的地註（另對照 GLTJK 3.0 版本差異）；sn=115 A.6 判定階段；sn=117；sn=118 G/O；sn=112 專題二",
         "conditions": [
           "闪电是出牌阶段使用的延时锦囊，使用目标只能是使用者自己，且其判定区不能已有同名闪电。",
+          "使用前检查目标判定区没有同名牌、时机、距离及材料合法性。承诺后若目标已离场或已有同名牌，材料弃置。置入移牌时发生离场清理，不能报告牌仍在判定区。",
           "合法使用在预结算将实体材料置入判定区，保留逻辑牌的关联，结束该次使用。此时不进入生效前响应。判定阶段按既定顺序将仍在判定区的相应材料移到处理区，在无使用者的特殊使用中进入生效前，允许响应。",
+          "阶段开始固定各次置入，后置先判。前序判定中移除的成员跳过，期间新置入的牌留待后续回合，即使是离开又返回的同一实体。仍在处理区的牌独立收尾，离场清理不再处理它。即时终局保留当时已发生的移动。",
           "闪电在判定阶段的特殊使用流程才应用目的地改写：阶段开始时固定本阶段实体牌和逆序；轮到仍在实时判定区且存活的正体力拥有者时开放该牌的无懈链。此特殊使用被有效抵消时不判定、不消耗牌堆判定牌、不造成伤害，并将该实体闪电移往下家顺序中首个既存活正体力又未持有闪电的其他合法角色判定区；无此目标则弃牌。",
-          "未被抵消时实际揭示并弃置牌堆顶判定牌：若结果为黑桃 2–9，拥有者受到 3 点无来源雷电伤害，伤害经共享伤害、连环和濒死路径处理，随后闪电进入弃牌堆；其他结果不造成伤害并触发同一特殊目的地改写，将闪电移往下一合法角色判定区（无目标则弃牌）。此牌自身不安排阶段跳过。",
-          "所有转移与伤害步骤在实时状态上复验目标、牌区和参与者：若判定或抵消后的转移移牌事件使目的地离场且死亡清理移走闪电，结果不得报告死者为目的地或保留已转移身份；拥有者在判定/无懈/移牌中非终局死亡时离场清理拥有其判定区牌且不再执行后续伤害、转移或结果发布；即时终局终止余下描述，已发生物理移动保持事实。"
+          "未被抵消时实际揭示并弃置牌堆顶判定牌：若结果为黑桃 2–9，拥有者受到 3 点无来源雷电伤害，伤害经共享伤害、连环和濒死路径处理，随后仍在处理区的闪电进入弃牌堆；其他结果不造成伤害并触发同一特殊目的地改写，将闪电移往下一合法角色判定区（无目标则弃牌）。此牌自身不安排阶段跳过。",
+          "所有转移与伤害步骤在实时状态上复验目标、牌区和参与者：若判定或抵消后的转移移牌事件使目的地离场且死亡清理移走闪电，结果不得报告死者为目的地或保留已转移身份；拥有者在判定/无懈/移牌中非终局死亡时仍在处理区的牌独立收尾，不再执行后续伤害、转移或结果发布；即时终局终止余下描述，已发生物理移动保持事实。",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "The earlier GLTJK 3.0 (2014) Lightning note describing broader relocation after use/cancel and an origin-judge-zone fallback when all targets are illegal is excluded by ADR-0005. The selected 2018 entry confines the destination rewrite to Lightning's judge-phase special use and retains discard when no legal target exists.",
-          "A play-phase Lightning placement canceled by ordinary Nullify is not the judge-phase special use: it settles to discard like other canceled delayed-trick placements and must not relocate or trigger destination death effects.",
+          "No ordinary Nullify can interrupt placement. Destination rewriting is specific to the later userless effect.",
           "Other-mode Lightning entries and judgment-result modifying/retrial skills are not mixed into this selected identity-mode card obligation; the closed slice uses the actual revealed judgment card and shared chain/damage resolution."
         ],
         "notes": [
           "The selected target structure deck has two physical 闪电 cards; this obligation binds each target copy's effect without claiming global deck freeze.",
-          "Independent production evidence explicitly distinguishes (a) play-phase Nullify => discard without relocation even with a legal next target, (b) judge-phase success => 3 unsourced thunder damage then discard, (c) judge-phase failure => next legal judge zone skipping dead/holders, and (d) judge-phase before-judgment Nullify => no judgment/deck consumption and relocation; source and mutation checks reject swapped cases. Existing production tests cover destination-death revalidation, no-target discard, lethal/chain damage and terminal/death boundaries.",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "The stored-response observation in seed 1227324 exposed an early Nullify window. The corrected placement and judgment oracles reject it."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.delayed:DelayedTrickCardRule",
           "sgs.rules.standard_military.delayed:DelayedTrickUsePlan",
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
           "sgs.rules.standard_military.phases:TurnPhaseRules",
-          "sgs.rules.standard_military.tricks:TrickCardRules"
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_delayed_tricks_evidence.py::test_lightning_placement_and_judgment_modes_match_source_oracles",
+        "tests/test_s0_delayed_tricks_evidence.py::test_lightning_source_oracles_reject_counterfactual_mutations",
+        "tests/test_standard_military_delayed_tricks.py::test_lightning_relocates_only_after_judge_phase_nullification",
+        "tests/test_rule_delayed_placement_death.py::test_play_phase_lightning_places_without_response_or_relocation",
+        "tests/test_standard_military_delayed_tricks.py::test_lightning_action_targets_self_places_in_own_judge_zone_and_rejects_invalid",
+        "tests/test_standard_military_delayed_tricks.py::test_lightning_judgment_success_deals_three_thunder_and_discards",
+        "tests/test_standard_military_delayed_tricks.py::test_lightning_judgment_failure_moves_to_next_legal_target_skipping_dead_and_held",
+        "tests/test_standard_military_delayed_tricks.py::test_lightning_judgment_failure_without_legal_next_target_discards",
+        "tests/test_standard_military_delayed_tricks.py::test_lethal_lightning_kills_owner_stops_judge_phase_and_clears_judge_zone",
+        "tests/test_standard_military_delayed_tricks.py::test_lightning_thunder_damage_propagates_through_chained_players",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_relocates_lightning_to_next_legal_target",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullified_lightning_discards_when_no_legal_target",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
+        "tests/test_rule_delayed_placement_death.py::test_judge_failure_lightning_transfer_destination_death_reports_discard",
+        "tests/test_rule_delayed_placement_death.py::test_canceled_judge_lightning_transfer_destination_death_reports_discard",
+        "tests/test_delayed_special_use.py::test_seeded_lightning_has_no_invented_user_or_history_and_can_be_obtained",
+        "tests/test_delayed_special_use.py::test_transferred_lightning_keeps_placement_and_opens_a_fresh_userless_effect"
+      ],
+      "oracle": "Independent source cases require exact self placement without an effect, prompt, payment or relocation even with Nullify available. The special use alone can open that response. A hit deals three unsourced thunder damage and normally discards. A miss or an effective cancellation transfers to the next legal zone if possible. Transfer preserves the first placement across distinct effects. A card obtained during damage stays obtained."
     },
     "card-rule:诸葛连弩": {
       "interpretation_refs": ["interp.crossbow-unlimited-slash", "interp.slash-phase-limit"],
@@ -6024,20 +6108,20 @@
           "Judge-phase pending delayed tricks are fixed from those already present at phase entry and resolved newest first; later removal skips a member and later insertion waits for a later turn.",
           "Each actual judgment reveals the physical top card into processing, opens a typed pre-result window where an eligible skill may replace it with an owned card (moving the previous judgment card to discard), and determines the result from the final card; the public judgment event carries that final card's name/suit/rank and any replacement lineage. A still-processing final judgment card is discarded after the result window unless a result-triggered effect has already moved it.",
           "乐不思蜀 skips its owner's play phase when the final judgment is not a heart, 兵粮寸断 skips draw when it is not a club, and 闪电 deals three points of source-less thunder damage on spade 2–9 or moves itself to the next legal living judge zone (or discards if none exists), with the judge-phase special transfer scope required by the selected baseline.",
-          "Each delayed trick opens its own before-judgment nullification window; cancellation before judgment settles the trick to discard except for the judge-phase Lightning special transfer, while a failed nullification chain still proceeds to judgment. Terminal closure stops later judge-phase steps without fabricating a result, discard, skip or relocation."
+          "Each delayed trick opens its own before-judgment nullification window; cancellation before judgment settles the trick to discard except for the judge-phase Lightning special transfer, while a failed nullification chain still proceeds to judgment. Terminal closure stops later judge-phase steps without fabricating a result, discard, skip or relocation.",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "Other labeled versions and nonstandard target-rewriting skills are excluded; the standard/標 delayed trick set and typed judgment-card replacement are covered.",
           "A nonterminal death during the pre-result or result window produces no duplicate card move: the shared cleanup/result owner settles the physical card once and the delayed trick publishes no later skip/damage transfer that requires a living owner."
         ],
         "notes": [
-          "Production now shares one judgment implementation across ordinary judgments, armor judgments and delayed-trick judgments. The typed pre-result proposal is read-only to triggers; replacement is a registered trusted action that revalidates the open window, ownership and expected pending card. The final public judgment fact is typed and records the original/final identity and replacement lineage.",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "Production now shares one judgment implementation across ordinary judgments, armor judgments and delayed-trick judgments. The typed pre-result proposal is read-only to triggers; replacement is a registered trusted action that revalidates the open window, ownership and expected pending card. The final public judgment fact is typed and records the original/final identity and replacement lineage."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
@@ -6045,14 +6129,42 @@
           "sgs.rules.domain.judgment:perform_judgment_result",
           "sgs.rules.domain.judgment:JudgmentEditor.replace_card",
           "sgs.rules.domain.judgment:JudgmentProposal",
-          "sgs.rules.domain.actions:ReplaceJudgmentCard"
+          "sgs.rules.domain.actions:ReplaceJudgmentCard",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member",
+        "tests/test_s0_delayed_judge_membership_evidence.py::test_delayed_judge_membership_counterfactuals_are_rejected_by_same_oracle",
+        "tests/test_s0_judgment_modification_evidence.py::test_judgment_without_replacement_keeps_final_window_and_discard_order",
+        "tests/test_s0_judgment_modification_evidence.py::test_single_replacement_updates_final_result_and_preserves_both_cards",
+        "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card",
+        "tests/test_s0_judgment_modification_evidence.py::test_judgment_window_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_judgment_modification_evidence.py::test_replacement_requires_owned_card_expected_identity_and_open_window",
+        "tests/test_s0_judgment_modification_evidence.py::test_nonterminal_death_during_before_result_keeps_one_judgment_disposal",
+        "tests/test_s0_reference_simayi_evidence.py::test_guicai_production_scenarios_match_independent_source_oracle",
+        "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+        "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
+        "tests/test_standard_military_delayed_tricks.py::test_lethal_lightning_kills_owner_stops_judge_phase_and_clears_judge_zone",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_relocates_lightning_to_next_legal_target",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
+        "tests/test_standard_military_delayed_tricks.py::test_lightning_relocates_only_after_judge_phase_nullification",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgment",
+        "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_added_during_judge_phase_waits_for_later_turn",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip",
+        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
+        "tests/test_delayed_special_use.py::test_seeded_lightning_has_no_invented_user_or_history_and_can_be_obtained",
+        "tests/test_delayed_special_use.py::test_transferred_lightning_keeps_placement_and_opens_a_fresh_userless_effect",
+        "tests/test_delayed_special_use.py::test_departing_and_returning_same_card_must_wait_until_the_next_phase",
+        "tests/test_delayed_special_use.py::test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck",
+        "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_stops_when_target_dies_during_judge_counter_nullification"
+      ],
+      "oracle": "Two independent test-local observation models: (1) a JudgeMembershipOracle derives the fixed phase-entry set, reverse placement order, skipped removed members and deferred newly inserted cards without calling production helpers; (2) a JudgmentWindowOracle derives the expected final card, original/intermediate discard identities, before/result event ordering, claim destination and terminal/death boundaries from source rules and explicit physical test cards. Both drive real production phase/judgment/armor/delayed-trick paths and reject counterfactual mutations of membership, ordering, final face, replacement lineage, ownership, window timing, material zones and closure. Reinserting the same physical material starts a new stay. A judge-phase special use moves it to processing with its logical name, without adding a card use to any player. Immediate terminal closure preserves the actual processing state."
     },
     "timing:draw-and-deck-recycle": {
       "interpretation_refs": ["interp.phase-and-draw-quota"],
@@ -6129,11 +6241,12 @@
         "locator": "bahamut-2018.3-16 sn=116（使用流程）；sn=117（使用／打出、目標清單與回應）；sn=112（插入結算優先）；sn=118 O（即時終局終止一切結算）",
         "conditions": [
           "A legal formal USE fixes its logical card, materials and target list at declaration/commitment; a physical or converted commitment moves materials into processing with real cards_moved and card_committed facts before the formal use opens, while material-less generated use has no physical commitment but still allocates CardUse identity and opens its formal-use fact.",
-          "After a committed formal USE opens its CardUse frame, exactly one read-only card_use.opened fact records user, name, operation, materials, targets and attribution before per-target effects. Submitted targets are processed in living action order from the current-turn anchor, and each receives its own card_effect frame under the CardUse frame in that order.",
+          "After a committed formal USE opens its CardUse frame, exactly one read-only card_use.opened fact records user, name, operation, materials, targets and attribution before per-target effects. Submitted targets are processed in living action order from the current-turn anchor, with a separate frame for each effective target when the use reaches effect iteration.",
           "Within each target effect, before-effect/nullification and response windows run as nested flows; response cards have their own CardUse frames and material resolution that finish before the enclosing outer effect resumes. Response PLAY (打出) does not masquerade as formal USE and does not publish card_use.opened; a 无懈可击 used in a window is a formal USE and does.",
-          "After all target effects finish, the main logical card settles from processing to its proper destination: discard for ordinary uses, or the target judge zone for a delayed trick. A material-less generated use has no physical discard. Invalid, reversed or stale submissions reject before commitment with no CardUse, frame, material move or trace record.",
+          "Ordinary tricks normally discard after all target effects. A delayed trick instead ends its initial use at placement from processing to the judge zone, before effect iteration. A material-less generated use has no physical discard. Invalid, reversed or stale submissions reject before commitment with no CardUse, frame, material move or trace record.",
           "Immediate terminal closure stops later targets, effects, responses and discard/placement work, preserving already committed materials and already performed movements as facts. Target-list additions/removals/redirections and card-specific subwindows compose only through typed source-attributed rules and remain separate obligations.",
-          "sn=117 使用預結算 requires simultaneous movement into the equipment area and discard of the incumbent when the slot is occupied. Each card keeps its own origin and destination."
+          "sn=117 使用預結算 requires simultaneous movement into the equipment area and discard of the incumbent when the slot is occupied. Each card keeps its own origin and destination.",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "The common window matrix covers the implemented standard-military physical, converted, generated and delayed use paths. Target-changing skills and unimplemented cards remain separate obligations.",
@@ -6142,13 +6255,12 @@
         ],
         "notes": [
           "The common envelope is now backed by an independent production matrix oracle across physical Slash with Evade PLAY, multi-target 南蛮入侵 with nested 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥, plus existing terminal, response and trick-plan evidence.",
-          "Rechecked equipment replacement after aa8c6d1. The simultaneous movement now precedes loss reactions. Individual equipment capabilities retain separate obligations.",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "Rechecked equipment replacement after aa8c6d1. The simultaneous movement now precedes loss reactions. Individual equipment capabilities retain separate obligations."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.domain.carduse:CardUse",
           "sgs.rules.domain.carduse:CardUseOpened",
@@ -6170,14 +6282,37 @@
           "sgs.rules.standard_military.play:ClosedPlayRules._discard_committed",
           "sgs.engine.state:GameState.move_cards",
           "sgs.engine.runtime:GameRuntime._run_dispatch_card_move",
-          "sgs.rules.standard_military.equipment:EquipUsePlan.resolve"
+          "sgs.rules.standard_military.equipment:EquipUsePlan.resolve",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_card_use_window_matrix_evidence.py::test_common_card_use_window_matrix_matches_independent_oracle",
+        "tests/test_s0_card_use_window_matrix_evidence.py::test_card_use_window_matrix_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_card_use_window_matrix_evidence.py::test_reversed_multi_target_request_has_no_card_use_window_or_trace",
+        "tests/test_s0_card_use_window_evidence.py::test_production_card_use_lifecycle_matches_independent_target_frame_and_material_oracle",
+        "tests/test_s0_card_use_window_evidence.py::test_counterfactual_card_use_window_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_production_matches_source_seat_order_parity_and_materials",
+        "tests/test_card_use_executor.py::test_settle_card_use_opens_frame_and_identity_before_commit_events",
+        "tests/test_rule_trick_commit_revalidation.py::test_terminal_on_main_trick_commit_returns_unavailable_without_effect_frame",
+        "tests/test_rule_response_revalidation.py::test_terminal_victory_during_duel_slash_commit_opens_no_response_use",
+        "tests/test_generated_card_use.py::test_skill_can_cause_another_role_to_use_materialless_duel_through_shared_entry",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_converted_dismantle_matches_source_oracle",
+        "tests/test_standard_military_equipment.py::test_use_equip_replaces_weapon_in_occupied_slot_and_discards_old_card",
+        "tests/test_state.py::test_simultaneous_transfer_uses_pre_and_post_indices_and_rejects_bad_second_leg",
+        "tests/test_rule_equipment_revalidation.py::test_terminal_during_replacement_preserves_both_destinations_before_absorption",
+        "tests/test_rule_equipment_revalidation.py::test_departure_after_replacement_discards_new_equipment_during_cleanup",
+        "tests/test_rule_equipment_revalidation.py::test_loss_listener_can_displace_the_already_installed_equipment_once",
+        "tests/test_rule_equipment_revalidation.py::test_equip_revalidates_replacement_after_commit_event",
+        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
+        "tests/test_delayed_special_use.py::test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck",
+        "tests/test_delayed_special_use.py::test_transferred_lightning_keeps_placement_and_opens_a_fresh_userless_effect"
+      ],
+      "oracle": "The new matrix oracle derives scenario expectations from the selected source rules and known scenario inputs without calling production planners: formal opened facts, committed names, target/effect order, nested response scope, nullification target links, zone destinations, health and the strict use-frame -> move -> commit -> opened -> targets -> effects -> destination -> use-close ordering. It covers physical Slash with Evade PLAY, multi-target 南蛮入侵 with a nested 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥. Counterfactual mutations reject swapped/omitted opened facts, reordered targets/effects, wrong frame parents, PLAY/USE conflation, missing nested-settlement checks, bad nullification links, wrong destinations and ledger residue; separate production tests cover reversed pre-commit rejection and terminal absorption during commit/response. The sn=117 equipment replacement oracle requires a single movement with two destinations, no state with a vacant slot, and successful nested displacement, including the different final zones at terminal absorption and ordinary death. The placement matrix rejects an early card effect or missing destination. The special use opens a later userless effect before the only Nullify opportunity, with the same material."
     },
     "timing:inserted-and-multi-target": {
       "interpretation_refs": ["interp.inserted-and-multi-target-schedule"],
@@ -6512,8 +6647,9 @@
         "conditions": [
           "Nullifications nested before a target takes effect resolve from the innermost outward and negate the immediately enclosing pending effect; the base trick takes effect only under an even chain length.",
           "A card ineffective against a target creates none of that target's settlement/effect windows and is distinct from a Nullify cancellation; the ineffective target stays in the committed target list but has no before-effect Nullify window, while an effective target can be canceled independently. Within the selected standard/標 pool, invalidity arises from 桃园结义 against a full-health target, 藤甲 against normal Slash/南蛮入侵/万箭齐发, and 仁王盾 against a black Slash; 青釭剑 suppresses the target's armor capabilities only during the matching Slash target effect until its stated termination milestone.",
-          "The committed CardUse retains the original target history; a target-list replacement during the becoming window creates a new target entry and stable-orders the live list by the current-turn living order, retaining duplicate target characters as independent entries. Each live target entry then receives its own pending effect, before-effect Nullify window and independent cancellation result.",
-          "Every accepted response is a committed card use with retained causal lineage and material conservation."
+          "The committed CardUse retains the original target history; a target-list replacement during the becoming window creates a new target entry and stable-orders the live list by the current-turn living order, retaining duplicate target characters as independent entries. For an ordinary trick, each effective live target entry then receives its own pending effect, before-effect Nullify window and independent cancellation result.",
+          "Every accepted response is a committed card use with retained causal lineage and material conservation.",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "Ordinary identity-mode 无懈可击 is in scope; national-war 无懈可击, non-card nullification effects, out-of-pool skill invalidity predicates and the author's online-only query-order aside are excluded.",
@@ -6521,13 +6657,12 @@
         ],
         "notes": [
           "General target-card invalidity versus Nullify cancellation is production-checked for all selected standard/標 predicates, including armor invalidation order and 青釭剑's per-Slash armor disable. Target-list replacement is checked on a real modified multi-target 南蛮入侵 whose replacement duplicates an existing target; the duplicate entries settle independently and one Nullify cancels only its linked entry.",
-          "The typed NullificationUse and CardUse retain full material tuples; the delayed-trick judgment trace summary still keeps the legacy first-card field, which is an instrumentation compatibility boundary rather than a settlement rule exception.",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "The typed NullificationUse and CardUse retain full material tuples; the delayed-trick judgment trace summary still keeps the legacy first-card field, which is an instrumentation compatibility boundary rather than a settlement rule exception."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.tricks:TrickCardRules",
           "sgs.rules.standard_military.tricks:PeachGardenUsePlan",
@@ -6543,14 +6678,42 @@
           "sgs.rules.domain.carduse:CardUseLedger",
           "sgs.rules.domain.actions:TransferCardTarget",
           "sgs.rules.standard_military.usage:_dispatch_card_targets",
-          "sgs.rules.domain.cardrequest:request_card"
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_target_entries_keep_independent_nullification_windows",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_nullification_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_has_no_nullification_window_while_effective_is_canceled",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_skill_invalidity_disables_armor_for_one_slash_and_armor_invalidity_resumes",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_production_matches_source_seat_order_parity_and_materials",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_cannot_be_used_proactively_or_outside_its_window",
+        "tests/test_s0_nullification_chain_evidence.py::test_production_nullification_chains_match_independent_parity_and_lifo_oracle",
+        "tests/test_s0_nullification_chain_evidence.py::test_counterfactual_nullification_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_nullification.py::test_two_level_chain_cancels_the_wuxie_restores_draw_and_resolves_lifo",
+        "tests/test_standard_military_nullification.py::test_three_level_chain_alternates_effectiveness_and_decline_can_respond_nested",
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_invalid_target_skips_nullification_window",
+        "tests/test_s0_area_response_tricks_evidence.py::test_vine_invalidation_precedes_nullify_window_while_renwang_does_not",
+        "tests/test_rule_multi_material_response_records.py::test_multi_material_nullification_records_all_materials_in_outcome",
+        "tests/test_standard_military_qinggang_rules.py::test_qinggang_sword_ignores_renwang_shield_invalidation_on_black_slash",
+        "tests/test_standard_military_qinggang_rules.py::test_qinggang_sword_ignores_vine_armor_invalidation_and_fire_bonus",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_oracle_rejects_counterfactual_mutations",
+        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity",
+        "tests/test_delayed_special_use.py::test_stored_nullify_waits_for_supply_shortage_and_preserves_the_deck",
+        "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_stops_when_target_dies_during_judge_counter_nullification",
+        "tests/test_response_rules.py::test_production_response_query_carries_use_effect_source_and_purpose_context",
+        "tests/test_response_rules.py::test_response_rule_cannot_treat_delayed_placement_as_a_current_p3_use"
+      ],
+      "oracle": "tests/test_s0_nullification_invalidity_evidence.py independently derives target-list order, per-entry effects, Nullify prompt order, cancellation isolation, effect links, health, materials and discard from sn=112/114/117/120/122/126 without calling production settlement helpers, and rejects counterfactual mutations of each fact; tests/test_s0_ordinary_nullify_evidence.py, tests/test_s0_nullification_chain_evidence.py and tests/test_s0_area_response_tricks_evidence.py provide independent chain parity, armor-order and material oracles. An effective delayed target has no effect at placement. The userless effect opens during judgment. A two-counter chain preserves targeting and material order even if the original target dies."
     },
     "timing:attribute-and-linked-chain": {
       "interpretation_refs": [
@@ -7947,20 +8110,20 @@
         "conditions": [
           "When standard/標 大乔 holds the concrete 国色 grant and has a diamond card in hand or equipment, proactive play-phase proposals include a converted logical 乐不思蜀 use using that diamond card as its material; heart, spade and club cards produce no conversion, and a physical 乐不思蜀 is not duplicated by converting itself.",
           "Committing a converted use follows the shared use_card path: the diamond material is moved through processing, the CardUse logical name is 乐不思蜀 with 国色 as its source skill/instance, and the card is placed in the chosen legal other living target's judge zone. The judge-zone card retains logical identity 乐不思蜀 for table validation, duplicate-target suppression and later judge-phase settlement.",
-          "Judging a converted 乐不思蜀 uses the ordinary Indulgence suit rule and later settles the physical diamond card to discard; revoking 国色 suppresses future converted offers, and a forged non-diamond conversion request fails before state or trace mutation."
+          "Judging a converted 乐不思蜀 uses the ordinary Indulgence suit rule and later settles the physical diamond card to discard; revoking 国色 suppresses future converted offers, and a forged non-diamond conversion request fails before state or trace mutation.",
+          "Delayed placement ends before the effect loop (sn=117). Only the later special use (sn=115) opens a pending effect and before-effect Nullify window (sn=122), without a current user."
         ],
         "exceptions": [
           "Only standard/標 国色 conversion is covered here; standard/標 流离 and the complete 大乔 general definition are covered by their separate obligations.",
           "Equipment materials are limited to the owner's supported equipment zone; cards in judge/discard/processing or another player's zones are not eligible materials, and the conversation does not alter Indulgence's target count/distance restrictions."
         ],
         "notes": [
-          "Delayed-trick placement stores the logical delayed-trick name alongside the placement use, so converted delayed tricks do not revert to the physical material's name during table validation, duplicate checks or judge-phase resolution. This is a shared delayed-trick contract rather than a 大乔-specific judgment branch.",
-          "Reopened after 79368eb. The previous test oracles did not exclude a spurious response at placement or establish the special-use processing interval."
+          "Delayed-trick placement stores the logical delayed-trick name alongside the placement use, so converted delayed tricks do not revert to the physical material's name during table validation, duplicate checks or judge-phase resolution. This is a shared delayed-trick contract rather than a 大乔-specific judgment branch."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "generals.da_qiao:DaQiao.guose",
           "generals.da_qiao:GUOSE",
@@ -7969,14 +8132,22 @@
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
           "sgs.rules.standard_military.session_state:delayed_trick_logical_name",
           "sgs.rules.standard_military.play:TableValidator.validate",
-          "sgs.rules.domain.cardplay:virtual_card_offers"
+          "sgs.rules.domain.cardplay:virtual_card_offers",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.carduse:CardUseLedger.open_effect",
+          "sgs.engine.state:JudgePlacement"
         ],
-        "remaining": [
-          "1227324 opened Nullify against the placement of Lightning. Verify the separation of placement from the userless judge-phase effect, processing zone, targeting and nullification across all delayed faces, including 国色."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_reference_class_compiles_guose_and_liuli",
+        "tests/test_delayed_special_use.py::test_guose_placement_patch_and_live_judge_response_share_logical_identity"
+      ],
+      "oracle": "A test-local GuoseObservation oracle derives expected converted target/material offers, committed DelayedTrickUseOutcome status, logical CardUse name/source skill, judge-zone owner, table validity, duplicate-offer suppression, later judgment name/skip/discard and forged-conversion zero-mutation rejection from the source text and scenario inputs. Real action generation, use_card, delayed placement, judge phase and table validation cover diamond hand/equipment conversions, non-diamond negatives, revoked grants and duplicate target negatives; every oracle field is mutated and rejected. Reconstruction from trace operations matches each physical transition and the final state. A response to converted Indulgence identifies the current target and no current user. Its counter identifies the real responding player."
     },
     "general:std-general-20": {
       "interpretation_refs": ["interp.reference-metadata"],

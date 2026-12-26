@@ -186,7 +186,7 @@ def test_indulgence_action_space_offers_other_living_targets_and_places_in_judge
     assert (outcome.user, outcome.target, outcome.card) == (P1, P2, card)
     assert outcome.committed == execution.committed
     assert outcome.use == execution.use
-    assert outcome.effects == execution.effects and len(outcome.effects) == 1
+    assert outcome.effects == execution.effects == ()
     assert outcome.nullifications == ()
     assert state.hand(P1) == () and state.hand(P2) == (ids[2][0],)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (card,)
@@ -361,8 +361,8 @@ def test_delayed_trick_plan_requires_entered_play_phase() -> None:
     assert runtime.state.snapshot() == before and len(recorder.records) == count
 
 
-def test_nullification_cancels_delayed_trick_placement_and_discards_it() -> None:
-    runtime, rules, _recorder, ids = _runtime(
+def test_indulgence_offers_nullification_only_after_leaving_judge_zone() -> None:
+    runtime, rules, recorder, ids = _runtime(
         {1: (INDULGENCE,), 2: (NULLIFY,), 3: ()}, seats=(1, 2, 3)
     )
     state = runtime.state
@@ -385,9 +385,15 @@ def test_nullification_cancels_delayed_trick_placement_and_discards_it() -> None
     )
     outcome = execution.outcome
     assert isinstance(outcome, DelayedTrickUseOutcome)
-    assert outcome.status is DelayedTrickUseStatus.NULLIFIED and not outcome.placed
-    assert len(outcome.nullifications) == 1
-    used = outcome.nullifications[0]
+    assert outcome.status is DelayedTrickUseStatus.PLACED and outcome.destination == P2
+    assert outcome.effects == outcome.nullifications == ()
+    assert not any(isinstance(record, DecisionRecord) for record in recorder.records)
+    assert state.hand(P2) == (nullify,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (indulgence,)
+    _scheduler, phase_rules = _enter_judge(runtime, P2, order=(P2, P1, P3))
+    [resolution] = drive(runtime, phase_rules.resolve_judge_phase(P2)).resolutions
+    assert resolution.nullified and resolution.judgment is None
+    [used] = resolution.nullifications
     assert used.user == P2 and used.card == nullify and used.effective
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, indulgence)
@@ -447,6 +453,9 @@ def test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not() -> Non
     assert resolved[0].source_card == indulgence
     assert resolved[0].payload == {
         "player": int(P1),
+        "user": None,
+        "placement_use": None,
+        "card_effect": 1,
         "card": int(indulgence),
         "name": INDULGENCE,
         "judgment": int(judgment),
@@ -881,7 +890,7 @@ def test_lightning_action_targets_self_places_in_own_judge_zone_and_rejects_inva
     rules2.table.validate()
 
 
-def test_canceled_play_phase_lightning_discards_without_relocating() -> None:
+def test_lightning_relocates_only_after_judge_phase_nullification() -> None:
     runtime, rules, _recorder, ids = _runtime(
         {1: (LIGHTNING,), 2: (NULLIFY,), 3: ()}, seats=(1, 2, 3)
     )
@@ -907,13 +916,23 @@ def test_canceled_play_phase_lightning_discards_without_relocating() -> None:
     )
     outcome = execution.outcome
     assert isinstance(outcome, DelayedTrickUseOutcome)
-    assert outcome.status is DelayedTrickUseStatus.NULLIFIED and not outcome.placed
-    assert outcome.destination is None
-    assert len(outcome.nullifications) == 1 and outcome.nullifications[0].effective
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert outcome.status is DelayedTrickUseStatus.PLACED and outcome.destination == P1
+    assert outcome.effects == outcome.nullifications == ()
+    assert state.hand(P2) == (nullify,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (lightning,)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second_lightning,)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P3)) == ()
-    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, lightning)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    _scheduler, phase_rules = _enter_judge(runtime, P1, order=(P1, P2, P3))
+    [resolution] = drive(runtime, phase_rules.resolve_judge_phase(P1)).resolutions
+    assert resolution.nullified and resolution.moved_to == P3
+    assert resolution.judgment is None and resolution.damage is None
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second_lightning,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P3)) == (lightning,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify,)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []
 
@@ -1112,6 +1131,9 @@ def test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip()
     assert len(resolved) == 1
     assert resolved[0].payload == {
         "player": int(P2),
+        "user": None,
+        "placement_use": int(placement.use.id),
+        "card_effect": 1,
         "card": int(indulgence),
         "name": INDULGENCE,
         "judgment": None,

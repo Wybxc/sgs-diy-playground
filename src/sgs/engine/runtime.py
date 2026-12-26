@@ -89,6 +89,7 @@ from .state import (
     GameState,
     GeneralPlacement,
     GrantSource,
+    JudgePlacement,
     LossMark,
     MarkSource,
     Placement,
@@ -956,6 +957,7 @@ class GameRuntime:
         container: CardId | None = None,
         charge: EquipmentCharge | None = None,
         exchange: bool = False,
+        judge: JudgePlacement | None = None,
     ) -> tuple[CardMove, ...]:
         """Apply one atomic card move and record its state diff without events.
 
@@ -983,6 +985,7 @@ class GameRuntime:
                 simultaneous=simultaneous,
                 container=container,
                 exchange=exchange,
+                judge=judge,
             )
         )
 
@@ -1062,6 +1065,7 @@ class GameRuntime:
         container: CardId | None = None,
         charge: EquipmentCharge | None = None,
         exchange: bool = False,
+        judge: JudgePlacement | None = None,
     ) -> MoveCardsEffect:
         return MoveCardsEffect(
             cards=cards,
@@ -1075,6 +1079,7 @@ class GameRuntime:
             container=container,
             charge=charge,
             exchange=exchange,
+            judge=judge,
             run_hooks=run_hooks,
             _origin=self._effect_origin,
         )
@@ -1090,6 +1095,7 @@ class GameRuntime:
             container=effect.container,
             charge=effect.charge,
             exchange=effect.exchange,
+            judge=effect.judge,
         )
         await self.dispatch_card_move(
             moves,
@@ -2081,6 +2087,8 @@ def move_payload(move: CardMove) -> dict[str, Any]:
         ),
         **({"to_container": move.to_container} if move.to_container is not None else {}),
         **({"exchange": True} if move.exchange else {}),
+        **({"from_judge": move.from_judge.snapshot()} if move.from_judge else {}),
+        **({"to_judge": move.to_judge.snapshot()} if move.to_judge else {}),
         **({"from_general": move.from_general.snapshot()} if move.from_general else {}),
         **({"to_general": move.to_general.snapshot()} if move.to_general else {}),
         **(

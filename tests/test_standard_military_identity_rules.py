@@ -688,7 +688,9 @@ def test_run_game_stops_on_lethal_lightning_identity_victory() -> None:
     )
     assert identity_victory(runtime) == result
     assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (lightning,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (lightning,)
+    assert state.judge_placements[lightning].name == LIGHTNING
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgement,)
     events = _events(recorder)
     phases_started = [
@@ -851,8 +853,9 @@ def test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
     assert outcome == identity_victory(runtime)
-    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (judgment_card,)
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (indulgence, judgment_card)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.judge_placements[indulgence].name == INDULGENCE
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert "delayed_trick.resolved" not in [event.timing for event in _events(recorder)]
     _assert_no_event_opened_after_victory(recorder)
@@ -898,8 +901,9 @@ def test_terminal_victory_during_judge_nullification_stops_before_judgment() -> 
     )
     assert outcome == identity_victory(runtime)
     assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
-    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (nullify,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.judge_placements[indulgence].name == INDULGENCE
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (indulgence, nullify)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     timings = [event.timing for event in _events(recorder)]
     assert "judgment" not in timings and "delayed_trick.resolved" not in timings
@@ -1074,8 +1078,9 @@ def test_terminal_victory_during_judgment_reveal_move_stops_before_judgment_even
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
     assert outcome == identity_victory(runtime)
-    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (judgment_card,)
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (indulgence, judgment_card)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.judge_placements[indulgence].name == INDULGENCE
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     timings = [event.timing for event in _events(recorder)]
     assert "judgment" not in timings and "delayed_trick.resolved" not in timings

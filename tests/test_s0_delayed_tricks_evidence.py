@@ -5,8 +5,8 @@ sn=122 gives:
 - 兵粮寸断: target another character at distance one; non-club skips the draw phase.
 - 闪电: play-phase target self; judge, and spade 2–9 deals 3 unsourced thunder damage.
   Its special judge-phase use changes the discard destination to the next legal
-  judge zone when judgment fails or that special use is nullified; a play-phase
-  Lightning use canceled by ordinary Nullify is not that special process.
+  judge zone when judgment fails or that special use is nullified. By sn=117
+  the play-phase placement ends before any before-effect window.
 sn=115 fixes the phase-entry set and newest-first judgment order; sn=118 O and
 sn=112 require live revalidation and stop dead participants from later effects.
 """
@@ -277,14 +277,16 @@ def test_skip_trick_oracles_reject_counterfactual_mutations() -> None:
 
 
 @dataclass(frozen=True, slots=True)
-class LightningPlayCancelObservation:
+class LightningPlacementObservation:
     status: str
     destination: PlayerId | None
     nullification_count: int
     effective_nullification_count: int
     card_zone_kind: str
     card_zone_owner: PlayerId | None
-    owner_judge_empty: bool
+    owner_judge: tuple[CardId, ...]
+    other_hand: tuple[CardId, ...]
+    effect_count: int
     holder_judge_preserved: bool
     next_target_judge_has_lightning: bool
     discard_ids: tuple[CardId, ...]
@@ -294,32 +296,34 @@ class LightningPlayCancelObservation:
     open_resolutions: bool
 
 
-def _lightning_play_cancel_violations(
-    observation: LightningPlayCancelObservation,
+def _lightning_placement_violations(
+    observation: LightningPlacementObservation,
     *,
     lightning: CardId,
     nullify: CardId,
 ) -> set[str]:
     violations: set[str] = set()
     if (
-        observation.status != DelayedTrickUseStatus.NULLIFIED.value
-        or observation.destination is not None
-        or observation.nullification_count != 1
-        or observation.effective_nullification_count != 1
+        observation.status != DelayedTrickUseStatus.PLACED.value
+        or observation.destination != P1
+        or observation.nullification_count != 0
+        or observation.effective_nullification_count != 0
+        or observation.effect_count != 0
+        or observation.decision_count != 0
     ):
-        violations.add("L1_PLAY_CANCEL_RESULT")
+        violations.add("L1_PLACEMENT_RESULT")
     if (
-        observation.card_zone_kind != "discard"
-        or observation.card_zone_owner is not None
-        or not observation.owner_judge_empty
+        observation.card_zone_kind != "judge"
+        or observation.card_zone_owner != P1
+        or observation.owner_judge != (lightning,)
+        or observation.other_hand != (nullify,)
         or not observation.holder_judge_preserved
         or observation.next_target_judge_has_lightning
-        or observation.discard_ids != (nullify, lightning)
+        or observation.discard_ids != ()
     ):
-        violations.add("L1_PLAY_CANCEL_DISCARD_WITHOUT_RELOCATION")
+        violations.add("L1_PLACEMENT_DESTINATION")
     if (
         not observation.processing_empty
-        or observation.decision_count != 1
         or observation.pending_effects
         or observation.open_resolutions
     ):
@@ -327,7 +331,7 @@ def _lightning_play_cancel_violations(
     return violations
 
 
-def _observe_lightning_play_cancel() -> tuple[LightningPlayCancelObservation, CardId, CardId]:
+def _observe_lightning_placement() -> tuple[LightningPlacementObservation, CardId, CardId]:
     runtime, _basic_rules, recorder, ids = _runtime(
         {1: (LIGHTNING,), 2: (NULLIFY,), 3: ()}, seats=(1, 2, 3)
     )
@@ -343,14 +347,16 @@ def _observe_lightning_play_cancel() -> tuple[LightningPlayCancelObservation, Ca
 
     zone = state.locations.get(lightning)
     pending = sum(int(tricks.context.card_uses.is_pending(effect)) for effect in outcome.effects)
-    observation = LightningPlayCancelObservation(
+    observation = LightningPlacementObservation(
         status=outcome.status.value,
         destination=outcome.destination,
         nullification_count=len(outcome.nullifications),
         effective_nullification_count=sum(item.effective for item in outcome.nullifications),
         card_zone_kind="" if zone is None else zone.kind.value,
         card_zone_owner=None if zone is None else zone.owner,
-        owner_judge_empty=not state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)),
+        owner_judge=state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)),
+        other_hand=state.hand(P2),
+        effect_count=len(outcome.effects),
         holder_judge_preserved=state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second_lightning,),
         next_target_judge_has_lightning=bool(state.cards_in(ZoneRef(ZoneKind.JUDGE, P3))),
         discard_ids=_zone_ids(state, ZoneRef(ZoneKind.DISCARD)),
@@ -567,24 +573,38 @@ def _observe_lightning_judgment(
     return observation, expectation
 
 
-def test_lightning_play_cancel_and_judgment_modes_match_source_oracles() -> None:
-    cancel, lightning, nullify = _observe_lightning_play_cancel()
+def test_lightning_placement_and_judgment_modes_match_source_oracles() -> None:
+    placement, lightning, nullify = _observe_lightning_placement()
     assert (
-        _lightning_play_cancel_violations(cancel, lightning=lightning, nullify=nullify) == set()
-    ), cancel
+        _lightning_placement_violations(placement, lightning=lightning, nullify=nullify) == set()
+    ), placement
     for mode in ("success", "failure", "nullify"):
         observation, expectation = _observe_lightning_judgment(mode)
         assert _lightning_judgment_violations(observation, expectation) == set(), observation
 
 
 def test_lightning_source_oracles_reject_counterfactual_mutations() -> None:
-    cancel, lightning, nullify = _observe_lightning_play_cancel()
-    assert _lightning_play_cancel_violations(cancel, lightning=lightning, nullify=nullify) == set()
-    assert "L1_PLAY_CANCEL_RESULT" in _lightning_play_cancel_violations(
-        replace(cancel, destination=P3), lightning=lightning, nullify=nullify
+    placement, lightning, nullify = _observe_lightning_placement()
+    assert _lightning_placement_violations(placement, lightning=lightning, nullify=nullify) == set()
+    assert "L1_PLACEMENT_RESULT" in _lightning_placement_violations(
+        replace(placement, destination=P3), lightning=lightning, nullify=nullify
     )
-    assert "L1_PLAY_CANCEL_DISCARD_WITHOUT_RELOCATION" in _lightning_play_cancel_violations(
-        replace(cancel, card_zone_kind="judge", card_zone_owner=P3),
+    assert "L1_PLACEMENT_DESTINATION" in _lightning_placement_violations(
+        replace(placement, card_zone_kind="judge", card_zone_owner=P3),
+        lightning=lightning,
+        nullify=nullify,
+    )
+    for premature in (
+        replace(placement, status="nullified", destination=None),
+        replace(placement, decision_count=1),
+        replace(placement, effect_count=1),
+        replace(placement, nullification_count=1, effective_nullification_count=1),
+    ):
+        assert "L1_PLACEMENT_RESULT" in _lightning_placement_violations(
+            premature, lightning=lightning, nullify=nullify
+        )
+    assert "L1_PLACEMENT_DESTINATION" in _lightning_placement_violations(
+        replace(placement, discard_ids=(nullify, lightning), other_hand=(), owner_judge=()),
         lightning=lightning,
         nullify=nullify,
     )

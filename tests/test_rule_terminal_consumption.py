@@ -163,8 +163,9 @@ def test_terminal_victory_during_judgment_refill_stops_before_reveal() -> None:
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (indulgence,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.judge_placements[indulgence].name == INDULGENCE
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == len(remaining_deck)
     assert identity_victory(runtime) == Victory(

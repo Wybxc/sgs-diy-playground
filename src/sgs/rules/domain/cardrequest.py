@@ -452,12 +452,14 @@ def _public_response_context(
     if request.source_effect is not None:
         try:
             effect = ledger.effect(request.source_effect)
-            effect_use = ledger.use(effect.use)
+            logical = ledger.effect_card(effect)
         except ValueError:
-            effect_use = None
-        if effect_use is not None:
-            source_player = int(effect_use.user)
-            response_to = effect_use.logical.name
+            pass
+        else:
+            source_player = (
+                None if effect.current_use is None else int(ledger.use(effect.current_use).user)
+            )
+            response_to = logical.name
             if beneficiary is None and effect.target is not None:
                 beneficiary = int(effect.target)
     if response_to is None and request.source_card is not None:
