@@ -21,12 +21,13 @@ function policyView(policy,r) {
     "本决定没有绑定到估值或解释样本。" : "未载入配套索引，估值与理由未知。");
   const snapshot = sample?.score_snapshot;
   const summary = fields([
-    ["策略来源",sample?.sources?.join("、")], ["回退",sample?.fallback],
+    ["评估来源",sample?.sources?.join("、")], ["回退",sample?.fallback],
     ["响应判断",sample?.response_gate?.mode], ["选择分",snapshot?.selected_score],
     ["次选分",snapshot?.runner_up_score], ["分差",snapshot?.score_margin],
     ["比较项数",snapshot?.compared_options],
   ]);
-  return hint("策略估计只反映当次决策，不能当作收益或设计评分。") + summary +
+  return hint("来源包含比较其他候选时用到的认知，不能据此断定所选动作由哪项贡献决定。估分不代表实际收益。") +
+    (snapshot?.score_margin===0 ? hint("所选项与另一项同分。仅凭分数无法解释取舍。") : "") + summary +
     (sample ? dump("策略样本与认知依据",sample) : "") +
     (costs ? dump("资源估值 · " + costs.length + " 项",costs) : "") +
     (retries ?? []).map(seq=>jump(seq,"已尝试，本次抑制重试")).join("");

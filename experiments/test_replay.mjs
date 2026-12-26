@@ -198,3 +198,24 @@ test("stable IDs disambiguate names and a private offer does not assign a seat",
   assert.equal(draft.general(1,22),"standard.huang_gai");
   assert.equal(draft.identities.size,8);
 });
+
+test("environment links keep the exact allocation and distinguish tied policy estimates",async()=>{
+  const file=new URL("./results/trace_cases/shared_name/environment.json",import.meta.url);
+  const data=readFileSync(file);
+  const t=await openTrace(saved("trace_cases/shared_name/1228501.trace"));
+  const policy=await bindPolicy(t,data);
+  const detail=inspection(t,t.at(366),describe(t),366,policy);
+  assert.match(detail,/所选项与另一项同分/);
+  assert.match(detail,/比较其他候选/);
+  assert.match(detail,/diy.user_design.cao_cao.mou_ci.cognition/);
+  assert.equal(policy.samples.get(366).score_snapshot.compared_options,396);
+  const wrong=JSON.parse(data);
+  wrong.runs[0].allocation.focus_seat=3;
+  await assert.rejects(bindPolicy(t,bytes(wrong)),/分席策略/);
+  const report={
+    schema:"sgs.trace-report/1",
+    dataset:{game_ids:[t.doc.game_id],seeds:[t.doc.seed]},
+    environment:{index_sha256:policy.hash,lock_digest:"wrong"},
+  };
+  await assert.rejects(bindReport(t,policy,bytes(report)),/索引摘要/);
+});

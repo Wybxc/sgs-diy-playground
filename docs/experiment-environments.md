@@ -35,6 +35,29 @@ print(env.fingerprint, run.status, len(document.records))
 
 [本地目录](../experiments/environments/catalog.toml)指向**受信的 Python 代码**。只加载显式启用的包、传递依赖及策略来源。锁和轨迹中没有加载路径。使用别人的目录、规则和策略前先审查代码。离线观弈只读取数据。
 
+### 批量运行和复核
+
+一次只用一个明确的本地目录。以下实验会保存原始记录。用新的工作目录，避免把旧批次的文件当成本次结果。
+
+```sh
+base=$(mktemp -d)
+catalog=experiments/environments/catalog.toml
+uv run sgs-env lock "$catalog" experiments/environments/mixed.toml -o "$base/lock.json"
+uv run sgs-env run "$catalog" "$base/lock.json" --verify-replay --output-dir "$base/batch"
+uv run sgs-env replay "$catalog" "$base/lock.json" "$base/batch/1228501.trace.json.gz"
+uv run sgs-env analyze "$base/batch" --output-dir "$base/report" \
+  --metric experiments/metrics/first_play.py --replay 1228501
+echo "$base/report/evidence.html"
+```
+
+- `lock` 把 TOML 或 JSON 规范化，封存完整种子列表。`run` 和 `replay` 从显式的本地目录重新解析并比对环境。版本漂移须使用原实现或另起一个实验。碰到作者代码可能不归还控制时，先用[限时开发流程](experiments.md#不再交还控制的作者代码)排查。当前 `sgs-env` 只在单进程中运行可信内容。
+- `run` 保存每局 `SEED.trace.json.gz`，索引 `environment.json` 最后写出。它列出未压缩 SHA-256、实际抽签、身份与武将、私选证据、分席策略、估值样本及终局类别。全局正常结束返回 0，存在触顶或失败返回 1。命令或完整性错误返回 2。无完整索引的目录不能充作完整结果。
+- `--verify-replay` 在运行时用已保存的随机结果和决定重演正常终局与预算前缀，验证规则执行。它不重新向策略询问，也不证明当时的评分正确。失败局保留失败记录，跳过这种重演。
+- `analyze` 不读本地包目录。按锁还原抽签并对照记录，核对原始字节、实际分配、抽样解释对应的决定和已分类结果的状态差分。身份或私选尚未完成的轨迹缺项会保留。读取时不会重新判定历史规则、鉴定来源或证明未保存的估值。`--metric` 只运行用户明确指定且受信的分析模块。
+- `analysis.json` 内的 `environment.index_sha256` 绑定原始索引，`dataset.declared_environments` 给出锁和涉及的对局。`analysis.md` 为统计报告。重复指定 `--replay 种子` 可额外生成一份 `evidence.html`，点击技能、资源等记录序号打开相邻的单局 HTML。这里的 `--replay` 只导出观弈，已核对的记录不会被重新模拟。每份单局页面含整批索引和报告，**包括隐藏信息**，只供离线研究。
+
+[已保存的两局样本](../experiments/results/trace_cases/shared_name/README.md)可直接传给 `analyze`。用它可以检验是否把同名人物归错、把菜单出现当成技能支付，或把参与比较的其他候选估值误作所选动作的原因。
+
 ### 向目录登记内容
 
 - `[extensions]` 和 `[strategies]` 的值相对目录文件定位。`[packs.名称]` 声明字符串 `version` 和 `sources`，可用 `members` 列出其中允许参选的稳定 ID。多个包共享同一来源别名。示例 `defense` 与 `equipment` 都包含大乔，两包一起选仍只有一份大乔。

@@ -333,6 +333,13 @@ export async function bindPolicy(replay, bytes) {
     "原始轨迹摘要缺失或不符，拒绝关联策略估计");
   requireData(row.records === replay.limit && row.decisions === replay.decisions.size &&
     row.status === outcome?.status && equalJson(outcome, row.outcome), "逐局摘要与记录不一致");
+  if (replay.environment) {
+    const env = replay.doc.scenario.environment;
+    requireData(index.schema === "sgs.environment-batch/1" && equalJson(index.lock, env.lock) &&
+      equalJson(row.allocation, env.allocation) && equalJson(row.policies, replay.doc.policies) &&
+      (env.allocation.generals === null || equalJson(row.general_ids, env.allocation.generals)),
+      "索引的环境、抽样或分席策略与本局不一致");
+  }
   const stats = row.policy_telemetry;
   const samples = new Map(), costs = new Map(), retries = new Map();
   for (const sample of stats?.decision_rationale_samples ?? []) {
@@ -383,10 +390,12 @@ export async function bindPolicy(replay, bytes) {
 export async function bindReport(replay, policy, bytes) {
   const raw = await unpack(bytes);
   const report = readJson(raw);
-  const roots = [report.archive, report.supervision].filter(mapping);
+  const roots = [report.archive, report.supervision, report.environment].filter(mapping);
   const {game_id, seed} = replay.doc;
   requireData(report.schema === "sgs.trace-report/1" && roots.length === 1 && policy &&
     policy.hash === roots[0].index_sha256 &&
+    (replay.environment ? report.environment?.lock_digest === replay.environment.hash :
+      report.environment == null) &&
     report.dataset?.game_ids?.includes(game_id) && report.dataset?.seeds?.includes(seed),
     "报告缺少对应本局的索引摘要，或与已选索引不符");
   const links = [];

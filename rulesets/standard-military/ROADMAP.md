@@ -4,6 +4,7 @@
 
 **状态快照：2026-12-27。** 这不是实时的门禁结果；新提交后以实际 `uv run sgs-gate`、证据台账和 CI 为准。
 
+- [环境批量命令](../../docs/experiment-environments.md#批量运行和复核)支持 `lock / run / replay / analyze`。同名归档两局 411 次决定均与策略遥测对应。[从报告到 #366](../../experiments/results/trace_cases/shared_name/README.md#从同一批统计跳入回放)实测出现 396 项比较、前两项同分，整次决定的认知来源不足以解释具体选项。Chrome 可从统计链接进入原始选择。85 份回放核对 243,003 条记录。
 - [武将包与环境](../../docs/experiment-environments.md)支持依赖、互斥、共享成员、私选、分组抽样和分席策略。两种环境各两局，12,084 条记录重演一致。[同名实战](../../experiments/results/trace_cases/shared_name/README.md)实测区分 4、6 号郭嘉。84 份回放全量核对 237,392 条记录和 2,436 次跳转。
 - [示例策略独立加载](../../docs/authoring.md#让规则和策略包可以分别搬运)已去除对仓库工作目录的依赖。真实控制台入口核对 16 对信念策略和 4 对推荐策略，36,207 条记录与迁移前一致。策略包独立升版，保留旧版来源检查。
 - [观弈首版](../../docs/replay.md)可由 `sgs-replay --demo` 打开真实八人对局。83 份 v12–18 归档共 236,513 条记录，45,213 次状态变更与 2,407 次跳转对照生产差分读取结果一致。已用 Chrome 测试[策略解释与同名异档](../../experiments/results/replay_workflow/README.md)、参考选将、跨版本与异常。全知数据只供离线检查。
@@ -14,7 +15,7 @@
 - [真实八人选将](../../experiments/results/reference_draft/README.md)已接入开发批量、重演和只读报告。32 局实际覆盖参考池 25 人，28 局正常结束、4 局触顶。256 席全选首项，100 次动作缺少策略语义。已登记[位置偏好对照](../../experiments/plans/reference_draft.md)，随后核查协助与宝物决策。
 - [S0 历史身份规则包](s0/STATUS.md)已冻结。发布时 `sgs-gate` 报告 `admitted`，131/131。规则准入范围与旧开发轨迹、策略研究以及未单独验证的新增内容分别记录。
 - [主动代价留出对照](../../experiments/results/voluntary_loss/README.md)显示，64 对中 41 对在高体力阶段已改变行动顺序，必须结合支付、摸牌与存活复核。此前的[防御协助](../../experiments/results/defensive_assistance/README.md)和[主动代付](../../experiments/results/trace_cases/declared_targets/README.md)分别暴露身份目标判断与无进展重试问题。
-- 下一步补齐环境批量运行、只读校验及报告到回放的逐局定位。随后预声明原创曹操跨池对照，分开检查固定策略和策略适应，再用诊断结果验证[作者工作流](../../docs/proposals/author-workflow.md)。
+- 下一步预声明原创曹操跨池对照，分开检查固定策略和策略适应。随后结合谋刺的装备选择及胜论的同分候选，验证[规则与 AI 作者工作流](../../docs/proposals/author-workflow.md)。
 
 ## 工作项
 

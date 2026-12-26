@@ -18,6 +18,7 @@ dev = [
 sgs-replay = "sgs.replay.cli:main"
 sgs-demo = "sgs.simulation.demo:main"
 sgs-dev = "sgs.simulation.development_cli:main"
+sgs-env = "sgs.experiment.environment_cli:main"
 sgs-study = "sgs.experiment.reference_cli:main"
 sgs-gate = "sgs.experiment.admission:main"
 sgs-rules-audit = "sgs.experiment.obligation_audit:main"

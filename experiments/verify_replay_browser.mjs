@@ -322,6 +322,25 @@ async function verify(client) {
   await ready("document.querySelector('#toast').innerText.includes('不符')");
   assert.equal(await value("#timeline"),"1862");
   assert.ok(await assertion("#file-title","1228358"));
+  const evidenceDir=join(dir,"evidence");
+  execFileSync(resolve(".venv/bin/sgs-env"),["analyze",join(result,"trace_cases/shared_name"),
+    "--metric","experiments/metrics/first_play.py","--replay","1228501","--output-dir",evidenceDir]);
+  await navigate(join(evidenceDir,"evidence.html"));
+  assert.match(await content("body"),/胜论/);
+  assert.equal(await count("article"),1);
+  await screenshot("evidence");
+  await size(390,850);
+  assert.ok(await evaluate("document.body.scrollWidth <= innerWidth"));
+  await size(1440,900);
+  await click('a[href$="&seq=366"]');
+  await ready("document.querySelector('#timeline')?.value === '366' && !document.querySelector('#app[aria-busy]')");
+  assert.equal(await count(".seat"),8);
+  await click("#tabs [data-tab=report]");
+  assert.match(await content("#inspect"),/controlled-allocation/);
+  assert.match(await content("#inspect"),/胜论/);
+  await click('#inspect .metric [data-go="366"]');
+  assert.match(await content("#inspect"),/胜论/);
+  await screenshot("from-report");
   console.log("Verified seeks, previous/next turns, autoplay, decision links, grants, casualties, old schemas, caps, failures, truncation, index and report binding.");
   console.log("Loaded the eight-seat archive, material and target.");
 }
