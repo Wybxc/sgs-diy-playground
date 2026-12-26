@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.ids import CardEffectId, CardId, PlayerId, SkillId
 from sgs.engine.events import GameEvent
-from sgs.engine.state import ZoneKind
+from sgs.engine.state import GameState, ZoneKind
 
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
@@ -187,21 +187,45 @@ class DamageProposal:
         )
 
 
+def living_damage_source(state: GameState, source: PlayerId | None) -> PlayerId | None:
+    """A dead source stops being a damage source, even mid-settlement.
+
+    Dying alone is insufficient. The card's user and the damage channel stay
+    on the immutable use/effect records.
+    """
+    if source is None:
+        return None
+    if source not in state.players:
+        raise RuleViolation(f"unknown damage source {source!r}")
+    return source if state.players[source].alive else None
+
+
+def live_damage_snapshot[T: DamageProposal | Damage](state: GameState, fact: T) -> T:
+    if fact.source is not None and living_damage_source(state, fact.source) is None:
+        return replace(fact, source=None)
+    return fact
+
+
 class DamageEditor:
     """Single write capability for a pending proposal during one open window."""
 
-    __slots__ = ("_event", "_open", "_proposal")
+    __slots__ = ("_event", "_open", "_proposal", "_refresh")
 
     def __init__(self, event: GameEvent, proposal: DamageProposal) -> None:
         self._event = event
         self._proposal = proposal
         self._open = True
+        self._refresh: Callable[[DamageProposal], DamageProposal] | None = None
+
+    def _bind_liveness(self, state: GameState) -> None:
+        if self._open and self._refresh is None:
+            self._refresh = lambda proposal: live_damage_snapshot(state, proposal)
 
     @property
     def proposal(self) -> DamageProposal:
         """Current immutable proposal; remains readable after the window closes."""
 
-        return self._proposal
+        return self._proposal if self._refresh is None else self._refresh(self._proposal)
 
     @property
     def open(self) -> bool:
@@ -230,6 +254,8 @@ class DamageEditor:
     def close(self) -> None:
         """Close edit permission; idempotent and also called by the event scope."""
 
+        self._proposal = self.proposal
+        self._refresh = None
         self._open = False
 
 
@@ -350,6 +376,7 @@ async def _dispatch_pre_finalization_stage(
     """Publish one editable pre-finalization damage stage when observed."""
 
     engine = ctx._engine
+    proposal = live_damage_snapshot(engine.state, proposal)
     if not _has_observable_stage(engine, timing.value):
         return replace(proposal, stage=None, slot=None)
     staged = replace(proposal, stage=timing.value, slot=slot)
@@ -357,7 +384,7 @@ async def _dispatch_pre_finalization_stage(
 
     async def capture(event: GameEvent) -> None:
         nonlocal captured
-        window = typed_window(event)
+        window = typed_window(event, state=engine.state)
         if not isinstance(window, DamageEditor):
             msg = f"{timing.value} window is missing its editor"
             raise RuleViolation(msg)
@@ -374,7 +401,7 @@ async def _dispatch_pre_finalization_stage(
         payload=_damage_payload(staged, stage=timing.value, slot=slot),
         during=capture,
     )
-    return captured
+    return live_damage_snapshot(engine.state, captured)
 
 
 def damage_channel_cards(
@@ -494,6 +521,10 @@ async def deal_damage(
     if settlement_is_closed(engine):
         msg = "damage settlement is closed after game termination"
         raise RuleViolation(msg)
+
+    def live_source() -> PlayerId | None:
+        return living_damage_source(engine.state, source)
+
     hp_before = engine.player(target).health
     applied = {
         "dealt": 0,
@@ -504,7 +535,7 @@ async def deal_damage(
     }
     dying_outcome: DyingOutcome | None = None
     proposal = DamageProposal(
-        source=source,
+        source=live_source(),
         target=target,
         amount=amount,
         nature=nature,
@@ -520,7 +551,7 @@ async def deal_damage(
         if isinstance(value.amount, bool) or not isinstance(value.amount, int) or value.amount < 0:
             msg = f"{label} returned invalid damage amount {value.amount!r}"
             raise RuleViolation(msg)
-        return replace(value, stage=None, slot=None)
+        return live_damage_snapshot(engine.state, replace(value, stage=None, slot=None))
 
     async def finish_prevented(current: DamageProposal) -> None:
         if source_effect is not None:
@@ -530,7 +561,7 @@ async def deal_damage(
         applied["prevented"] = True
         await engine.dispatch(
             DamageTiming.PREVENTED,
-            actor=source,
+            actor=live_source(),
             targets=(target,),
             source_card=card,
             source_skill=source_skill,
@@ -578,7 +609,7 @@ async def deal_damage(
     async def resolve(event: GameEvent) -> None:
         nonlocal dying_outcome
         # Reuse the instance handed to before-window listeners: it carries their edits.
-        window = typed_window(event)
+        window = typed_window(event, state=engine.state)
         if not isinstance(window, DamageEditor):
             msg = "damage.before window is missing its editor"
             raise RuleViolation(msg)
@@ -653,11 +684,11 @@ async def deal_damage(
         applied["hp_after_application"] = engine.player(target).health
         event.payload["health_after"] = applied["hp_after_application"]
         if engine.player(target).alive and engine.player(target).health <= 0:
-            dying_outcome = await ctx.resolve_dying(target, source)
+            dying_outcome = await ctx.resolve_dying(target, live_source())
 
         def after_payload() -> dict[str, Any]:
             payload: dict[str, Any] = {
-                "source": None if source is None else int(source),
+                "source": live_source(),
                 "target": int(target),
                 "amount": actual,
                 "nature": current.nature.value,
@@ -678,7 +709,7 @@ async def deal_damage(
             caused_payload["stage"] = DamageTiming.CAUSED_AFTER.value
             await engine.dispatch(
                 DamageTiming.CAUSED_AFTER,
-                actor=source,
+                actor=live_source(),
                 targets=(target,),
                 source_card=card,
                 source_skill=source_skill,
@@ -687,7 +718,7 @@ async def deal_damage(
             )
         await engine.dispatch(
             DamageTiming.AFTER,
-            actor=source,
+            actor=live_source(),
             targets=(target,),
             source_card=card,
             source_skill=source_skill,
@@ -695,7 +726,7 @@ async def deal_damage(
             payload=after_payload(),
         )
         damage_fact = Damage(
-            source=source,
+            source=live_source(),
             target=target,
             amount=actual,
             nature=current.nature,
@@ -711,7 +742,7 @@ async def deal_damage(
             settled_payload["stage"] = DamageTiming.SETTLED.value
             await engine.dispatch(
                 DamageTiming.SETTLED,
-                actor=source,
+                actor=live_source(),
                 targets=(target,),
                 source_card=card,
                 source_skill=source_skill,
@@ -722,7 +753,7 @@ async def deal_damage(
     with ctx._resolution_ledger().frame("damage"):
         await engine.dispatch(
             DamageTiming.BEFORE,
-            actor=source,
+            actor=live_source(),
             targets=(target,),
             source_card=card,
             source_skill=source_skill,
@@ -733,20 +764,21 @@ async def deal_damage(
         return build_outcome()
 
 
-def typed_window(event: GameEvent) -> WindowContext:
+def typed_window(event: GameEvent, *, state: GameState | None = None) -> WindowContext:
     """Return the reusable typed value for a supported rule window, if any."""
 
     if event.timing in _PRE_FINALIZATION_TIMINGS:
-        if isinstance(event.context, DamageEditor):
-            return event.context
-        if event.context is not None:
+        if event.context is None:
+            event.context = DamageEditor(event, DamageProposal.from_payload(event.payload))
+        if not isinstance(event.context, DamageEditor):
             msg = f"{event.timing} event has an incompatible domain context"
             raise RuleViolation(msg)
-        editor = DamageEditor(event, DamageProposal.from_payload(event.payload))
-        event.context = editor
-        return editor
+        if state is not None:
+            event.context._bind_liveness(state)
+        return event.context
     if event.timing in _AFTER_TIMINGS:
-        return Damage.from_event(event)
+        fact = Damage.from_event(event)
+        return fact if state is None else live_damage_snapshot(state, fact)
     return judgment_window(event)
 
 

@@ -81,6 +81,7 @@ class DyingRescue:
 class DyingOutcome:
     """Typed entry and final result of one dying settlement.
 
+    ``source`` records entry attribution. It is not proof of a subsequent kill.
     ``entered_at_health`` is the nonpositive health on entry. ``rescues`` lists
     committed cards in order. ``died`` is authoritative even when a profile
     leaves a dead target's health at or below zero; it does not by itself assert
@@ -269,8 +270,8 @@ async def die(
 ) -> None:
     """Shared death flow: mark dead, run death-stage windows, clean up, publish ``death``.
 
-    Hand, equipment and judgment-area cards leave in one batch (the production
-    delayed-trick slice keeps its judge-zone cards here). At the same
+    Hand, equipment, judgment and cards on or beside the general leave
+    in one batch. At the same
     leave-field step, marks owned by the dead player and marks other players
     received from activating that dead player's skills are cleared. Core
     status marks without an author-provided source remain untouched unless

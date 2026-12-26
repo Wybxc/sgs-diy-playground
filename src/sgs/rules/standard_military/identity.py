@@ -101,6 +101,8 @@ class IdentityDeathSettlement:
     drawn: tuple[CardId, ...] = ()
     discarded: tuple[CardId, ...] = ()
     recoveries: tuple[RecoveryOutcome, ...] = ()
+    skipped_consequence: Literal["killer_departed"] | None = None
+    """The nominal reward/penalty survived confirmation but lost its executor."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -643,6 +645,11 @@ def _settlement_payload(settlement: IdentityDeathSettlement) -> dict[str, Any]:
         "forced_discard": None
         if discard is None
         else {"player": int(discard.player), "zones": list(discard.zones)},
+        **(
+            {"skipped_consequence": settlement.skipped_consequence}
+            if settlement.skipped_consequence
+            else {}
+        ),
         "drawn": [int(card) for card in settlement.drawn],
         "discarded": [int(card) for card in settlement.discarded],
         "recoveries": [
@@ -767,14 +774,18 @@ async def settle_identity_death(
         drawn: tuple[CardId, ...] = ()
         discarded: tuple[CardId, ...] = ()
         recoveries: tuple[RecoveryOutcome, ...] = ()
-        if consequences.draw_reward is not None:
+        # The confirmed killer is a historical fact. A death-time effect can
+        # remove that character before the later reward/penalty operation.
+        operation = consequences.draw_reward or consequences.forced_discard
+        departed = operation is not None and not state.players[operation.player].alive
+        if consequences.draw_reward is not None and not departed:
             reward = consequences.draw_reward
             drawn = await ctx.draw_with_recycle(
                 reward.player,
                 reward.count,
                 reason="standard_military.identity/rebel kill reward",
             )
-        if consequences.forced_discard is not None:
+        if consequences.forced_discard is not None and not departed:
             penalty = consequences.forced_discard
             cards: list[CardId] = []
             for area in penalty.zones:
@@ -813,7 +824,13 @@ async def settle_identity_death(
                 for owner, card in leaving:
                     recovered.extend(await resolve_equipment_loss(ctx, owner, card))
                 recoveries = tuple(recovered)
-        settlement = IdentityDeathSettlement(consequences, drawn, discarded, recoveries)
+        settlement = IdentityDeathSettlement(
+            consequences,
+            drawn,
+            discarded,
+            recoveries,
+            skipped_consequence="killer_departed" if departed else None,
+        )
         _record_death(runtime, settlement)
     except Exception:
         from .session_state import standard_military_state

@@ -999,7 +999,7 @@ def _trigger_handler(
         # Editing windows deliberately expose the domain capability rather
         # than the predicate's immutable snapshot (notably DamageEditor).
         # Other patterns must deliver the same fact type as their predicate.
-        payload: Any = typed_window(event)
+        payload: Any = typed_window(event, state=runtime.state)
         if payload is None:
             payload = event if pattern is None else pattern.decode(event)
         actor = BoundPlayer(PlayerRef(player), ctx)

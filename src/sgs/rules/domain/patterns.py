@@ -24,7 +24,7 @@ from sgs.engine.events import GameEvent
 from sgs.engine.state import GameState
 
 from .carduse import CARD_USE_OPENED_EVENT, CardUseOpened
-from .damage import Damage, DamageProposal, DamageTiming
+from .damage import Damage, DamageProposal, DamageTiming, live_damage_snapshot
 from .dying import (
     DEATH_AFTER_EVENT,
     DEATH_BEFORE_LEAVE_EVENT,
@@ -141,6 +141,8 @@ class EventPattern[T]:
         if not binding.open:
             return 0
         typed = self.decode(event)
+        if isinstance(typed, (Damage, DamageProposal)):
+            typed = live_damage_snapshot(state, typed)
         owner_view = BoundPlayer(PlayerRef(owner), binding)
         if self._predicate is not None and not bool(self._predicate(owner_view, typed)):
             return 0

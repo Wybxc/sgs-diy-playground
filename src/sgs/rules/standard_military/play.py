@@ -764,7 +764,7 @@ async def _resolve_standard_military_damage(
     async def adjust_amount(damage_ctx: RuleContext, proposal: DamageProposal) -> DamageProposal:
         adjusted = _adjust_damage_amount(
             damage_ctx,
-            source,
+            proposal.source,
             target,
             proposal.amount,
             nature=proposal.nature,
@@ -807,6 +807,7 @@ async def _resolve_standard_military_damage(
             return await apply_armor_stage(damage_ctx, target, timing, slot, proposal)
         if timing is not DamageTiming.CAUSED:
             return proposal
+        source = proposal.source
         slash_effect = _is_slash_effect_damage(
             damage_ctx,
             source=source,

@@ -29,7 +29,6 @@ from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_s0_reference_general_evidence import (
     _book,
     _end_phase_rule_event,
-    _grant,
     _runtime,
     _start_phase_event,
 )
@@ -243,7 +242,7 @@ def _run_scenario(scenario: str) -> LuoyiObservation:
         policy=ScriptedPolicy(policy),
     )
     state = runtime.state
-    _grant(state, P1, LUOYI)
+    grant_instance = runtime.grant_skill(P1, LUOYI)
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, P1, DRAW_PHASE)
     _start_phase_event(runtime, P1, DRAW_PHASE, timing=DRAW_PHASE_BODY_EVENT)
@@ -285,9 +284,8 @@ def _run_scenario(scenario: str) -> LuoyiObservation:
         outcome = drive(runtime, BasicCardRules(runtime).use_slash(P1, ids[1][0], P2))
         damage = _effective_damage(outcome)
     elif scenario == "accepted_revoked_grant_slash":
-        state.players[P1].skills = [
-            grant for grant in state.players[P1].skills if grant.skill != LUOYI
-        ]
+        drive(runtime, runtime.revoke_skill_effect(P1, grant_instance, reason="lose after draw"))
+        assert state.grant_of(P1, grant_instance) is None
         enter_play(runtime, 1, 1)
         outcome = drive(runtime, BasicCardRules(runtime).use_slash(P1, ids[1][0], P2))
         damage = _effective_damage(outcome)

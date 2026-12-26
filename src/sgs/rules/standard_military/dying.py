@@ -53,6 +53,7 @@ from sgs.rules.domain import (
     open_committed_use,
 )
 from sgs.rules.domain.context_profiles import settlement_is_closed
+from sgs.rules.domain.damage import living_damage_source
 from sgs.rules.domain.dying import die
 
 from .identity import (
@@ -132,7 +133,7 @@ async def resolve_basic_dying(
     entered_at = state.players[target].health
     await engine.dispatch(
         DYING_ENTER_EVENT,
-        actor=source,
+        actor=living_damage_source(state, source),
         targets=(target,),
         summary=f"{ctx.player_name(target)} enters dying",
         payload={"target": int(target), "health": entered_at},
@@ -151,7 +152,7 @@ async def resolve_basic_dying(
         await _dispatch_dying_window(
             engine,
             DYING_AFTER_ENTER_EVENT,
-            actor=source,
+            actor=living_damage_source(state, source),
             target=target,
             summary=f"{ctx.player_name(target)} entered dying",
             payload={"target": int(target), "health": state.players[target].health},
@@ -285,7 +286,9 @@ async def resolve_basic_dying(
             continue
         break
     if state.players[target].alive and state.players[target].health <= 0:
-        await _die_with_identity(ctx, target, source)
+        # DyingOutcome tracks the entry source. Attribution of a kill is
+        # determined on actual death, possibly after a nested death.
+        await _die_with_identity(ctx, target, living_damage_source(state, source))
     outcome = DyingOutcome(
         target=target,
         source=source,
@@ -299,7 +302,7 @@ async def resolve_basic_dying(
         await _dispatch_dying_window(
             engine,
             DYING_SETTLED_EVENT,
-            actor=source,
+            actor=living_damage_source(state, source),
             target=target,
             summary=f"{ctx.player_name(target)} dying settlement ended",
             payload={

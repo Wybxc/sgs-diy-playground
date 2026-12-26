@@ -239,7 +239,9 @@ def _nested_follow_up_violations(observation: NestedFollowUpObservation) -> set[
     )
     if observation.targets != (P3, P4, P5):
         violations.add("NE1")
-    if observation.signatures != (expected,) * 3:
+    # P6 is alive when P4's window opens, then dies during it. P5 still
+    # receives the captured follow-up with the same channel but no source.
+    if observation.signatures != (expected, expected, (None, *expected[1:])):
         violations.add("NE2")
     if observation.before_chained != (True, True, False) or observation.after_chained != (
         False,
@@ -639,16 +641,10 @@ def test_counterfactual_chain_mutations_are_rejected_by_same_oracles() -> None:
 
     nested = NestedFollowUpObservation(
         targets=(P3, P4, P5),
-        signatures=(
-            (
-                P6,
-                "fire",
-                CardId(10),
-                SkillId("test.s0-chain/nested-source"),
-                43,
-            ),
-        )
-        * 3,
+        signatures=tuple(
+            (source, "fire", CardId(10), SkillId("test.s0-chain/nested-source"), 43)
+            for source in (P6, P6, None)
+        ),
         before_chained=(True, True, False),
         after_chained=(False, False, False),
         reductions=(1, 1, 1),
@@ -663,6 +659,9 @@ def test_counterfactual_chain_mutations_are_rejected_by_same_oracles() -> None:
     assert "NE1" in _nested_follow_up_violations(replace(nested, targets=(P3, P5)))
     assert "NE2" in _nested_follow_up_violations(
         replace(nested, signatures=((*nested.signatures[0][:-1], 44),) * 3)
+    )
+    assert "NE2" in _nested_follow_up_violations(
+        replace(nested, signatures=nested.signatures[:1] * 3)
     )
     assert "NE3" in _nested_follow_up_violations(replace(nested, before_chained=(True, True, True)))
     assert "NE4" in _nested_follow_up_violations(replace(nested, reductions=(1, 0, 1)))
