@@ -196,6 +196,12 @@ Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀�
 
 资源模型 v3 按当前候选的实体 ID 检查能否组成互不重叠的连续支付。只在本人替自己付、没有其他公开响应路径且能完成组合检查时介入。未知、免费、协助或不透明候选沿用原策略。存在组合时，只在能接续的首选中按原策略计分。没有组合时倾向弃权。已有专属 `ResponseLikelihoodQuery` 判断优先，可读 `response_progress` 识别支付一张就有收益的情形。组合检查不了后续摸牌、装备变动和动态技能等变化，不能保证后续一定合法或获益。规则仍逐次重新询问。以 `PublicResourceModel(plan_consecutive_responses=False)` 单独消融，详见[预定对照](../experiments/plans/consecutive_responses.md)。
 
+### 合法的重复发动
+
+结构化策略 v2 和认知策略 v9 会记住最近一次自己可结束出牌的菜单。在同一份观察、同一组结构化动作下，已经试过的主动技能暂不参加本次排序。技能、授予实例、入口和出牌者一起区分动作。后续选择代价或目标使用的临时句柄不同，不会把同一授权误当成新实例。公开事件、自己可见的手牌、其他角色手牌数、轮次或可选动作等发生变化后重新考虑。重复发动仍由规则提供，重放和其他策略可以选择。
+
+例如[主公无人响应的两次菜单](../experiments/results/trace_cases/declared_targets/README.md#同种子复查)，摘要的 `policy_telemetry.skipped_retries` 保存本次 `decision_id`、当前 `handle` 和上次的 `attempted_at`，可按决定号核对两份完整规则菜单。评分对比只计参与本轮排序的选项。判断仅依赖动作与观察，没有估值贡献时标 `unchanged_play`，不增加认知覆盖。只有隐藏计数变化、改选另一个目标就能生效、或对方可能随机改主意时，这一保守启发式会错过机会。可替换策略，不要把该启发式加到规则前置条件。
+
 ### 给其他角色出牌
 
 资源模型 v4 在 `BeliefStructuredPolicy` 收到可选的 `CommitCardActionView` 时，先区分自己防御和替另一角色打出防御牌。`operation=play`、`purpose=evade/slash_play`、`beneficiary` 指向另一角色才进入这个判断。第三人的手牌、实际身份和后续抽牌都不可见。多种杀同时可选时，认知查询的 `name` 可以为空，不根据菜单顺序或本地化文案猜测。

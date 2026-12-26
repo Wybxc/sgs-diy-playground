@@ -9,10 +9,13 @@ formal-evaluation policy.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field, replace
+
 from sgs.contracts.action import (
     ActionView,
     CommitCardActionView,
     SelectCardActionView,
+    UseActiveActionView,
     UseCardActionView,
 )
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, legal_selection, pick
@@ -105,6 +108,16 @@ def _card_value(name: str) -> int:
     return 45
 
 
+@dataclass(slots=True)
+class _PlayAttempts:
+    """Only visible information from this observer's last open play menu."""
+
+    observation: Observation
+    menu: tuple[ActionView | None, ...]
+    decision_id: int
+    attempts: dict[ActionView, int] = field(default_factory=dict)
+
+
 class StructuredDevelopmentPolicy:
     """A deterministic legal-choice baseline that understands ``ActionView``.
 
@@ -117,12 +130,66 @@ class StructuredDevelopmentPolicy:
     """
 
     policy_id = "structured-development"
-    version = "1"
+    version = "2"
+
+    def __init__(self) -> None:
+        self._play_attempts: _PlayAttempts | None = None
+        self._skipped_retries: tuple[tuple[str, int], ...] = ()
 
     async def decide(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
     ) -> Selection:
-        return self._select(observation, request, choice)
+        return self._decide_current(observation, request, choice)
+
+    def _decide_current(
+        self, observation: Observation, request: DecisionRequest, choice: ChoiceView
+    ) -> Selection:
+        # A legal, unpaid active ability can return to exactly the same menu.
+        # Do not infer who had a response. Only remember what we tried, using
+        # stable actions, never the localized labels or decision-scoped handles.
+        self._skipped_retries = ()
+        if (
+            choice.kind != "options"
+            or choice.opaque_constraints
+            or observation.active_player != observation.observer
+            or not any(
+                opt.action is not None and opt.action.kind == "end_play" for opt in choice.options
+            )
+        ):
+            return self._select(observation, request, choice)
+        menu = tuple(opt.action for opt in choice.options)
+        decision = request.context.decision_id
+        previous = self._play_attempts
+        if (
+            previous is None
+            or decision <= previous.decision_id
+            or previous.observation != observation
+            or previous.menu != menu
+        ):
+            previous = _PlayAttempts(observation, menu, decision)
+            self._play_attempts = previous
+        previous.decision_id = decision
+        self._skipped_retries = tuple(
+            (opt.handle, previous.attempts[opt.action])
+            for opt in choice.options
+            if opt.action is not None and opt.action in previous.attempts
+        )
+        if self._skipped_retries:
+            choice = replace(
+                choice,
+                options=tuple(o for o in choice.options if o.action not in previous.attempts),
+            )
+        selected = self._select(observation, request, choice)
+        for option in choice.options:
+            if option.handle == selected.handle and option.action is not None:
+                action = option.action.typed()
+                if (
+                    isinstance(action, UseActiveActionView)
+                    and action.player == observation.observer
+                ):
+                    previous.attempts[action] = decision
+                break
+        return selected
 
     def _select(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView

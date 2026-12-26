@@ -29,3 +29,9 @@ uv run sgs-dev run --seed 1227905 --seed 1227918 --policy structured \
   --general diy.user_design.cao_cao --general 华佗 --general diy.user_design.dong_zhuo --general 大乔 \
   --trace-dir /tmp/declared-dev --summary /tmp/declared-dev/summary.json
 ```
+
+## 同种子复查
+
+固定 `e253d9b` 的规则、内容、预算与上述 64 个开发种子，只升级策略的无进展重试处理。原本 56 局正常结束的 92,582 条记录、初末状态和终局全部一致。另 8 局也正常结束。各局首次分歧之前逐条相同，首次分歧时仍有相同的完整菜单。按当前句柄回查首次尝试，两次的结构化动作相同。共 10 次跳过已尝试的主动技能，均选择了结束出牌。原本截断的八局不能用作胜率对照。
+
+[1227918 复查轨迹](1227918.after.trace.json.gz) 的 #1389 决定 105，#1390 选目标。#1394 决定 107 的 `d107:r:1` 仍在场，策略选择结束出牌，30 个回合后在 #3302 结束。SHA-256 为 `d32b09852aa423a8b8fc5a467875f431f1be0a3822cb64da065622321c89ee06`，重放一致。此反例已转为独立的[一回合规则与策略集成测试](../../../../tests/test_play_retries.py)。

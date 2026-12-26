@@ -335,7 +335,7 @@ def test_structured_development_run_is_reproducible_and_replayable() -> None:
     assert first.trace.records == second.trace.records
     assert first.trace.final_state == second.trace.final_state
     assert first.trace.outcome is not None and first.trace.outcome["actions_taken"] > 0
-    assert all(version == "structured-development@1" for version in first.trace.policies.values())
+    assert all(version == "structured-development@2" for version in first.trace.policies.values())
     play_decisions = [
         record for record in first.trace.decisions if record.context == PLAY_ACTION_REASON
     ]

@@ -128,6 +128,8 @@ class PolicyDecisionRationale:
     cognition_evidence: tuple[PolicyCognitionEvidence, ...] = ()
     response_gate: PolicyResponseGate | None = None
     unknown_action_kinds: tuple[str, ...] = ()
+    skipped_retries: tuple[tuple[str, int], ...] = ()
+    """Current option handle and earlier selected decision in the same visible position."""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -146,6 +148,10 @@ class PolicyDecisionRationale:
             "cognition_evidence": [item.to_dict() for item in self.cognition_evidence],
             "response_gate": (None if self.response_gate is None else self.response_gate.to_dict()),
             "unknown_action_kinds": list(self.unknown_action_kinds),
+            "skipped_retries": [
+                {"handle": handle, "attempted_at": earlier}
+                for handle, earlier in self.skipped_retries
+            ],
         }
 
 
@@ -223,6 +229,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         survival_retention_weight: float = 30.0,
         resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL,
     ) -> None:
+        super().__init__()
         if bundle is not None and contributions is not None:
             raise ValueError("pass either a strategy bundle or explicit contributions")
         if cognition is not None and contributions is not None:
@@ -257,7 +264,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 scope = item.skill_id if item.skill_id is not None else f"general:{item.general_id}"
                 seed.update(f"{scope}:{item.source}".encode())
             self._version = (
-                f"8@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+                f"9@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -283,7 +290,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                     self._engine = StrategyBundle().cognition_engine()
                     environment = StrategyBundle().fingerprint
             self._version = (
-                f"8@{environment[:16]}+resource:{self._resource_source()}"
+                f"9@{environment[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -703,7 +710,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         self._current_cognition_evidence = {}
         self._current_response_gate = None
         try:
-            selection = self._select(observation, request, choice)
+            selection = self._decide_current(observation, request, choice)
             score_snapshot = self._current_score_snapshot
             cognition_evidence = tuple(self._current_cognition_evidence.values())
             response_gate = self._current_response_gate
@@ -724,7 +731,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         ):
             fallback = "baseline_nullify_decline"
         elif not self._used_sources:
-            fallback = "no_cognitive_contribution"
+            fallback = "unchanged_play" if self._skipped_retries else "no_cognitive_contribution"
         else:
             fallback = None
         self._rationales.append(
@@ -742,6 +749,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 cognition_evidence=cognition_evidence,
                 response_gate=response_gate,
                 unknown_action_kinds=unknown_action_kinds,
+                skipped_retries=self._skipped_retries,
             )
         )
         return selection
