@@ -39,3 +39,9 @@ jobs:
         run: |
           uv run python -m experiments.verify_reference_archive development
           uv run python -m experiments.verify_reference_archive evaluation
+      - name: Check offline trace interpretation, state agreement and browser workflow
+        if: matrix.python-version == '3.12'
+        run: |
+          node --test experiments/test_replay.mjs
+          uv run python -m experiments.verify_replay_states
+          node experiments/verify_replay_browser.mjs

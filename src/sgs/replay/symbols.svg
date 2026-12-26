@@ -1,0 +1,89 @@
+<svg class="symbols" width="0" height="0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="seal" viewBox="0 0 48 48">
+      <path d="M6 2 43 3Q46 3 46 8L45 42Q45 46 40 46H7Q2 46 2 42L3 6Q3 2 6 2" fill="#bf4f38"/>
+      <g fill="none" stroke="#ffe5b9" stroke-width="2.1" stroke-linejoin="round">
+        <path d="M8 8H40V40H8ZM13 13H20L19 24Q19 32 13 35M12 19L16 22 23 35M26 13H35V26H32V17H29V25Q29 31 24 35M32 25V33Q32 36 36 34V31"/>
+      </g>
+    </symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6Q3 4 5 4H9L12 7H19Q21 7 21 9V10M3 19H19Q20 19 21 17L23 11H6Z"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+    <symbol id="fingerprint" viewBox="0 0 24 24"><path d="M19 20H6Q4 20 4 18V5Q4 3 6 3H17Q19 3 19 5ZM8 8H15M8 12H15M8 16H12"/></symbol>
+    <symbol id="help-symbol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17v.1"/></symbol>
+    <symbol id="hand" viewBox="0 0 24 24"><path d="M5 18 2 6 7 5M11 19 7 4 15 2 16 5M10 19 14 6 22 8 18 21Z"/></symbol>
+    <symbol id="deck" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5Zm1 4 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="link-symbol" viewBox="0 0 24 24"><path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3M8 16l8-8"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="play-symbol" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6ZM15 4h4v16h-4Z" fill="currentColor"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M5 5v14l11-7ZM19 5v14" fill="currentColor"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M19 5v14L8 12ZM5 5v14" fill="currentColor"/></symbol>
+    <symbol id="jump-forward" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7M12 5l7 7-7 7"/></symbol>
+    <symbol id="jump-back" viewBox="0 0 24 24"><path d="m20 5-7 7 7 7M12 5l-7 7 7 7"/></symbol>
+    <symbol id="flame" viewBox="0 0 64 72">
+      <path fill="currentColor" d="M13 35Q9 50 20 52Q12 40 24 28Q36 15 28 1Q51 15 45 34Q52 31 52 21C67 43 57 64 37 69Q46 58 38 45Q36 54 31 53Q35 40 27 35Q28 40 22 49Q16 60 29 70Q5 65 6 47Z"/>
+      <path fill="currentColor" d="M12 27Q20 21 18 14Q24 18 21 23T12 27M47 16Q49 10 41 5Q47 5 50 11L50 16Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 64 72">
+      <path fill="currentColor" d="M9 58 18 48 15 45 10 42 13 36 24 42 49 9 62 1 57 17 30 48 39 58 32 60 28 54 24 53 15 63 13 69 5 64Z"/>
+      <path d="M27 44 58 7M11 61 21 50" fill="none" stroke="var(--card-paper)" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="leaf" viewBox="0 0 64 72">
+      <g stroke="currentColor" fill="currentColor">
+        <path d="M31 60Q46 32 37 6Q34 30 22 39Q14 52 31 60M24 63Q11 58 8 44Q4 35 6 24L18 38Q17 58 24 63M37 60Q48 48 48 31L59 18Q62 48 37 60M9 57Q23 72 54 59Q38 73 23 69Q13 67 9 57"/>
+        <path d="M2 5 55 69M12 70Q38 58 53 5" stroke-width="1.5" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="scroll" viewBox="0 0 64 72">
+      <path d="M8 15Q11 7 16 13L54 5Q60 10 54 14L53 48Q62 54 54 59L16 67Q9 66 10 59L14 53V20Q7 20 8 15" fill="currentColor"/>
+      <path d="M14 18 55 10M16 59 56 52M24 24V48M33 21V40M42 21V35M42 38V44M17 52V26" stroke="var(--card-paper)" stroke-width="2" fill="none"/>
+    </symbol>
+    <symbol id="guard" viewBox="0 0 64 72">
+      <path d="M6 13 32 2 59 13Q58 56 32 69Q7 55 6 13" fill="currentColor"/>
+      <path d="M12 17 32 9 53 17Q49 51 32 61Q14 49 12 17M32 10V60M13 18 51 18M14 25 50 25M19 35 32 46 46 35" fill="none" stroke="var(--card-paper)" stroke-width="2"/>
+    </symbol>
+    <symbol id="fan" viewBox="0 0 64 72">
+      <path d="M32 62 1 27Q31-13 63 27Z" fill="currentColor"/>
+      <path d="M32 62 12 17M32 62 24 10M32 62 40 10M32 62 52 17M8 35Q30 6 56 35" fill="none" stroke="var(--card-paper)" stroke-width="1.7"/>
+      <circle cx="32" cy="63" r="4" fill="currentColor"/>
+    </symbol>
+
+    <!-- Ink landscape and the table's engraved circular inlay. -->
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#91bba0" stop-opacity=".55"/><stop offset="1" stop-color="#2f745d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hills" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#092c2b"/><stop offset=".93" stop-color="#162e2a" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="wave" width="66" height="26" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#d7be83" stroke-width="1">
+        <path d="M0 13Q16-8 33 13T66 13M0 18Q16-3 33 18T66 18M0 23Q16 2 33 23T66 23"/>
+      </g>
+    </pattern>
+    <path id="cloud" d="M0 0H118Q146-1 144-18C144-33 120-33 117-20C115-11 127-10 127-17M-28 7H146C183 7 184-40 150-46Q120-51 104-29L61-29C37-30 39-12 52-12Q65-13 59-21M112-47H86M163-16H246M135 16H215"/>
+    <symbol id="mountains" viewBox="0 0 1040 680">
+      <g opacity=".34">
+        <path fill="url(#mist)" d="M-80 318 30 209 75 240 81 228 134 263 189 215 205 227 268 157 286 206 316 196 359 248 380 235 427 276 517 155 603 255 672 228 697 259 747 194 755 217 808 158 817 170 833 149 873 226 904 222 957 265 1048 200 1112 283V451H-60Z"/>
+        <path fill="url(#hills)" d="M-10 351 71 311 98 343 222 262 273 318 308 283 352 338 407 314 495 380 533 352 561 381 620 312 667 354 777 236 853 321 911 271 953 328 1070 218V498H-30Z"/>
+        <path fill="url(#mist)" d="M-10 493 97 401 151 441 202 424 226 440 271 392 294 408 354 367 434 456 544 409 636 460 682 444 731 388 743 404 759 374 829 432 893 356 997 458 1067 433V581H-10Z"/>
+        <path fill="url(#hills)" d="M-10 439 37 413 86 450 160 396 186 417 219 412 287 482 321 463 370 516 446 485 550 534 634 484 714 519 805 422 825 445 859 405 909 464 980 398 1050 409V603H-20Z"/>
+      </g>
+      <g stroke="#dac48f" opacity=".21" stroke-width="1.6" fill="none">
+        <use href="#cloud" transform="translate(144 212) scale(.82)"/>
+        <use href="#cloud" transform="translate(719 510) scale(.76)"/>
+        <use href="#cloud" transform="translate(945 163) scale(-.58 .58)"/>
+        <use href="#cloud" transform="translate(302 495) scale(-.52 .52)"/>
+        <path d="M671 247q7-4 11 2q6-11 15-9M696 218q5-3 9 3q5-8 15-5M659 226q4-2 6 1l9-5"/>
+      </g>
+      <g fill="none" stroke="#e2c183" opacity=".12" transform="translate(520 341)">
+        <circle r="225"/><circle r="216" stroke-dasharray="1 5" stroke-width="5"/>
+        <circle r="202"/><circle r="196"/>
+        <path d="M-220 0 0-220 220 0 0 220Z" stroke-width="1.5"/>
+        <path d="M-266 0-260-5-254 0-260 5ZM254 0 260-5 266 0 260 5Z"/>
+      </g>
+      <path fill="url(#wave)" opacity=".052" d="M0 511 Q196 493 298 540 T606 540 T1040 509V680H0Z"/>
+    </symbol>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".63" numOctaves="3" stitchTiles="stitch"/></filter>
+  </defs>
+</svg>

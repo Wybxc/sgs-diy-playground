@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>观弈 · 八人对局回放</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<!-- SYMBOLS -->
+<div id="app">
+  <header class="mast">
+    <div class="wordmark">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#seal"/></svg>
+      <h1>观弈</h1><b>对局回放</b>
+    </div>
+    <button id="source" class="file-id" title="查看版本、原始摘要与校验状态" disabled>
+      <svg class="ico"><use href="#fingerprint"/></svg><span id="file-title">本地轨迹</span>
+      <svg class="ico"><use href="#down"/></svg>
+    </button>
+    <div class="actions">
+      <button id="privacy" class="quiet" aria-label="全知分析与隐私范围"><svg class="ico"><use href="#eye"/></svg><span>全知<span>视角</span></span></button>
+      <button id="help" title="操作说明与快捷键" aria-label="操作说明与快捷键"><svg class="ico"><use href="#help-symbol"/></svg></button>
+      <button id="open" class="accent"><svg class="ico"><use href="#folder"/></svg>打开轨迹</button>
+      <input hidden id="files" type="file" multiple accept=".json,.gz,application/json,application/gzip">
+    </div>
+  </header>
+  <main id="desk" hidden>
+    <section id="stage" aria-label="牌桌">
+      <div class="phasebar">
+        <div><span id="round"></span><select id="turn" aria-label="跳转回合"></select></div>
+        <ol id="phases" aria-label="回合阶段"></ol>
+        <button id="piles" title="牌堆、弃牌与处理区"></button>
+      </div>
+      <div class="tabletop" id="table">
+        <svg class="terrain" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1040 680" aria-hidden="true"><use href="#mountains"/></svg>
+        <div class="inlay"></div>
+        <svg class="routes" id="routes" aria-hidden="true"></svg>
+        <div id="seats"></div>
+        <article id="center" aria-label="结算区"></article>
+      </div>
+      <div id="status" role="status"></div>
+      <footer class="controls">
+        <div class="scrubber">
+          <div id="ticks" aria-hidden="true"></div>
+          <input type="range" id="timeline" aria-label="原始记录进度" min="0" value="0" step="1">
+        </div>
+        <div class="control-row">
+          <div class="navigation">
+            <button id="prev-turn" title="上一回合" aria-label="上一回合"><svg class="ico"><use href="#jump-back"/></svg></button>
+            <button id="prev" title="上一条原始记录（←）" aria-label="上一条记录"><svg class="ico"><use href="#back"/></svg></button>
+            <button id="play" title="播放或暂停（空格）" aria-label="播放"><svg class="ico"><use href="#play-symbol"/></svg></button>
+            <button id="next" title="下一条原始记录（→）" aria-label="下一条记录"><svg class="ico"><use href="#forward"/></svg></button>
+            <button id="next-turn" title="下一回合" aria-label="下一回合"><svg class="ico"><use href="#jump-forward"/></svg></button>
+          </div>
+          <select id="speed" aria-label="播放倍速">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+            <option value="4">4×</option><option value="8">8×</option><option value="16">16×</option>
+          </select>
+          <select id="pace" aria-label="播放范围" title="播放范围">
+            <option value="scene">牌局节奏</option><option value="all">逐条播放</option><option value="filter">仅筛选结果</option>
+          </select>
+          <form id="seek"><label>#<input id="number" type="text" inputmode="numeric" aria-label="记录序号" autocomplete="off"></label><span id="total"></span></form>
+          <button id="link" title="复制带原始摘要的定位链接" aria-label="复制定位链接"><svg class="ico"><use href="#link-symbol"/></svg></button>
+        </div>
+      </footer>
+    </section>
+    <aside id="research" aria-label="诊断面板">
+      <nav id="tabs" aria-label="切换诊断面板">
+        <button data-tab="log" aria-pressed="true">记录</button><button data-tab="detail">结算</button>
+        <button data-tab="player">角色</button><button data-tab="report">诊断</button>
+      </nav>
+      <div id="log">
+        <div class="finder">
+          <label class="search"><svg class="ico"><use href="#search"/></svg>
+            <input id="query" type="search" placeholder="技能、牌名、角色或 #序号" aria-label="搜索记录" autocomplete="off">
+          </label>
+          <select id="person" aria-label="按涉及角色筛选"></select>
+        </div>
+        <div class="filters" id="filters">
+          <button data-filter="scene">牌局</button><button data-filter="skill">技能</button><button data-filter="decision">决策</button>
+          <button data-filter="key">转折</button><button data-filter="all">全部</button>
+        </div>
+        <div class="hits">
+          <span id="match-count"></span>
+          <button id="prev-hit" title="上一匹配项" aria-label="上一匹配项">↑</button>
+          <button id="next-hit" title="下一匹配项" aria-label="下一匹配项">↓</button>
+          <button id="follow" title="回到当前记录">跟随当前</button>
+        </div>
+        <div id="log-scroll" tabindex="0" aria-label="匹配的记录列表"><div id="log-rows"></div></div>
+      </div>
+      <div id="inspect" tabindex="0" hidden></div>
+    </aside>
+  </main>
+  <main id="empty">
+    <svg class="terrain" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1040 680"><use href="#mountains"/></svg>
+    <div>
+      <svg class="splash-logo" viewBox="0 0 48 48"><use href="#seal"/></svg>
+      <h2>打开一局，追踪每次选择</h2>
+      <p>将语义轨迹拖到这里，或选择本地 JSON / JSON.GZ 文件。</p>
+      <button class="accent" id="pick">选择轨迹</button>
+      <p class="notice">仅在本机读取 · 全知分析含隐藏信息 · 不运行规则或策略</p>
+    </div>
+  </main>
+</div>
+<div id="drop" hidden>松开以读取轨迹与配套文件</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"><form method="dialog"><h2 id="modal-title"></h2><button aria-label="关闭">×</button></form><div id="modal-content"></div></dialog>
+<script id="archive" type="application/json">{"files":[]}</script>
+<script type="module">
+// MODULES
+</script>
+</body>
+</html>

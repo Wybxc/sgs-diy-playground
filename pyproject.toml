@@ -15,6 +15,7 @@ dev = [
 ]
 
 [project.scripts]
+sgs-replay = "sgs.replay.cli:main"
 sgs-demo = "sgs.simulation.demo:main"
 sgs-dev = "sgs.simulation.development_cli:main"
 sgs-study = "sgs.experiment.reference_cli:main"
