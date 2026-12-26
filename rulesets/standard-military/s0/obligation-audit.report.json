@@ -10736,7 +10736,7 @@
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893"
+            "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e"
           },
           "test_sources": {
             "tests/test_phase_skip_actions.py": "cfaf53419c6b0d986ec9a29347b9091004648123addda323208a584cb0826087",
@@ -11004,7 +11004,7 @@
             "generals/zhou_yu.py": "de428b0df522ae0f522a7229ae69ec67e9798c3483dba09817d18c32430729f4",
             "src/sgs/rules/domain/ruleeffects.py": "6fcba7a654ac63c7f8ea34654f0fa2002973b914f1f6c06f255add24c192a5ba",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
-            "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893",
+            "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
@@ -12441,7 +12441,7 @@
             "generals/diao_chan.py": "9c4a96a21790cc1b67a599e43223eb6c316eb5994a44e68d4e48e39a8a1c1160",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
-            "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893"
+            "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e"
           },
           "test_sources": {
             "tests/test_s0_reference_existing_skill_evidence.py": "b9ad26ccc115485385d7bb9a509abe27aecc2567ddcfaafab4c8cdb44153fa1e",
@@ -12870,7 +12870,7 @@
           "production_sources": {
             "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
             "src/sgs/rules/standard_military/identity.py": "39de9c3a460e442b97d4d5c78a6c71a3f991f3350b5bc14f91ea2fcdc6bf5627",
-            "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893"
+            "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e"
           },
           "test_sources": {
             "tests/test_identity.py": "3700724b3e0b83e47de3bc9080e032e628c99babf449991516e769772f5aa567",
@@ -12991,7 +12991,7 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/ruleeffects.py": "6fcba7a654ac63c7f8ea34654f0fa2002973b914f1f6c06f255add24c192a5ba",
-            "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893",
+            "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
           },
           "test_sources": {
@@ -15058,7 +15058,7 @@
             "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
             "src/sgs/rules/sdk/types.py": "27722e00ffd7977bc5998a6817570c80b3cf4dcc3c741e663bc9f1504e075997",
-            "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893"
+            "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e"
           },
           "test_sources": {
             "tests/test_phase_usage_limits.py": "c02e4f9b506a56a8e4c5e015a1501abd79da6130990f64860f2c21914f145514",

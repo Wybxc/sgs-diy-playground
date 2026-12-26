@@ -27,6 +27,7 @@ from typing import Literal
 from sgs.contracts.choice import Options
 from sgs.contracts.ids import PlayerId
 from sgs.engine.runtime import GameRuntime
+from sgs.engine.scheduler import ScheduledPhase
 from sgs.rules.domain import RuleEffectEvent, RuleViolation
 from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.domain.patterns import (
@@ -204,6 +205,28 @@ async def run_game(
             RuleEffectEvent(TURN_END_EVENT, subject=player)
         )
 
+    async def close_phase(player: PlayerId) -> None:
+        # Expiry is a scope boundary. Departure finishes the pending window
+        # without opening an otherwise omitted phase.end trigger window.
+        await wrap_runtime_context(runtime).signal_rule_event(
+            RuleEffectEvent(PHASE_END_EVENT, subject=player)
+        )
+
+    async def finish_if_departed(job: ScheduledPhase, *, in_phase: bool = False) -> bool:
+        member = state.players.get(job.player)
+        if member is not None and member.alive and member.health > 0:
+            return False
+        if in_phase:
+            await close_phase(job.player)
+        await finish_turn(
+            turn_id=job.turn_id,
+            player=job.player,
+            round_number=job.round_number,
+            phase=job.phase,
+            early=True,
+        )
+        return True
+
     while True:
         alive = alive_players()
         victory = identity_victory(runtime)
@@ -344,14 +367,7 @@ async def run_game(
                         alive_players(),
                         victory,
                     )
-                if not (state.players[job.player].alive and state.players[job.player].health > 0):
-                    await finish_turn(
-                        turn_id=job.turn_id,
-                        player=job.player,
-                        round_number=job.round_number,
-                        phase=job.phase,
-                        early=True,
-                    )
+                if await finish_if_departed(job):
                     turn_aborted = True
                     break
             if turn_aborted:
@@ -377,14 +393,7 @@ async def run_game(
                 alive_players(),
                 victory,
             )
-        if not (state.players[job.player].alive and state.players[job.player].health > 0):
-            await finish_turn(
-                turn_id=job.turn_id,
-                player=job.player,
-                round_number=job.round_number,
-                phase=job.phase,
-                early=True,
-            )
+        if await finish_if_departed(job):
             continue
         if scheduler.current is None:
             skipped = scheduler.skipped[-1] if scheduler.skipped else None
@@ -415,6 +424,8 @@ async def run_game(
                     alive_players(),
                     victory,
                 )
+            if await finish_if_departed(job):
+                continue
             if not scheduler.has_pending_phase_for_turn(job.turn_id):
                 await finish_turn(
                     turn_id=job.turn_id,
@@ -444,14 +455,7 @@ async def run_game(
                     alive_players(),
                     victory,
                 )
-            if not (state.players[job.player].alive and state.players[job.player].health > 0):
-                await finish_turn(
-                    turn_id=job.turn_id,
-                    player=job.player,
-                    round_number=job.round_number,
-                    phase=job.phase,
-                    early=True,
-                )
+            if await finish_if_departed(job, in_phase=True):
                 continue
             if job.phase == DRAW_PHASE:
                 await _dispatch_observed_window(
@@ -472,14 +476,7 @@ async def run_game(
                         alive_players(),
                         victory,
                     )
-                if not (state.players[job.player].alive and state.players[job.player].health > 0):
-                    await finish_turn(
-                        turn_id=job.turn_id,
-                        player=job.player,
-                        round_number=job.round_number,
-                        phase=job.phase,
-                        early=True,
-                    )
+                if await finish_if_departed(job, in_phase=True):
                     continue
                 await _dispatch_observed_window(
                     runtime,
@@ -499,14 +496,7 @@ async def run_game(
                         alive_players(),
                         victory,
                     )
-                if not (state.players[job.player].alive and state.players[job.player].health > 0):
-                    await finish_turn(
-                        turn_id=job.turn_id,
-                        player=job.player,
-                        round_number=job.round_number,
-                        phase=job.phase,
-                        early=True,
-                    )
+                if await finish_if_departed(job, in_phase=True):
                     continue
             if job.phase == PREPARE_PHASE:
                 await rules.resolve_prepare_phase(job.player)
@@ -579,14 +569,7 @@ async def run_game(
                     alive_players(),
                     victory,
                 )
-            if not (state.players[job.player].alive and state.players[job.player].health > 0):
-                await finish_turn(
-                    turn_id=job.turn_id,
-                    player=job.player,
-                    round_number=job.round_number,
-                    phase=job.phase,
-                    early=True,
-                )
+            if await finish_if_departed(job, in_phase=True):
                 continue
             await runtime.dispatch(
                 PHASE_END_EVENT,
@@ -595,19 +578,10 @@ async def run_game(
                 summary=f"{state.players[job.player].name} finishes {job.phase} phase",
                 payload=dict(payload),
             )
-            await wrap_runtime_context(runtime).signal_rule_event(
-                RuleEffectEvent(PHASE_END_EVENT, subject=job.player)
-            )
-            member = state.players.get(job.player)
-            if member is None or not member.alive or member.health <= 0:
-                await finish_turn(
-                    turn_id=job.turn_id,
-                    player=job.player,
-                    round_number=job.round_number,
-                    phase=job.phase,
-                    early=True,
-                )
-            elif not scheduler.has_pending_phase_for_turn(job.turn_id):
+            await close_phase(job.player)
+            if await finish_if_departed(job):
+                continue
+            if not scheduler.has_pending_phase_for_turn(job.turn_id):
                 await finish_turn(
                     turn_id=job.turn_id,
                     player=job.player,
