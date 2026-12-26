@@ -467,13 +467,13 @@ def test_mount_normalization_matches_static_directions_and_keeps_distance_runtim
     assert any("驚帆" in note for note in doc["pending"])
 
 
-def test_wooden_ox_normalization_is_an_unimplemented_multi_ability_synopsis() -> None:
+def test_wooden_ox_normalization_separates_storage_permission_and_loss() -> None:
     doc = json.loads(
         (MANIFEST.with_name("treasure-effects.target.json")).read_text(encoding="utf-8")
     )
     assert (
         doc["schema"] == "sgs.s0.target-card-effects/1"
-        and doc["status"] == "normalized-pending-cross-review"
+        and doc["status"] == "reconciled-historical-target"
         and doc["baseline"] == "bahamut-2018.3-16"
     )
     assert len(doc["entries"]) == 1
@@ -488,7 +488,7 @@ def test_wooden_ox_normalization_is_an_unimplemented_multi_ability_synopsis() ->
     assert active["kind"] == "active" and active["frequency"] == "once_per_play_phase"
     assert [step["optional"] for step in active["steps"]] == [True, True]
     assert "warehouse" in active["steps"][0]["to"] and active["visibility"] == {
-        "辎": "visible_to_owner"
+        "辎": "only_current_equipped_holder"
     }
     permission = abilities[2]
     assert permission["kind"] == "continuous_permission"
@@ -505,10 +505,25 @@ def test_wooden_ox_normalization_is_an_unimplemented_multi_ability_synopsis() ->
     assert delayed["before_loss"]["effect"] == {"grant_to_owner": {"marker": "覆", "count": 1}}
     assert (
         "discard_pile"
-        in delayed["after_loss"]["effect"]["move_all_辎_associated_with_this_owner_to"]
+        in delayed["after_loss"]["effect"]["move_remaining_contents_of_departed_card_to"]
     )
     assert "death process" in delayed["death_note"]
-    assert active["pending"] and permission["pending"] and delayed["pending"]
-    assert any("仓廪/府库" in note for note in doc["pending"])
-    assert any("scope conflict" in note for note in doc["pending"])
-    assert any("No coverage credit" in note for note in doc["pending"])
+    assert active["scope"] == "per_equipment_entry_and_concrete_phase"
+    assert active["steps"][0]["ownership"] == "actual_hand_only"
+    assert active["steps"][1]["requires"] == [
+        "first_step_committed",
+        "same_equipment_entry_still_present",
+        "other_living_actor_with_empty_treasure_slot",
+    ]
+    assert permission["access"] == {
+        "zones": ["warehouse"],
+        "extend": ["physical_use", "physical_play", "fixed_size_use_or_play_materials"],
+        "exclude": ["all_hand", "recast", "discard_cost", "ownership", "hand_count"],
+        "temporary_absence": "no_holder_no_access",
+    }
+    assert delayed["preserve_storage"] == ["direct_equipment_transfer", "exchange_via_processing"]
+    assert (
+        delayed["marker"]
+        == "gain_once_per_qualifying_loss_keep_until_explicit_removal_or_departure"
+    )
+    assert doc["audit"] == "obligation-audit.json#card-rule:木牛流马"

@@ -1,8 +1,8 @@
 {
   "schema": "sgs.s0.target-card-effects/1",
-  "status": "normalized-pending-cross-review",
+  "status": "reconciled-historical-target",
   "baseline": "bahamut-2018.3-16",
-  "scope": "历史身份列表额外收入的「木牛流马」的规范化条款提纲；不是完整可执行规格，不宣称通用性、官方适用性或实现覆盖。",
+  "scope": "仅适用于此历史身份表的 hist-i001。按行动、权限与失去窗口分解的目标规范，是否准入另见范围与覆盖台账。",
   "sources": [
     {
       "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123",
@@ -16,8 +16,38 @@
     },
     {
       "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=110",
-      "section": "#距離／前言关于仓廪与府库的文字（仅作术语线索）",
+      "section": "区域、仓廪中牌的称谓与技能授予",
       "accessed": "2026-12-17"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=113",
+      "section": "消耗",
+      "accessed": "2026-12-27"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=114",
+      "section": "交换、置入、操作范围和标记",
+      "accessed": "2026-12-27"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=115",
+      "section": "行动时点",
+      "accessed": "2026-12-27"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=117",
+      "section": "移动和时序",
+      "accessed": "2026-12-27"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=118",
+      "section": "离场和终局",
+      "accessed": "2026-12-27"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=120",
+      "section": "操作权与所有权",
+      "accessed": "2026-12-27"
     }
   ],
   "entries": [
@@ -29,7 +59,7 @@
         "界限突破",
         "国-势备"
       ],
-      "applicability": "included_once_as_diamond_5_in_sn129_identity_structure_but_printed_labels_fit_is_pending",
+      "applicability": "included_once_as_diamond_5_in_sn129_identity_list_using_sn123_same_revision",
       "skill_kind": "mixed_active_permission_and_delayed_effect",
       "abilities": [
         {
@@ -42,22 +72,27 @@
               "optional": true,
               "action": "place_one_hand_card",
               "to": "warehouse_仓廪",
-              "card_label": "辎"
+              "card_label": "辎",
+              "ownership": "actual_hand_only",
+              "commit": "together_with_equipment_usage_charge"
             },
             {
               "optional": true,
               "action": "move_this_equipped_card",
               "from": "owner_equipment_zone",
-              "to": "another_players_equipment_zone"
+              "to": "another_players_equipment_zone",
+              "requires": [
+                "first_step_committed",
+                "same_equipment_entry_still_present",
+                "other_living_actor_with_empty_treasure_slot"
+              ]
             }
           ],
           "visibility": {
-            "辎": "visible_to_owner"
+            "辎": "only_current_equipped_holder"
           },
-          "pending": [
-            "Whether the second optional move may be performed independently and its exact nesting/frequency scope",
-            "Warehouse zone state, legality when destination already has a treasure/equipment, movement-corridor rules and marker lifetime"
-          ]
+          "scope": "per_equipment_entry_and_concrete_phase",
+          "window": "play_phase_idle_point"
         },
         {
           "id": 2,
@@ -71,16 +106,30 @@
             {
               "actor": "owner",
               "conditions": [
-                "using_this_skill",
-                "this_wooden_ox_is_operable"
+                "using_stored_material",
+                "treasure_satisfies_other_material_rules"
               ],
               "effect": "may_operate_this_equipped_wooden_ox_while_using_this_skill"
             }
           ],
-          "pending": [
-            "Exact boundaries of 「用到此技能」 and 「能操作」; sn123 gives 神赵云龙魂 as an illustration, not an exhaustive executable rule",
-            "How virtual-card providers select warehouse cards or equipped treasure alongside hand cards"
-          ]
+          "access": {
+            "zones": [
+              "warehouse"
+            ],
+            "extend": [
+              "physical_use",
+              "physical_play",
+              "fixed_size_use_or_play_materials"
+            ],
+            "exclude": [
+              "all_hand",
+              "recast",
+              "discard_cost",
+              "ownership",
+              "hand_count"
+            ],
+            "temporary_absence": "no_holder_no_access"
+          }
         },
         {
           "id": 3,
@@ -101,12 +150,14 @@
           "after_loss": {
             "timing": "after_losing_this_equipped_card_1",
             "effect": {
-              "move_all_辎_associated_with_this_owner_to": "discard_pile"
+              "move_remaining_contents_of_departed_card_to": "discard_pile"
             }
           },
           "death_note": "sn123 states this delayed effect can be executed during the owner's death process.",
-          "pending": [
-            "Marker 覆 is gained to create an immediate effect followed by delayed handling per note68; engine support, exact owner when the card changes hands, destination qualification for death/discard and timing relative to other loss triggers remain unresolved"
+          "marker": "gain_once_per_qualifying_loss_keep_until_explicit_removal_or_departure",
+          "preserve_storage": [
+            "direct_equipment_transfer",
+            "exchange_via_processing"
           ]
         }
       ],
@@ -115,10 +166,5 @@
       ]
     }
   ],
-  "pending": [
-    "Normalized synopsis only: 仓廪/府库, 辎/覆 markers, delayed triggers and permissions have no implementation or frozen timing in this repository.",
-    "sn123 prints this card under 界限突破/国-势备 while sn129 lists it once in the identity structure; scope conflict remains visible and is not silently erased.",
-    "Examples and footnotes in the historical compilation are notes rather than independently verified official rulings.",
-    "No coverage credit; coverage stays 0/130."
-  ]
+  "audit": "obligation-audit.json#card-rule:木牛流马"
 }

@@ -1,14 +1,10 @@
 """Equipment capability hooks and the production equipment-loss timing.
 
-Equipment behaviors are registered per printed equipment name. The runtime
-side dispatches through typed hooks instead of asking card rules to inspect
-equipment-specific booleans: loss recovery runs when a physical equipment card
-leaves its owner's equipment zone via ``ClosedPlayRules._move_cards``, while
-``resolve_slash_invalidation``, ``resolve_area_trick_invalidation``,
-``resolve_incoming_damage`` and ``equipment_response_offers`` apply the
-registered armor capabilities during card settlement. Basic rules and the
-damage resolver therefore do not contain per-armor branches; adding an armor
-with one of these hook behaviors only needs a registry entry.
+A validated departure captures active loss capabilities while the card is
+still equipped. Storage disposal runs before ordinary loss listeners and
+recovery runs afterwards. Both typed and generic movements use the same
+declaration. Incoming damage, invalidation and equipment responses share the
+equipment registry but run at their own rule windows.
 
 This remains a narrow production capability slice, not a unified
 skill/equipment grant model. Weapons, mounts and general skills are still
@@ -83,6 +79,8 @@ class EquipmentLossCapability(Protocol):
     @property
     def category(self) -> CapabilityCategory: ...
 
+    def schedules_loss(self, move: CardMove, *, alive: bool) -> bool: ...
+
     async def on_lost(
         self, ctx: RuleContext, owner: PlayerId, card: CardId
     ) -> RecoveryOutcome | None: ...
@@ -149,6 +147,9 @@ class RecoverOnLossCapability(EquipmentCapability):
 
     mark: ClassVar[LossMark] = LossMark("standard_military.equipment/白银狮子", "憩", 2)
     amount: int = 1
+
+    def schedules_loss(self, move: CardMove, *, alive: bool) -> bool:
+        return alive
 
     async def on_lost(
         self, ctx: RuleContext, owner: PlayerId, card: CardId
@@ -294,12 +295,37 @@ class VineArmorCapability(EquipmentCapability):
         return 1 if nature is DamageNature.FIRE else 0
 
 
+WOODEN_OX = "木牛流马"
+
+
+@dataclass(frozen=True, slots=True)
+class DiscardStorageOnLoss(EquipmentCapability):
+    """A transfer or exchange preserves the contents. Death does not."""
+
+    category: ClassVar[CapabilityCategory] = CapabilityCategory.TREASURE
+    mark: ClassVar[LossMark] = LossMark("standard_military.equipment/木牛流马", "覆", 1)
+
+    def schedules_loss(self, move: CardMove, *, alive: bool) -> bool:
+        return not move.exchange and move.to_zone.kind is not ZoneKind.EQUIPMENT
+
+    async def on_lost(self, ctx: RuleContext, owner: PlayerId, card: CardId) -> None:
+        remaining = ctx._engine.state.stored_under(card)
+        if remaining:
+            await ctx._engine.move_cards(
+                remaining,
+                ZoneRef(ZoneKind.DISCARD),
+                reason=f"standard_military.capability/{self.name} lost",
+                actor=owner,
+            )
+
+
 EQUIPMENT_CAPABILITIES: Mapping[str, tuple[EquipmentCapability, ...]] = MappingProxyType(
     {
         "八卦阵": (BaguaCapability("八卦阵"),),
         "仁王盾": (RenwangShieldCapability("仁王盾"),),
         "藤甲": (VineArmorCapability("藤甲"),),
         "白银狮子": (CappedRecoverOnLossCapability("白银狮子", 1),),
+        WOODEN_OX: (DiscardStorageOnLoss(WOODEN_OX),),
     }
 )
 
@@ -308,10 +334,13 @@ EQUIPMENT_LOSS_CAPABILITIES: Mapping[str, tuple[EquipmentLossCapability, ...]] =
         name: tuple(
             capability
             for capability in capabilities
-            if isinstance(capability, RecoverOnLossCapability)
+            if isinstance(capability, (RecoverOnLossCapability, DiscardStorageOnLoss))
         )
         for name, capabilities in EQUIPMENT_CAPABILITIES.items()
-        if any(isinstance(capability, RecoverOnLossCapability) for capability in capabilities)
+        if any(
+            isinstance(capability, (RecoverOnLossCapability, DiscardStorageOnLoss))
+            for capability in capabilities
+        )
     }
 )
 
@@ -387,12 +416,13 @@ def declare_equipment_loss(ctx: RuleContext, move: CardMove) -> tuple[LossMark, 
     return tuple(
         capability.mark
         for capability in equipment_loss_capabilities(state.cards[move.card].name)
-        if state.players[owner].alive and not ctx.capability_disabled(owner, capability.category)
+        if capability.schedules_loss(move, alive=state.players[owner].alive)
+        and not ctx.capability_disabled(owner, capability.category)
     )
 
 
 async def resolve_equipment_loss(
-    ctx: RuleContext, moves: tuple[CardMove, ...]
+    ctx: RuleContext, moves: tuple[CardMove, ...], *, order: int = 2
 ) -> tuple[RecoveryOutcome, ...]:
     """Resolve only operations actually scheduled by these departures."""
 
@@ -403,7 +433,7 @@ async def resolve_equipment_loss(
         if owner is None or not move.loss_marks:
             continue
         for capability in equipment_loss_capabilities(state.cards[move.card].name):
-            if capability.mark not in move.loss_marks:
+            if capability.mark.order != order or capability.mark not in move.loss_marks:
                 continue
             outcome = await capability.on_lost(ctx, owner, move.card)
             if outcome is not None:
@@ -580,6 +610,7 @@ __all__ = [
     "QINGGANG_END_TIMINGS",
     "SLASH_EVADED",
     "SLASH_TARGET_EFFECT_SETTLED",
+    "WOODEN_OX",
     "BaguaCapability",
     "BaguaResponseOffer",
     "CappedRecoverOnLossCapability",

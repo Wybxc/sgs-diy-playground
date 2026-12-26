@@ -6,7 +6,7 @@ from typing import Literal
 from .cards import CardKind
 from .ids import CardId, PlayerId
 
-OBSERVATION_SCHEMA_VERSION = "sgs.observation/3"
+OBSERVATION_SCHEMA_VERSION = "sgs.observation/4"
 
 
 @dataclass(frozen=True)
@@ -39,6 +39,15 @@ class GeneralCardView:
     card: VisibleCard | None
 
 
+@dataclass(frozen=True, slots=True)
+class StorageView:
+    """One public container. Contents are visible to the authorized observer only."""
+
+    container: CardId
+    count: int
+    cards: tuple[VisibleCard, ...] | None
+
+
 @dataclass(frozen=True)
 class PlayerView:
     id: PlayerId
@@ -66,6 +75,7 @@ class PlayerView:
     """
     on_general: tuple[GeneralCardView, ...] = ()
     beside_general: tuple[GeneralCardView, ...] = ()
+    storage: tuple[StorageView, ...] = ()
 
 
 @dataclass(frozen=True)

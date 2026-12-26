@@ -40,10 +40,13 @@ def _armor_runtime(name: str) -> tuple[GameRuntime, CardId]:
 
 
 def test_every_production_armor_has_registered_capabilities_with_unique_names() -> None:
-    assert set(EQUIPMENT_CAPABILITIES) == {"八卦阵", "仁王盾", "藤甲", "白银狮子"}
+    assert set(EQUIPMENT_CAPABILITIES) == {"八卦阵", "仁王盾", "藤甲", "白银狮子", "木牛流马"}
+    (storage,) = equipment_capabilities("木牛流马")
+    assert storage.name == "木牛流马" and storage.category is CapabilityCategory.TREASURE
     for name in ("八卦阵", "仁王盾", "藤甲", "白银狮子"):
         capabilities = equipment_capabilities(name)
         assert capabilities and [capability.name for capability in capabilities] == [name]
+        assert capabilities[0].category is CapabilityCategory.ARMOR
     assert equipment_capabilities("古锭刀") == ()
 
 

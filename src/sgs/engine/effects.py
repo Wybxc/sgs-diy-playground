@@ -25,7 +25,15 @@ from sgs.contracts.ids import (
 from sgs.effects import Effect
 
 from .events import ActorStep, GameEvent, TriggerHandler
-from .state import CardTransfer, GeneralPlacement, MarkSource, Placement, ZoneRef
+from .state import (
+    CardMove,
+    CardTransfer,
+    EquipmentCharge,
+    GeneralPlacement,
+    MarkSource,
+    Placement,
+    ZoneRef,
+)
 
 
 def _new_origin() -> object:
@@ -70,6 +78,7 @@ class DispatchEffect(Effect[GameEvent]):
     invocation_id: InvocationId | None
     _dead_owner_opportunity: PlayerId | None = None
     actor_step: ActorStep | None = None
+    _opening_moves: tuple[CardMove, ...] = ()
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -92,6 +101,9 @@ class MoveCardsEffect(Effect[tuple[Any, ...]]):
     run_hooks: bool
     general: GeneralPlacement | None = None
     simultaneous: tuple[CardTransfer, ...] = ()
+    container: CardId | None = None
+    charge: EquipmentCharge | None = None
+    exchange: bool = False
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 

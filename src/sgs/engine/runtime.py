@@ -85,6 +85,7 @@ from .scheduler import TurnScheduler
 from .state import (
     CardMove,
     CardTransfer,
+    EquipmentCharge,
     GameState,
     GeneralPlacement,
     GrantSource,
@@ -99,6 +100,7 @@ from .state import (
 )
 
 ObservationBuilder = Callable[["GameRuntime", PlayerId], Observation]
+OpeningMoveHook = Callable[[tuple[CardMove, ...]], Awaitable[None]]
 LossMarker = Callable[[CardMove], tuple[LossMark, ...]]
 PostMoveHook = Callable[[tuple[CardMove, ...], ZoneRef], Awaitable[None]]
 
@@ -162,6 +164,7 @@ class GameRuntime:
         self._invocation_stack: list[InvocationScope] = []
         self._post_move_hooks: list[PostMoveHook] = []
         self._loss_markers: list[LossMarker] = []
+        self._opening_move_hooks: list[OpeningMoveHook] = []
         # Neutral headers of completed events. Rule-side observers apply an
         # explicit visibility projection before exposing any header to policies.
         self._completed_event_headers: list[PublicEvent] = []
@@ -275,17 +278,32 @@ class GameRuntime:
     def require_mutation(self, operation: str) -> None:
         self._authority.require_mutation(operation)
 
-    def add_post_move_hook(self, hook: PostMoveHook, *, marker: LossMarker | None = None) -> None:
-        """Register one rule-owned callback after ``cards_moved`` event dispatch."""
+    def add_post_move_hook(
+        self,
+        hook: PostMoveHook,
+        *,
+        marker: LossMarker | None = None,
+        opening: OpeningMoveHook | None = None,
+    ) -> None:
+        """Register rule-owned stages for a move.
+
+        Optional pure declarations run before mutation. Mandatory early
+        consequences run at event opening, before ordinary loss listeners.
+        The final hook may instead be invoked by a typed outcome collector.
+        """
 
         self.require_mutation("add_post_move_hook")
         if not callable(hook):
             msg = "post-move hook must be callable"
             raise TypeError(msg)
+        if opening is not None and not callable(opening):
+            raise TypeError("opening move hook must be callable")
         if marker is not None:
             if not callable(marker):
                 raise TypeError("loss marker must be callable")
             self._loss_markers.append(marker)
+        if opening is not None:
+            self._opening_move_hooks.append(opening)
         self._post_move_hooks.append(hook)
 
     def _record_invocation(
@@ -935,6 +953,9 @@ class GameRuntime:
         placement: Placement = "append",
         general: GeneralPlacement | None = None,
         simultaneous: tuple[CardTransfer, ...] = (),
+        container: CardId | None = None,
+        charge: EquipmentCharge | None = None,
+        exchange: bool = False,
     ) -> tuple[CardMove, ...]:
         """Apply one atomic card move and record its state diff without events.
 
@@ -945,12 +966,32 @@ class GameRuntime:
         """
 
         self.require_mutation("apply_card_move")
+        if charge is not None and (
+            not cards
+            or not charge.ability
+            or self.phase_instance != charge.phase
+            or self.state.equipment_instances.get(charge.card) != charge.instance
+            or charge in self.state.equipment_charges
+        ):
+            raise ValueError("stale or consumed equipment charge")
         plan = self._mark_departures(
             self.state._plan_movement(
-                cards, to, placement=placement, general=general, simultaneous=simultaneous
+                cards,
+                to,
+                placement=placement,
+                general=general,
+                simultaneous=simultaneous,
+                container=container,
+                exchange=exchange,
             )
         )
-        return self._mutate(reason, lambda: self.state._commit_movement(plan))
+
+        def apply() -> tuple[CardMove, ...]:
+            if charge is not None:
+                self.state.equipment_charges.add(charge)
+            return self.state._commit_movement(plan)
+
+        return self._mutate(reason, apply)
 
     def dispatch_card_move(
         self,
@@ -981,7 +1022,7 @@ class GameRuntime:
         recipients = tuple(
             dict.fromkeys(zone.owner for zone in destinations if zone.owner is not None)
         )
-        event = await self.dispatch(
+        request = self.dispatch(
             MOVE_EVENT,
             actor=effect.actor,
             targets=recipients,
@@ -992,6 +1033,9 @@ class GameRuntime:
                 "moves": [move_payload(move) for move in effect.moves],
             },
         )
+        if any(move.loss_marks for move in effect.moves):
+            request = replace(request, _opening_moves=effect.moves)
+        event = await request
         if effect.run_hooks:
             for hook in tuple(self._post_move_hooks):
                 for zone in destinations:
@@ -1015,6 +1059,9 @@ class GameRuntime:
         run_hooks: bool = True,
         general: GeneralPlacement | None = None,
         simultaneous: tuple[CardTransfer, ...] = (),
+        container: CardId | None = None,
+        charge: EquipmentCharge | None = None,
+        exchange: bool = False,
     ) -> MoveCardsEffect:
         return MoveCardsEffect(
             cards=cards,
@@ -1025,6 +1072,9 @@ class GameRuntime:
             placement=placement,
             general=general,
             simultaneous=simultaneous,
+            container=container,
+            charge=charge,
+            exchange=exchange,
             run_hooks=run_hooks,
             _origin=self._effect_origin,
         )
@@ -1037,6 +1087,9 @@ class GameRuntime:
             placement=effect.placement,
             general=effect.general,
             simultaneous=effect.simultaneous,
+            container=effect.container,
+            charge=effect.charge,
+            exchange=effect.exchange,
         )
         await self.dispatch_card_move(
             moves,
@@ -1117,6 +1170,7 @@ class GameRuntime:
             self.state.turn_number = turn_number
             self.state.current_player = player
             self.state.current_phase = phase
+            self.state.equipment_charges.clear()
 
         self._mutate(f"enter phase {phase}", apply)
         self._phase_marker += 1
@@ -1759,6 +1813,11 @@ class GameRuntime:
                 )
 
         try:
+            if request._opening_moves:
+                for hook in tuple(self._opening_move_hooks):
+                    await RunCallbackEffect(
+                        callback=hook, args=(request._opening_moves,), _origin=self._effect_origin
+                    )
             executed: dict[tuple[PlayerId, SkillId, int | None, str], int] = {}
             stopped: set[tuple[PlayerId, SkillId, int | None, str]] = set()
             priority_ceilings: dict[PlayerId, int] = {}
@@ -2014,6 +2073,9 @@ def move_payload(move: CardMove) -> dict[str, Any]:
         "to_owner": move.to_zone.owner,
         "from_index": move.from_index,
         "to_index": move.to_index,
+        **({"from_container": move.from_container} if move.from_container is not None else {}),
+        **({"to_container": move.to_container} if move.to_container is not None else {}),
+        **({"exchange": True} if move.exchange else {}),
         **({"from_general": move.from_general.snapshot()} if move.from_general else {}),
         **({"to_general": move.to_general.snapshot()} if move.to_general else {}),
         **(

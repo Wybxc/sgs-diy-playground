@@ -34,6 +34,7 @@ from .usage import (
     registered_recast_rules,
     use_card,
 )
+from .warehouse import StoreCard, storage_offers, store_card
 
 
 def _is_positive_int(value: object) -> bool:
@@ -80,7 +81,7 @@ class UseActive:
             raise TypeError(msg)
 
 
-type PlayAction = EndPlay | UseCardRequest | RecastRequest | UseActive
+type PlayAction = EndPlay | UseCardRequest | RecastRequest | UseActive | StoreCard
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,6 +127,8 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
         return "结束出牌"
     if isinstance(action, UseActive):
         return action.offer.label
+    if isinstance(action, StoreCard):
+        return f"木牛流马 · 将{describe(rules._state.cards[action.material])}入仓"
     state = rules._state
     if isinstance(action, RecastRequest):
         card = state.cards.get(action.card)
@@ -185,6 +188,20 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
         return ActionView(
             "end_play",
             (("player", int(action.player)),),
+        )
+    if isinstance(action, StoreCard):
+        return ActionView(
+            "store_card",
+            (
+                ("player", int(action.player)),
+                ("equipment", int(action.charge.card)),
+                ("instance", action.charge.instance),
+                ("phase_instance", action.charge.phase),
+                (
+                    "materials",
+                    [material_view(state, action.material, observer=action.player).to_dict()],
+                ),
+            ),
         )
     if isinstance(action, UseActive):
         return UseActiveActionView(
@@ -257,6 +274,9 @@ async def execute_play_action(rules: ClosedPlayRules, player: PlayerId, action: 
     """Execute one non-EndPlay action from a generated play action space."""
 
     rules._require_active_identity_game()
+    if isinstance(action, StoreCard):
+        await store_card(rules, player, action)
+        return
     if isinstance(action, UseCardRequest):
         if action.user != player:
             msg = "a play card action must target its owning actor"
@@ -318,6 +338,7 @@ def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpa
             except RuleViolation:
                 continue
             actions.append(recast)
+    actions.extend(storage_offers(rules, player))
     actions.extend(_active_actions(rules, player))
     return ActionSpace(tuple(actions))
 

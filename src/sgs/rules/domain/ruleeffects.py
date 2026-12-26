@@ -54,6 +54,7 @@ class CapabilityCategory(StrEnum):
 
     ARMOR = "armor"
     WEAPON = "weapon"
+    TREASURE = "treasure"
     MOUNT = "mount"
     SKILL = "skill"
 

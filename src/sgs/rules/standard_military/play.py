@@ -137,6 +137,13 @@ class _ProductionDamageResult:
     hanbing_prevention: tuple[tuple[CardId, ...], RecoveryOutcome | None] | None
 
 
+def _early_equipment_loss_hook(runtime: GameRuntime):
+    async def hook(moves: tuple[CardMove, ...]) -> None:
+        await resolve_equipment_loss(wrap_runtime_context(runtime), moves, order=1)
+
+    return hook
+
+
 def _equipment_loss_hook(runtime: GameRuntime):
     async def hook(moves: tuple[CardMove, ...], to: ZoneRef) -> None:
         if any(move.loss_marks for move in moves):
@@ -160,6 +167,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "仁王盾": "armor",
     "藤甲": "armor",
     "白银狮子": "armor",
+    "木牛流马": "treasure",
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
     "寒冰剑": "weapon",
@@ -681,6 +689,7 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
         _EQUIPMENT_LOSS_HOOK_KEY,
         _equipment_loss_hook(runtime),
         marker=lambda move: declare_equipment_loss(wrap_runtime_context(runtime), move),
+        opening=_early_equipment_loss_hook(runtime),
     )
     register_view_as = getattr(runtime.triggers, "register_view_as_provider", None)
     if callable(register_view_as):
@@ -1305,7 +1314,7 @@ class TableValidator:
                     "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀/丈八蛇矛/"
                     "雌雄双股剑/方天画戟), one "
                     "offensive and one "
-                    "defensive mount; judgment-area cards are limited to documented "
+                    "defensive mount and one treasure (木牛流马). Judgment cards are limited to "
                     "delayed tricks and removed zones must be empty"
                 )
                 raise self.violation(msg)
@@ -1745,10 +1754,8 @@ class ClosedPlayRules:
     ) -> tuple[RecoveryOutcome, ...]:
         """Move cards and run registered equipment-loss capabilities centrally.
 
-        Cards that were in a player's equipment zone before the move trigger
-        every capability registered for their printed name after the move and
-        its public events complete. Returns any recovery outcomes produced so
-        callers can report them in their own typed result.
+        Early consequences run inside the movement event. Return the late
+        recovery outcomes after ordinary loss listeners have resolved.
         """
 
         return await _move_cards_with_loss_outcomes(

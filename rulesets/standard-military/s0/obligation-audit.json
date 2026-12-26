@@ -5240,7 +5240,7 @@
         "interp.once-per-game-active-reacquisition"
       ],
       "baseline": {
-        "status": "partial",
+        "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=110、113–115、117–118、120、123、129",
         "conditions": [
           "The identity deck includes the diamond five treasure once. Apply the single historical entry in sn=123 to this copy. The face also occurs in a different mode. No other-mode deck, skill, or later revision is imported.",
@@ -5250,18 +5250,26 @@
         ],
         "exceptions": [
           "All-hand operations, recasts, transfers, ordinary skill costs, hand size and hand-zone manipulation do not gain cargo eligibility. The storage action requires an actual hand card.",
-          "These clauses specify the gain of the immediate mark and the timing of cargo disposal. The separate review of mark removal is not inferred from a later edition."
+          "An exchange uses processing without a holder. No player can inspect or operate the stored cards in transit. Ordinary loss grants 覆 at the first pre-move window and discards only remaining stored cards at the first post-move window, even during nonterminal death. The selected text contains no mark expenditure. Existing holder marks clear at departure."
         ],
         "notes": [
-          "Scope specifies the historical identity-table extra copy. Verify the lifetime of 覆 separately from the delayed disposal."
+          "One identity-list copy hist-i001. The delayed disposition is keyed to each physical departure. Storage follows this card across transfer or exchange. 生效时仅限此历史文本，非后续修订。"
         ]
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
+        "status": "partial",
+        "paths": [
+          "sgs.engine.state:GameState.stored_under",
+          "sgs.engine.runtime:GameRuntime._mark_departures",
+          "sgs.rules.standard_military.warehouse:store_card",
+          "sgs.rules.standard_military.warehouse:storage_offers",
+          "sgs.rules.standard_military.equipment:EquipmentCardRules.exchange_equipment",
+          "sgs.rules.standard_military.capabilities:DiscardStorageOnLoss",
+          "sgs.rules.standard_military.observation:build_production_observation"
+        ],
         "remaining": [
-          "Implement and validate warehouse storage, equipment acquisition quotas, visibility, material selection and commitment, transfer and exchange, before/after loss including death. Audit replacement as one move and confirm the mark lifecycle."
+          "Integrate the card-use and response permissions, fixed-size conversion materials and authorization checks. Verify combined treasure and stored-card commitment with production oracles."
         ]
       },
       "full_duty_tests": [],

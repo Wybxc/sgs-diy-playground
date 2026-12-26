@@ -23,6 +23,7 @@ from sgs.contracts.observation import (
     GeneralCardView,
     Observation,
     PlayerView,
+    StorageView,
     VisibleCard,
     VisibleMark,
 )
@@ -32,7 +33,7 @@ from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE
 from sgs.rules.domain.session import private_card_owner
 from sgs.rules.identity import revealed_roles
 
-from .capabilities import PUBLIC_LOSS_MARKS
+from .capabilities import PUBLIC_LOSS_MARKS, WOODEN_OX
 from .identity import identity_roster
 from .session_state import delayed_trick_logical_name
 
@@ -128,6 +129,7 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
             if player.role is not None and not player.alive
         }
     from .play import is_chained
+    from .warehouse import storage_access
 
     views: list[PlayerView] = []
     for player in state.players.values():
@@ -136,6 +138,18 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
         equipment = tuple(
             _visible_card(state, card)
             for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id))
+        )
+        storage = tuple(
+            StorageView(
+                item.id,
+                len(cards),
+                tuple(_visible_card(state, c) for c in cards)
+                if own and storage_access(runtime, player.id, item.id)
+                else None,
+            )
+            for item in equipment
+            if item.name == WOODEN_OX
+            for cards in (state.stored_under(item.id),)
         )
         judge = tuple(
             _visible_card(
@@ -162,6 +176,7 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
                 hand_count=len(hand),
                 hand=hand if own else None,
                 equipment=equipment,
+                storage=storage,
                 judge=judge,
                 on_general=_general_cards(state, ZoneRef(ZoneKind.GENERAL, player.id), observer),
                 beside_general=_general_cards(state, ZoneRef(ZoneKind.BESIDE, player.id), observer),

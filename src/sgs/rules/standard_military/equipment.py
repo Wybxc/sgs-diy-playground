@@ -48,6 +48,7 @@ _EQUIP_REASON_NAMES: dict[str, str] = {
     "仁王盾": "RenwangShield",
     "藤甲": "VineArmor",
     "白银狮子": "SilverLion",
+    "木牛流马": "WoodenOx",
     "古锭刀": "GuDingDao",
     "诸葛连弩": "ZhugeCrossbow",
     "寒冰剑": "IceSword",
@@ -278,6 +279,48 @@ class EquipmentCardRules(ClosedPlayRules):
 
     violation = EquipmentRuleViolation
     namespace = "standard_military.equipment"
+
+    async def exchange_equipment(self, first: PlayerId, second: PlayerId) -> None:
+        """Exchange two equipment areas for an authorized rule effect.
+
+        Equipment has no holder in processing. The two movements are distinct
+        batches, including when only one of the areas was populated. An
+        unsupported interruption fails the game rather than inventing a result.
+        """
+
+        self._require_active_identity_game()
+        state = self._state
+        if first == second or any(
+            player not in state.players or not state.players[player].alive
+            for player in (first, second)
+        ):
+            raise self.violation("equipment exchange requires two distinct living players")
+        left, right = ZoneRef(ZoneKind.EQUIPMENT, first), ZoneRef(ZoneKind.EQUIPMENT, second)
+        a, b = state.cards_in(left), state.cards_in(right)
+        if not a and not b:
+            raise self.violation("equipment exchange needs a card")
+        staging = ZoneRef(ZoneKind.PROCESSING)
+        await self.runtime.move_cards(
+            (*a, *b), staging, reason="equipment exchange staging", exchange=True
+        )
+        if (
+            not state.players[first].alive
+            or not state.players[second].alive
+            or any(state.location_of(card) != staging for card in (*a, *b))
+            or state.cards_in(left)
+            or state.cards_in(right)
+        ):
+            raise self.violation("equipment exchange was interrupted in processing")
+        incoming = tuple(
+            CardTransfer(cards, to, exchange=True) for cards, to in ((a, right), (b, left)) if cards
+        )
+        await self.runtime.move_cards(
+            incoming[0].cards,
+            incoming[0].to,
+            reason="equipment exchange receipt",
+            exchange=True,
+            simultaneous=incoming[1:],
+        )
 
     async def use_equip(self, user: PlayerId, card: CardId) -> EquipUseOutcome:
         """Commit a supported equipment face through the shared ``use_card`` entry."""

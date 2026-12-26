@@ -62,6 +62,7 @@ from .phases import (
 )
 from .session_state import standard_military_state
 from .usage import RecastRequest, UseCardRequest
+from .warehouse import StoreCard
 
 PRODUCTION_PHASES = (DRAW_PHASE, PLAY_PHASE, DISCARD_PHASE)
 PHASE_START_EVENT = "phase.start"
@@ -535,7 +536,7 @@ async def run_game(
                     if isinstance(action, EndPlay):
                         break
                     if not isinstance(
-                        action, (UseCardRequest, RecastRequest, UseActive)
+                        action, (UseCardRequest, RecastRequest, UseActive, StoreCard)
                     ) or not space.contains(action):
                         msg = "selected play action is not in the offered action space"
                         raise RuleViolation(msg)

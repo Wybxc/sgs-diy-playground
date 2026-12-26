@@ -30,6 +30,7 @@ class ZoneKind(StrEnum):
     REMOVED = "removed"
     GENERAL = "general"
     BESIDE = "beside"
+    WAREHOUSE = "warehouse"
 
 
 GENERAL_ZONES = (ZoneKind.GENERAL, ZoneKind.BESIDE)
@@ -40,7 +41,9 @@ PLAYER_ZONE_KINDS = (
     ZoneKind.REMOVED,
     *GENERAL_ZONES,
 )
-PUBLIC_ZONE_KINDS = frozenset({ZoneKind.DECK, ZoneKind.DISCARD, ZoneKind.PROCESSING})
+PUBLIC_ZONE_KINDS = frozenset(
+    {ZoneKind.DECK, ZoneKind.DISCARD, ZoneKind.PROCESSING, ZoneKind.WAREHOUSE}
+)
 
 
 @dataclass(frozen=True)
@@ -140,6 +143,18 @@ class CardTransfer:
     to: ZoneRef
     placement: Placement = "append"
     general: GeneralPlacement | None = None
+    container: CardId | None = None
+    exchange: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class EquipmentCharge:
+    """One phase-limited cost, bound to a specific equipment entry."""
+
+    card: CardId
+    instance: int
+    phase: int
+    ability: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -161,6 +176,9 @@ class CardMove:
     from_general: GeneralPlacement | None = None
     to_general: GeneralPlacement | None = None
     loss_marks: tuple[LossMark, ...] = ()
+    from_container: CardId | None = None
+    to_container: CardId | None = None
+    exchange: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,6 +215,7 @@ class GameState:
             ZoneRef(ZoneKind.DECK): [],
             ZoneRef(ZoneKind.DISCARD): [],
             ZoneRef(ZoneKind.PROCESSING): [],
+            ZoneRef(ZoneKind.WAREHOUSE): [],
         }
         for player in players:
             for kind in PLAYER_ZONE_KINDS:
@@ -204,6 +223,12 @@ class GameState:
 
         self.locations: dict[CardId, ZoneRef] = {}
         self.general_placements: dict[CardId, GeneralPlacement] = {}
+        # The warehouse has no player owner. Storage follows a physical card,
+        # while a wearer's use limit belongs to a particular equipment entry.
+        self.containers: dict[CardId, CardId] = {}
+        self.equipment_instances: dict[CardId, int] = {}
+        self._equipment_serial = 0
+        self.equipment_charges: set[EquipmentCharge] = set()
         self.turn_number = 0
         self.current_player: PlayerId | None = None
         self.current_phase: str | None = None
@@ -247,6 +272,19 @@ class GameState:
     def alive_players(self) -> tuple[PlayerState, ...]:
         return tuple(p for p in self.players.values() if p.alive)
 
+    def stored_under(self, container: CardId) -> tuple[CardId, ...]:
+        """Ordered physical contents, independent of current access permission."""
+
+        return tuple(
+            card
+            for card in self.zones[ZoneRef(ZoneKind.WAREHOUSE)]
+            if self.containers[card] == container
+        )
+
+    def _enter_equipment(self, card: CardId) -> None:
+        self._equipment_serial += 1
+        self.equipment_instances[card] = self._equipment_serial
+
     def grant_of(self, player: PlayerId, instance: int) -> SkillGrant | None:
         for grant in self.players[player].skills:
             if grant.instance == instance:
@@ -256,6 +294,8 @@ class GameState:
     def place_new_cards(self, cards: tuple[CardId, ...], zone: ZoneRef) -> None:
         """Place never-used cards during setup, bypassing events and recording."""
 
+        if zone.kind is ZoneKind.WAREHOUSE:
+            raise IllegalMoveError("warehoused cards require a container")
         if zone.kind in GENERAL_ZONES:
             raise IllegalMoveError("general cards need a placement and a live source")
         if zone not in self.zones:
@@ -271,6 +311,8 @@ class GameState:
         self.zones[zone].extend(cards)
         for card in cards:
             self.locations[card] = zone
+            if zone.kind is ZoneKind.EQUIPMENT:
+                self._enter_equipment(card)
 
     # -- card movement ---------------------------------------------------
 
@@ -280,6 +322,16 @@ class GameState:
             raise IllegalMoveError(f"unknown destination zone {to}")
         if transfer.placement not in {"top", "bottom", "append"}:
             raise IllegalMoveError(f"unknown card placement {transfer.placement}")
+        if to.kind is ZoneKind.WAREHOUSE:
+            if (
+                type(transfer.container) is not int
+                or transfer.container not in self.equipment_instances
+            ):
+                raise IllegalMoveError("warehouse needs an equipped container")
+        elif transfer.container is not None:
+            raise IllegalMoveError("container is only valid for warehouse placement")
+        if type(transfer.exchange) is not bool:
+            raise IllegalMoveError("invalid exchange flag")
         if to.kind in GENERAL_ZONES:
             if not isinstance(general, GeneralPlacement):
                 raise IllegalMoveError("moving to a general zone requires a placement")
@@ -300,6 +352,8 @@ class GameState:
         placement: Placement = "append",
         general: GeneralPlacement | None = None,
         simultaneous: tuple[CardTransfer, ...] = (),
+        container: CardId | None = None,
+        exchange: bool = False,
     ) -> tuple[CardMove, ...]:
         """Validate all legs against the same initial state and publish one result.
 
@@ -309,7 +363,13 @@ class GameState:
 
         return self._commit_movement(
             self._plan_movement(
-                cards, to, placement=placement, general=general, simultaneous=simultaneous
+                cards,
+                to,
+                placement=placement,
+                general=general,
+                simultaneous=simultaneous,
+                container=container,
+                exchange=exchange,
             )
         )
 
@@ -321,8 +381,13 @@ class GameState:
         placement: Placement = "append",
         general: GeneralPlacement | None = None,
         simultaneous: tuple[CardTransfer, ...] = (),
+        container: CardId | None = None,
+        exchange: bool = False,
     ) -> _PlannedMovement:
-        transfers = (CardTransfer(cards, to, placement, general), *simultaneous)
+        transfers = (
+            CardTransfer(cards, to, placement, general, container, exchange),
+            *simultaneous,
+        )
         if not cards and not simultaneous:
             return _PlannedMovement((), self.zones)
         destinations: set[ZoneRef] = set()
@@ -345,9 +410,19 @@ class GameState:
                     raise IllegalMoveError(f"card {card} is not in exactly one zone")
                 if source == group.to:
                     raise IllegalMoveError(f"card {card} is already in destination zone {source}")
+                if group.exchange and (
+                    (source.kind, group.to.kind)
+                    not in (
+                        (ZoneKind.EQUIPMENT, ZoneKind.PROCESSING),
+                        (ZoneKind.PROCESSING, ZoneKind.EQUIPMENT),
+                    )
+                ):
+                    raise IllegalMoveError("an equipment exchange must pass through processing")
                 removed.add(card)
                 sources.append((card, source, self.zones[source].index(card), group))
 
+        if any(group.container in removed for group in transfers):
+            raise IllegalMoveError("cannot store under a departing container")
         # Remove everything first so opposing transfers never see incoming cards.
         remaining = self.zones.copy()
         for zone in {source for _, source, _, _ in sources} | destinations:
@@ -366,6 +441,9 @@ class GameState:
                 to_index=remaining[group.to].index(card),
                 from_general=self.general_placements.get(card),
                 to_general=group.general,
+                from_container=self.containers.get(card),
+                to_container=group.container,
+                exchange=group.exchange,
             )
             for card, source, index, group in sources
         )
@@ -376,6 +454,17 @@ class GameState:
         moves = plan.moves
         for move in moves:
             self.locations[move.card] = move.to_zone
+            if move.from_zone.kind is ZoneKind.EQUIPMENT:
+                del self.equipment_instances[move.card]
+                self.equipment_charges = {
+                    cost for cost in self.equipment_charges if cost.card != move.card
+                }
+            if move.to_zone.kind is ZoneKind.EQUIPMENT:
+                self._enter_equipment(move.card)
+            if move.to_container is not None:
+                self.containers[move.card] = move.to_container
+            elif move.from_container is not None:
+                del self.containers[move.card]
             if move.to_general is not None:
                 self.general_placements[move.card] = move.to_general
             else:
@@ -404,6 +493,25 @@ class GameState:
             card for card, zone in seen.items() if zone.kind in GENERAL_ZONES
         } != self.general_placements.keys():
             problems.append("general placements disagree with card locations")
+        if {
+            c for c, zone in seen.items() if zone.kind is ZoneKind.WAREHOUSE
+        } != self.containers.keys():
+            problems.append("warehouse placements disagree with card locations")
+        for card, container in self.containers.items():
+            if container == card or container not in seen or container in self.containers:
+                problems.append(f"invalid container {container} for card {card}")
+        if {
+            c for c, zone in seen.items() if zone.kind is ZoneKind.EQUIPMENT
+        } != self.equipment_instances.keys():
+            problems.append("equipment instances disagree with card locations")
+        for cost in self.equipment_charges:
+            if self.equipment_instances.get(cost.card) != cost.instance:
+                problems.append(f"equipment charge after loss of card {cost.card}")
+        instances = set(self.equipment_instances.values())
+        if len(instances) != len(self.equipment_instances) or any(
+            not 0 < i <= self._equipment_serial for i in instances
+        ):
+            problems.append("invalid equipment instance")
         for card, metadata in self.general_placements.items():
             source = metadata.source
             if source.actor not in self.players:
@@ -465,6 +573,15 @@ class GameState:
                 f"{zone.kind.value}:{'' if zone.owner is None else zone.owner}": list(contents)
                 for zone, contents in self.zones.items()
             },
+            "equipment_serial": self._equipment_serial,
+            "equipment_charges": sorted(
+                [cost.card, cost.instance, cost.phase, cost.ability]
+                for cost in self.equipment_charges
+            ),
+            "equipment_instances": {
+                str(card): entry for card, entry in self.equipment_instances.items()
+            },
+            "containers": {str(card): container for card, container in self.containers.items()},
             "general_placements": {
                 str(card): placement.snapshot()
                 for card, placement in self.general_placements.items()
