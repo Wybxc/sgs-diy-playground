@@ -396,7 +396,7 @@ def _write_frozen_snapshot(tmp_path: Path) -> tuple[Path, dict[str, object]]:
     return s0, frozen_doc
 
 
-def test_frozen_workspace_requires_exact_candidate_scope_and_admits_complete_ledger(
+def test_workspace_rejects_legacy_claims_even_if_all_references_are_nonempty(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     s0, frozen_doc = _write_frozen_snapshot(tmp_path)
@@ -407,13 +407,18 @@ def test_frozen_workspace_requires_exact_candidate_scope_and_admits_complete_led
     assert frozen.requirements == candidate.requirements
     assert frozen.scope_gaps == ()
 
+    # All references in this legacy fixture are placeholders. They satisfy
+    # only the old, pure structural comparison and cannot launch a run.
+    assert evaluate_admission(frozen, load_ledger(s0 / FROZEN_LEDGER_FILENAME)).admitted
     report = evaluate_s0_workspace(s0)
-    assert report.admitted and report.status == "admitted"
-    assert report.required == report.covered == 131
-    assert report.issues == ()
-    assert main(["--s0-dir", str(s0)]) == 0
+    assert not report.admitted and report.status == "blocked"
+    assert report.required == 131 and report.covered == 0
+    assert codes(report) == ["UNVERIFIED_LEDGER"]
+    with pytest.raises(ExperimentNotAdmitted):
+        report.require()
+    assert main(["--s0-dir", str(s0)]) == 1
     payload = json.loads(capsys.readouterr().out)
-    assert payload["status"] == "admitted" and payload["covered"] == 131
+    assert payload["status"] == "blocked" and payload["covered"] == 0
 
     ledger_path = s0 / FROZEN_LEDGER_FILENAME
     ledger_doc = json.loads(ledger_path.read_text(encoding="utf-8"))
@@ -421,8 +426,8 @@ def test_frozen_workspace_requires_exact_candidate_scope_and_admits_complete_led
     ledger_path.write_text(json.dumps(ledger_doc, ensure_ascii=False), encoding="utf-8")
     incomplete = evaluate_s0_workspace(s0)
     assert not incomplete.admitted
-    assert codes(incomplete) == ["MISSING_COVERAGE"]
-    assert incomplete.missing == (candidate.requirements[-1].id,)
+    assert codes(incomplete) == ["MISSING_COVERAGE", "UNVERIFIED_LEDGER"]
+    assert incomplete.missing == tuple(item.id for item in candidate.requirements)
 
     # Mutating frozen scope without a matching ledger digest is rejected.
     frozen_doc["version"] = "s0-frozen-changed"
@@ -490,3 +495,75 @@ def test_physical_identity_deck_cannot_shrink_or_drift_from_reviewed_sources(
     path.write_text(json.dumps(doc))
     with pytest.raises(AdmissionInputError, match="card"):
         load_candidate_catalog(manifest)
+
+
+@pytest.mark.parametrize("field", ["resolution", "sources"])
+def test_resolution_is_bound_to_the_snapshot_and_ledger(tmp_path: Path, field: str) -> None:
+    s0, frozen = _write_frozen_snapshot(tmp_path)
+    path = s0 / "manifest" / FROZEN_CATALOG_FILENAME
+    before = load_frozen_catalog(path.parent)
+    resolutions = frozen["resolutions"]
+    assert isinstance(resolutions, dict)
+    [decision] = resolutions.values()
+    if field == "sources":
+        decision[field].append("additional source")
+    else:
+        decision[field] = "a different resolution"
+    path.write_text(json.dumps(frozen), encoding="utf-8")
+    assert load_frozen_catalog(path.parent).digest != before.digest
+    assert "LEDGER_STALE" in codes(evaluate_s0_workspace(s0))
+
+
+def test_frozen_workspace_does_not_accept_override_or_drop_source(tmp_path: Path) -> None:
+    s0, frozen = _write_frozen_snapshot(tmp_path)
+    other = s0 / "other.json"
+    shutil.copy(s0 / FROZEN_LEDGER_FILENAME, other)
+    with pytest.raises(AdmissionInputError, match="cannot override"):
+        evaluate_s0_workspace(s0, other)
+    path = s0 / "manifest" / FROZEN_CATALOG_FILENAME
+    resolutions = frozen["resolutions"]
+    assert isinstance(resolutions, dict)
+    [decision] = resolutions.values()
+    decision["sources"].pop()
+    path.write_text(json.dumps(frozen), encoding="utf-8")
+    with pytest.raises(AdmissionInputError, match="omits declared sources"):
+        load_frozen_catalog(path.parent)
+
+
+@pytest.mark.parametrize(
+    ("file", "key"),
+    [
+        ("generals", "generals"),
+        ("identity", "requirements"),
+        ("timing", "requirements"),
+        ("scope-gaps", "gaps"),
+    ],
+)
+def test_shrinking_both_copies_cannot_change_the_reviewed_catalog(
+    tmp_path: Path, file: str, key: str
+) -> None:
+    s0, frozen = _write_frozen_snapshot(tmp_path)
+    manifest = s0 / "manifest"
+    path = manifest / f"{file}.candidate.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw[key].pop()
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    new = load_candidate_catalog(manifest)
+    frozen["candidate_digest"] = new.digest
+    requirements = frozen["requirements"]
+    resolutions = frozen["resolutions"]
+    assert isinstance(requirements, list) and isinstance(resolutions, dict)
+    frozen["requirements"] = [
+        r for r in requirements if r["id"] in {item.id for item in new.requirements}
+    ]
+    frozen["resolutions"] = {gap.id: resolutions[gap.id] for gap in new.scope_gaps}
+    (manifest / FROZEN_CATALOG_FILENAME).write_text(json.dumps(frozen), encoding="utf-8")
+    with pytest.raises(AdmissionInputError, match="reviewed S0 scope"):
+        load_frozen_catalog(manifest)
+
+
+def test_duplicate_ledger_fields_cannot_shadow_the_original_reference(tmp_path: Path) -> None:
+    path = tmp_path / "duplicate.json"
+    path.write_text('{"entries":[],"entries":[]}', encoding="utf-8")
+    with pytest.raises(AdmissionInputError, match="duplicate JSON field"):
+        load_ledger(path)

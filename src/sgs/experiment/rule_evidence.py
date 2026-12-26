@@ -41,6 +41,25 @@ def _tree(root: Path, paths: Iterable[Path]) -> str:
     return digest(files)
 
 
+def rule_hash(root: Path) -> str:
+    """Scope the executable rules independently of strategy/reporting edits."""
+
+    return _tree(
+        root,
+        (
+            path
+            for name in (
+                "generals",
+                "src/sgs/engine",
+                "src/sgs/effects",
+                "src/sgs/rules",
+                "src/sgs/contracts",
+            )
+            for path in (root / name).rglob("*.py")
+        ),
+    )
+
+
 def input_hashes(root: Path, s0: Path) -> dict[str, str]:
     """Bind the whole implementation and helper trees, not just named functions.
 
@@ -164,3 +183,56 @@ class RuleTestPlan:
             raise EvidenceError("test evidence no longer matches the source inputs")
         if digest(raw) != digest(self.record(raw["passed"], inputs)):
             raise EvidenceError("test evidence has inconsistent schema, selectors or counts")
+
+
+def checked_bindings(
+    policy: dict[str, Any],
+    required_ids: set[str],
+) -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
+    """Read complete, source-confirmed bindings without executing the package."""
+
+    entries = policy.get("obligations")
+    interpretations = policy.get("interpretations")
+    if (
+        not isinstance(entries, dict)
+        or set(entries) != required_ids
+        or not isinstance(interpretations, dict)
+    ):
+        raise EvidenceError("audit obligations do not match the frozen catalog")
+    result: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
+    for key, entry in entries.items():
+        if not isinstance(entry, dict):
+            raise EvidenceError(f"invalid audit obligation {key}")
+        refs = entry.get("interpretation_refs")
+        baseline = entry.get("baseline")
+        work = entry.get("production")
+        if (
+            entry.get("spec_complete") is not True
+            or not isinstance(baseline, dict)
+            or baseline.get("status") != "confirmed"
+            or not baseline.get("conditions")
+            or not isinstance(refs, list)
+            or not refs
+            or any(
+                not isinstance(ref, str)
+                or not isinstance(interpretations.get(ref), dict)
+                or interpretations[ref].get("status") != "confirmed"
+                for ref in refs
+            )
+            or not isinstance(work, dict)
+            or work.get("status") != "complete"
+            or work.get("remaining") != []
+            or not isinstance(entry.get("oracle"), str)
+            or not entry["oracle"].strip()
+        ):
+            raise EvidenceError(f"{key} is not an audited complete obligation")
+        paths = work.get("paths")
+        if (
+            not isinstance(paths, list)
+            or not paths
+            or any(not isinstance(p, str) or not p.strip() for p in paths)
+            or len(paths) != len(set(paths))
+        ):
+            raise EvidenceError(f"{key} needs unique production references")
+        result[key] = (tuple(paths), tuple(_selectors(entry.get("full_duty_tests"), key)))
+    return result

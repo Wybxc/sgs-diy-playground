@@ -62,7 +62,7 @@ uv run python -m experiments.verify_rule_evidence --check
 
 ## 判定规则
 
-`evaluate_admission(catalog, ledger)` 汇总全部问题，不因发现第一个缺口而提前返回。只有没有任何问题时报告才是 `admitted`：
+内存中的 `evaluate_admission(catalog, ledger)` 仅对照结构，便于诊断。正式入口必须加载工作区并执行 `evaluate_s0_workspace(s0).require()`。结构比较汇总全部问题，不因发现第一个缺口而提前返回。只有没有任何问题时报告才是 `admitted`：
 
 1. 规则集状态必须为 `frozen`；候选状态明确阻止正式准入。
 2. 必须存在 `REQUIRED_FACETS` 的全部义务类别：`card`、`general`、`skill`、`mode`、`timing`、`modifier`、`counter`。候选清单已提供各类别的候选义务（身份模式是 S0.3 纯契约候选，结算等是 S0.5 待决清单）；有类别不等于有已冻结、已实现语义。
@@ -74,24 +74,20 @@ uv run python -m experiments.verify_rule_evidence --check
 
 调用 `report.require()` 会在未准入时抛出 `ExperimentNotAdmitted`，携带完整报告；准入时正常返回。这对调用者是不可覆盖的条件。当前尚无正式规则运行入口，夹具 `sgs-demo` 不是正式实验，故意不调用该门禁；以后新增正式运行、批量模拟或 MCP 运行接口时必须先调用它。
 
-## 台账格式
+## 台账格式与证据绑定
 
-```json
-{
-  "schema": "sgs.coverage-ledger/1",
-  "ruleset": "standard-military",
-  "catalog_digest": "<规范化义务清单的 SHA-256>",
-  "entries": [
-    {
-      "requirement": "这是一个格式示例，不是现有覆盖声明",
-      "implementation": "实现符号或源码位置",
-      "tests": ["pytest 测试节点 ID"]
-    }
-  ]
-}
-```
+候选台账保留 `sgs.coverage-ledger/1` 及空声明。即使在冻结清单旁放置条目齐全的旧格式，工作区也会报告 `UNVERIFIED_LEDGER`，覆盖为零。冻结工作区不允许通过 `--ledger` 替换已审台账。
 
-候选台账没有虚构任何条目。`Catalog digest` 校验的是规则义务版本，不校验实现文件内容；未来冻结版本还应把实现包摘要与测试运行报告绑定进来。当前门禁是**静态完整性检查**：它校验证据声明是否齐备、对应哪一版义务，不执行测试，也不证明声明真实或规则语义正确。CI 必须实际运行所列测试；人工评审仍对技能文本、交互和规则正确性负责。不能把这个门禁当作形式化验证或安全性证明。
+冻结台账用 `sgs.coverage-ledger/2`。每项保留 `requirement`、完整有序的 `implementations` 和 `tests`。漏列一个辅助实现、换成其他义务的测试、只保留一个参数，都产生 `COVERAGE_BINDING_MISMATCH`。绑定检查还要求义务和解释全部确认、规范完整、无待办生产路径、具备独立预期。缺失证据的声明不计覆盖。
+
+| 校验 | 变化的后果 |
+| --- | --- |
+| 已审范围摘要 | 即使同步修改冻结副本，也不能删除 131 项中的任意一项、跳过木牛流马或删去范围来源 |
+| `catalog_digest` | 纳入冻结文档全部字段，包括范围问题的裁决正文和来源。变更后旧台账失效 |
+| `review_digest`、`rule_digest` | 分别绑定审查输入和执行规则的源文件。后者含参考包、规则层、契约、引擎与 Effect Runtime。任一变化需要复核 |
+| `verified_tests_digest` | 核对整份实际运行记录，包含每个参数 ID。另逐项复算其输入摘要，防止单独复用旧运行结果 |
+
+静态检查不执行测试。通过记录可以检测漂移，但不能替代 CI 重跑与规则语义审查。即使通过规则门禁，独立策略、数据划分和统计证据仍然需要单独评估。
 
 ## 下一步
 

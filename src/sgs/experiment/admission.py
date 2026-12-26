@@ -1,14 +1,9 @@
-"""Static admission gate for formal experiments (S0.6).
+"""Admission gate for the S0 workspace.
 
-The fixture is deliberately *not* an input here. A formal run may start only
-when a frozen requirement catalog is fully covered by a ledger bound to that
-exact catalog. Coverage claims are declarations with implementation and test
-references; this module validates their completeness and provenance binding,
-not whether a test passes or whether an effect implementation is correct. CI
-must run the referenced tests, and human review still owns rule correctness.
-
-A candidate manifest or an empty/incomplete ledger always produces a blocked
-report. No policy, seed, or CLI flag can bypass these conditions.
+The pure catalog/ledger comparison diagnoses structural coverage. Workspace
+admission additionally binds the reviewed scope, actual implementation,
+complete per-obligation selectors and freshly verified source inputs.
+CI reruns all cases. No candidate, incomplete or stale snapshot is admissible.
 """
 
 from __future__ import annotations
@@ -18,16 +13,31 @@ import hashlib
 import json
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
 
+from .rule_evidence import (
+    EVIDENCE_FILENAME,
+    EvidenceError,
+    RuleTestPlan,
+    checked_bindings,
+    input_hashes,
+    rule_hash,
+)
+from .rule_evidence import digest as evidence_digest
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 LEDGER_SCHEMA = "sgs.coverage-ledger/1"
+VERIFIED_LEDGER_SCHEMA = "sgs.coverage-ledger/2"
 REPORT_SCHEMA = "sgs.experiment.admission-report/1"
 CARDS_SCHEMA = "sgs.s0.card-manifest.candidate/1"
 # Ordered physical ids, faces, packs and EX flags from the selected identity
 # structure. The printed-skill review and its separate gate remain independent.
 _TARGET_ROWS_SHA256 = "d391065c93fc63f10ea6af334095cbf7375025f49881cb8691c775f7dfa50457"
+# The reviewed 161-card/25-general scope is an independent floor. Editing
+# candidates and the frozen copy together must not silently drop obligations.
+_S0_CATALOG_SHA256 = "6732d5b9901a9a1d561404911e799a58e62608b21665e6f2707bd583ea2b91fc"
 GENERALS_SCHEMA = "sgs.s0.general-roster.candidate/1"
 IDENTITY_SCHEMA = "sgs.s0.identity-mode.candidate/1"
 SETTLEMENT_SCHEMA = "sgs.s0.settlement-contract.candidate/1"
@@ -95,6 +105,9 @@ class RequirementCatalog:
     requirements: tuple[Requirement, ...]
     facets: frozenset[str] = frozenset()
     scope_gaps: tuple[ScopeGap, ...] = ()
+    frozen_snapshot: str | None = None
+    review_digest: str | None = None
+    rule_digest: str | None = None
 
     @property
     def digest(self) -> str:
@@ -114,6 +127,8 @@ class RequirementCatalog:
             ],
             "scope_gaps": [gap.to_dict() for gap in self.scope_gaps],
         }
+        if self.frozen_snapshot is not None:
+            payload["frozen_snapshot"] = self.frozen_snapshot
         encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
@@ -125,6 +140,11 @@ class CoverageClaim:
     requirement_id: str
     implementation: str
     tests: tuple[str, ...]
+    additional_implementations: tuple[str, ...] = ()
+
+    @property
+    def implementations(self) -> tuple[str, ...]:
+        return (self.implementation, *self.additional_implementations)
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +152,7 @@ class CoverageLedger:
     ruleset: str
     catalog_digest: str
     entries: tuple[CoverageClaim, ...]
+    verified_tests_digest: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,10 +200,19 @@ class AdmissionReport:
         }
 
 
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise AdmissionInputError(f"duplicate JSON field {key!r}")
+        result[key] = value
+    return result
+
+
 def _read_object(path: Path) -> dict[str, Any]:
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+        raw = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
         msg = f"cannot read JSON object {path}: {error}"
         raise AdmissionInputError(msg) from error
     if not isinstance(raw, dict):
@@ -420,6 +450,8 @@ def load_frozen_catalog(manifest_dir: Path) -> RequirementCatalog:
     """
 
     candidate = load_candidate_catalog(manifest_dir)
+    if candidate.digest != _S0_CATALOG_SHA256:
+        raise AdmissionInputError("candidate differs from the reviewed S0 scope")
     path = manifest_dir / FROZEN_CATALOG_FILENAME
     raw = _read_object(path)
     if raw.get("schema") != FROZEN_CATALOG_SCHEMA or raw.get("status") != FROZEN_STATUS:
@@ -477,6 +509,7 @@ def load_frozen_catalog(manifest_dir: Path) -> RequirementCatalog:
         )
         raise AdmissionInputError(msg)
     expected_gaps = {gap.id for gap in candidate.scope_gaps}
+    gap_sources = {gap.id: set(gap.sources) for gap in candidate.scope_gaps}
     if set(resolutions) != expected_gaps:
         msg = "frozen catalog must resolve every declared scope gap without adding or omitting ids"
         raise AdmissionInputError(msg)
@@ -494,6 +527,8 @@ def load_frozen_catalog(manifest_dir: Path) -> RequirementCatalog:
         ):
             msg = f"frozen scope-gap resolution {gap_id} needs text and non-empty sources"
             raise AdmissionInputError(msg)
+        if not gap_sources[gap_id].issubset(raw_resolution["sources"]):
+            raise AdmissionInputError(f"resolution for {gap_id} omits declared sources")
     return RequirementCatalog(
         name=candidate.name,
         version=version,
@@ -501,12 +536,16 @@ def load_frozen_catalog(manifest_dir: Path) -> RequirementCatalog:
         requirements=candidate.requirements,
         facets=candidate.facets,
         scope_gaps=(),
+        frozen_snapshot=evidence_digest(raw),
+        review_digest=raw.get("review_digest"),
+        rule_digest=raw.get("rule_digest"),
     )
 
 
 def load_ledger(path: Path) -> CoverageLedger:
     raw = _read_object(path)
-    if raw.get("schema") != LEDGER_SCHEMA:
+    verified = raw.get("schema") == VERIFIED_LEDGER_SCHEMA
+    if not verified and raw.get("schema") != LEDGER_SCHEMA:
         msg = f"{path} is not a {LEDGER_SCHEMA} coverage ledger"
         raise AdmissionInputError(msg)
     ruleset = raw.get("ruleset")
@@ -515,13 +554,25 @@ def load_ledger(path: Path) -> CoverageLedger:
     if not isinstance(ruleset, str) or not isinstance(digest, str) or not isinstance(entries, list):
         msg = "coverage ledger needs ruleset, catalog_digest, and entries"
         raise AdmissionInputError(msg)
+    receipt = raw.get("verified_tests_digest") if verified else None
+    if verified and (not isinstance(receipt, str) or not receipt.strip()):
+        raise AdmissionInputError("verified ledger needs a test evidence digest")
     claims: list[CoverageClaim] = []
     for entry in entries:
         if not isinstance(entry, dict):
             msg = "coverage ledger entries must be objects"
             raise AdmissionInputError(msg)
         requirement = entry.get("requirement")
-        implementation = entry.get("implementation")
+        implementations = (
+            entry.get("implementations") if verified else [entry.get("implementation")]
+        )
+        if (
+            not isinstance(implementations, list)
+            or not implementations
+            or any(not isinstance(item, str) for item in implementations)
+        ):
+            raise AdmissionInputError("coverage entry needs a string implementation reference")
+        implementation, *others = implementations
         tests = entry.get("tests")
         if (
             not isinstance(requirement, str)
@@ -531,12 +582,12 @@ def load_ledger(path: Path) -> CoverageLedger:
         ):
             msg = "coverage entry needs requirement, implementation, and string test references"
             raise AdmissionInputError(msg)
-        claims.append(CoverageClaim(requirement, implementation, tuple(tests)))
-    return CoverageLedger(ruleset, digest, tuple(claims))
+        claims.append(CoverageClaim(requirement, implementation, tuple(tests), tuple(others)))
+    return CoverageLedger(ruleset, digest, tuple(claims), receipt)
 
 
 def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> AdmissionReport:
-    """Evaluate all admission obligations without skipping any failure."""
+    """Compare two in-memory declarations. Launchers must use evaluate_s0_workspace."""
 
     issues: list[AdmissionIssue] = []
     if catalog.status != FROZEN_STATUS:
@@ -605,7 +656,7 @@ def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> A
             )
             continue
         invalid = False
-        if not claim.implementation.strip():
+        if any(not reference.strip() for reference in claim.implementations):
             invalid = True
             issues.append(
                 AdmissionIssue(
@@ -648,6 +699,60 @@ def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> A
     )
 
 
+def _check_execution(
+    s0_dir: Path, catalog: RequirementCatalog, ledger: CoverageLedger
+) -> list[AdmissionIssue]:
+    """Verify independent evidence for every claimed binding in a frozen workspace."""
+
+    if not ledger.verified_tests_digest:
+        return [
+            AdmissionIssue(
+                "UNVERIFIED_LEDGER",
+                catalog.name,
+                "frozen coverage requires the executed test record and all reviewed symbols",
+            )
+        ]
+    issues: list[AdmissionIssue] = []
+    try:
+        hashes = input_hashes(_REPO_ROOT, s0_dir)
+        policy = _read_object(s0_dir / "obligation-audit.json")
+        reviews = _read_object(s0_dir / "review-map.candidate.json")
+        proof = _read_object(s0_dir / EVIDENCE_FILENAME)
+        if catalog.review_digest != hashes["audit"] or catalog.rule_digest != rule_hash(_REPO_ROOT):
+            issues.append(
+                AdmissionIssue(
+                    "FROZEN_INPUTS_STALE",
+                    catalog.name,
+                    "reviewed sources or executable rule package differ from the frozen version",
+                )
+            )
+        if ledger.verified_tests_digest != evidence_digest(proof):
+            issues.append(
+                AdmissionIssue(
+                    "TEST_RECORD_MISMATCH",
+                    catalog.name,
+                    "test execution record differs from ledger",
+                )
+            )
+        bindings = checked_bindings(policy, {item.id for item in catalog.requirements})
+        for claim in ledger.entries:
+            if claim.requirement_id in bindings and bindings[claim.requirement_id] != (
+                claim.implementations,
+                claim.tests,
+            ):
+                issues.append(
+                    AdmissionIssue(
+                        "COVERAGE_BINDING_MISMATCH",
+                        claim.requirement_id,
+                        "all reviewed symbols and whole test functions must match the obligation",
+                    )
+                )
+        RuleTestPlan.from_inputs(policy, reviews).validate(proof, hashes)
+    except (EvidenceError, AdmissionInputError, OSError) as error:
+        issues.append(AdmissionIssue("INVALID_RULE_EVIDENCE", catalog.name, str(error)))
+    return issues
+
+
 def evaluate_s0_workspace(s0_dir: Path, ledger_path: Path | None = None) -> AdmissionReport:
     """Evaluate a checked-in S0 workspace in candidate or frozen mode.
 
@@ -663,13 +768,35 @@ def evaluate_s0_workspace(s0_dir: Path, ledger_path: Path | None = None) -> Admi
     if frozen_catalog_path.exists() != frozen_ledger_path.exists():
         msg = "a frozen snapshot needs both requirements.frozen.json and coverage.frozen.json"
         raise AdmissionInputError(msg)
-    if frozen_catalog_path.exists():
-        catalog = load_frozen_catalog(manifest_dir)
-        ledger = load_ledger(ledger_path or frozen_ledger_path)
-    else:
+    if not frozen_catalog_path.exists():
         catalog = load_candidate_catalog(manifest_dir)
-        ledger = load_ledger(ledger_path or s0_dir / "coverage.candidate.json")
-    return evaluate_admission(catalog, ledger)
+        return evaluate_admission(
+            catalog, load_ledger(ledger_path or s0_dir / "coverage.candidate.json")
+        )
+    if ledger_path is not None and ledger_path.resolve() != frozen_ledger_path.resolve():
+        raise AdmissionInputError("a frozen workspace cannot override its reviewed ledger")
+    catalog = load_frozen_catalog(manifest_dir)
+    ledger = load_ledger(frozen_ledger_path)
+    report = evaluate_admission(catalog, ledger)
+    problems = _check_execution(s0_dir, catalog, ledger)
+    stale = any(
+        issue.code in {"LEDGER_STALE", "LEDGER_RULESET_MISMATCH"} for issue in report.issues
+    )
+    if not problems and not stale:
+        return report
+    # A non-empty declaration is not verified coverage. A workspace-wide
+    # mismatch invalidates the entire run. A swapped binding is local.
+    invalid = {p.subject for p in problems if p.code == "COVERAGE_BINDING_MISMATCH"}
+    if stale or any(p.code != "COVERAGE_BINDING_MISMATCH" for p in problems):
+        invalid.update(item.id for item in catalog.requirements)
+    invalid.update(report.missing)
+    return replace(
+        report,
+        status="blocked",
+        covered=report.required - len(invalid),
+        missing=tuple(item.id for item in catalog.requirements if item.id in invalid),
+        issues=(*report.issues, *problems),
+    )
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -683,7 +810,7 @@ def _parser() -> argparse.ArgumentParser:
         default=Path("rulesets/standard-military/s0"),
         help="directory containing manifest/ and the coverage ledger",
     )
-    parser.add_argument("--ledger", type=Path, help="override coverage ledger path")
+    parser.add_argument("--ledger", type=Path, help="override the candidate ledger for diagnostics")
     return parser
 
 
