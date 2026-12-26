@@ -38,6 +38,7 @@ from collections.abc import Callable, Coroutine, Iterable
 from dataclasses import dataclass, field, replace
 from typing import Any, ClassVar, Literal, cast
 
+from sgs.contracts.action import SelfResourceStep
 from sgs.contracts.choice import Choice, Optional, Options, Subset
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
@@ -103,6 +104,7 @@ class _Capability:
     priority: int = 0
     pattern: EventPattern[Any] | None = None
     offer: str = ""
+    steps: tuple[SelfResourceStep, ...] = ()
     when: Callable[[BoundPlayer], bool] | None = None
     parameters: SelectOwnCards | SelectionSpec[Any] | None = None
     limit: OncePerTurn | OncePerPhase | OncePerGame | None = None
@@ -307,6 +309,35 @@ def modifier(
         return _tag(method, capability)
 
     return decorate
+
+
+def lose_health(amount: int) -> SelfResourceStep:
+    """Direct loss for the owner, including any resulting dying settlement."""
+    return SelfResourceStep("lose_health", amount)
+
+
+def draw(count: int) -> SelfResourceStep:
+    """Owner draws from the shared deck with the normal recycling rules."""
+    return SelfResourceStep("draw_cards", count)
+
+
+def _owner_step(
+    name: str, step: SelfResourceStep
+) -> tuple[str, Callable[[BoundPlayer], Coroutine[Any, Any, None]]]:
+    if step.kind == "lose_health":
+        label = f"失去{step.amount}点体力"
+
+        async def pay(owner: BoundPlayer) -> None:
+            await owner.lose_health(step.amount, message=f"{name}：{label}")
+
+        return label, pay
+
+    label = f"摸{'两' if step.amount == 2 else step.amount}张牌"
+
+    async def take(owner: BoundPlayer) -> None:
+        await owner.draw(step.amount, message=f"{name}：{label}")
+
+    return label, take
 
 
 def _active_capability(
@@ -841,6 +872,47 @@ class Skill:
 
         return decorate
 
+    def active_sequence(
+        self,
+        *steps: SelfResourceStep,
+        key: str,
+        when: Callable[[BoundPlayer], bool],
+        limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
+    ) -> Callable[[BoundPlayer], Coroutine[Any, Any, None]]:
+        """Compile fixed owner steps to a normal committed active handler.
+
+        Finish each nested settlement. A rescued owner continues, a dead
+        owner stops. Conditions on intermediate results belong in @active.
+        """
+        name = self._display_name
+        if not isinstance(key, str) or not key.isidentifier():
+            raise ContentError(f"{name}: active_sequence key must be an identifier")
+        if not steps:
+            raise ContentError(f"{name}.{key}: active_sequence needs at least one step")
+        for index, step in enumerate(steps, 1):
+            if type(step) is not SelfResourceStep:
+                raise ContentError(f"{name}.{key} step {index}: expected lose_health() or draw()")
+        compiled = tuple(_owner_step(name, step) for step in steps)
+        offer = f"{name}：" + "，然后".join(label for label, _ in compiled)
+        capability = _active_capability(
+            None,
+            name,
+            offer=offer,
+            when=when,
+            parameters=None,
+            limit=limit,
+        )
+
+        async def sequence(self: BoundPlayer) -> None:
+            for _, apply in compiled:
+                if not self.alive:
+                    return
+                await apply(self)
+
+        sequence.__name__ = key
+        self._attach(sequence, replace(capability, steps=steps))
+        return sequence
+
     def _compiled_parts(
         self, owner: type[Any], owner_id: str, attribute: str
     ) -> tuple[SkillId, list[tuple[_Capability, Callable[..., Any]]]]:
@@ -1221,6 +1293,7 @@ def _active_spec(
     when: Callable[[BoundPlayer], bool],
     parameters: SelectOwnCards | SelectionSpec[Any] | None,
     limit: OncePerTurn | OncePerPhase | OncePerGame | None,
+    steps: tuple[SelfResourceStep, ...],
 ) -> ActiveSpec:
     key = str(getattr(raw, "__name__", "activate"))
     counter, counter_scope = _usage_limit(limit)
@@ -1259,7 +1332,7 @@ def _active_spec(
     def enumerate_offers(runtime: Any, player: PlayerId, instance: int) -> Iterable[ActiveRequest]:
         if not available(runtime, player, instance):
             return ()
-        return (ActiveRequest(key, offer),)
+        return (ActiveRequest(key, offer, steps=steps),)
 
     async def execute(runtime: Any, player: PlayerId, instance: int, chosen: ActiveRequest) -> None:
         del chosen
@@ -1505,6 +1578,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 raw,
                 skill_id,
                 offer=capability.offer,
+                steps=capability.steps,
                 when=capability.when,
                 parameters=capability.parameters,
                 limit=capability.limit,

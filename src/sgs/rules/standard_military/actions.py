@@ -209,6 +209,7 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
             skill=str(action.skill),
             instance=action.instance,
             offer_key=action.offer.key,
+            steps=action.offer.steps,
         )
     if isinstance(action, RecastRequest):
         return ActionView(

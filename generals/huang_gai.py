@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from sgs.contracts.ids import SkillId
-from sgs.rules.domain import BoundPlayer
-from sgs.rules.sdk import General, Skill
+from sgs.rules.sdk import General, Skill, draw, lose_health
 
 KUROU = SkillId("standard.kurou")
 
@@ -18,11 +17,9 @@ class HuangGai(General):
 
     kurou_skill = Skill("苦肉", id=KUROU)
 
-    @kurou_skill.active(
-        offer="苦肉：失去1点体力，然后摸两张牌",
-        when=lambda self: self.is_play_phase(),
+    kurou = kurou_skill.active_sequence(
+        lose_health(1),
+        draw(2),
+        key="kurou",
+        when=lambda owner: owner.is_play_phase(),
     )
-    async def kurou(self: BoundPlayer) -> None:
-        await self.lose_health(1, message="苦肉：失去1点体力")
-        if self.alive:
-            await self.draw(2, message="苦肉：摸两张牌")

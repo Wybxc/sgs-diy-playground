@@ -104,6 +104,36 @@ if before < 2 <= after and self.alive and self.hp < self.max_hp:
 
 同一时机立即重授自己的技能可能反复获得机会。`OncePerTurn()` 只限制一份授予。请给设计明确的停止条件。在八人开发局用 `--max-effects` 限定诊断步数，[反复重授样例](../tests/test_production_effect_budget.py)按截断保存，不计胜负。直接驱动测试程序也需主动设置 `run_rule_program(..., max_steps=...)` 或使用有限探针。
 
+## 主动技中的固定资源操作
+
+若代价和后续收益都是声明时已知、作用于发动者本人的固定操作，可以使用 `Skill.active_sequence`。下例以合成技能演示，先摸一张，再失去两点体力，存活才能继续摸三张。动作顺序、菜单字段和执行由同一组步骤生成。
+
+```python
+from sgs.rules.authoring import General, OncePerPhase, Skill, draw, lose_health
+
+
+class Torch(General):
+    id = "example.torch"
+    name = "执炬"
+    faction = "test"
+    max_health = 4
+    risk = Skill("取火", id="example.torch.risk")
+    light = risk.active_sequence(
+        draw(1),
+        lose_health(2),
+        draw(3),
+        key="light",
+        when=lambda owner: owner.is_play_phase(),
+        limit=OncePerPhase(),
+    )
+```
+
+每项只接受正整数。入口 `key` 在版本内稳定，迁移原方法时保留方法名。每份授予分别计次，声明的次数在提交时扣除。每一步仍通过绑定角色的原有领域动作结算。失去体力后获救则继续，普通死亡不再执行下一步，即时终局中断父调用。没有自救牌也可以合法冒险。
+
+`UseActiveActionView.steps` 按声明顺序给出每一步的 `kind` 和 `amount`，不提供抽到什么牌、他人可否救援或预测的结算结果。旧菜单和自定义异步方法没有该字段，读取后是空元组，表示无法从此处推导效果。不要把空元组解释为免费。涉及目标、材料、条件分支、依赖前一步结果或死亡后仍需执行的工作，请用原来的 `@skill.active` 和受控 async 方法。
+
+见[授权与隐私测试](../tests/test_active_sequence.py)和[作者迁移对照](proposals/author-workflow.md#固定资源顺序的迁移)。
+
 ## 固定数量的视为材料
 
 先辨认技能要用多少张实体牌。规定恰好一张或两张时，可以写 `@skill.view_as(material_count=1)` 或 `@view_as(ID, "显示名", material_count=2)`。字段必须是正整数。编译后的 `SkillDef.view_as_capability` 保留数量，提供者返回的材料数不符时，在生成候选时报告技能 ID、牌名、预期与实际数量。未迁移的 `@skill.view_as()` 保留原行为。

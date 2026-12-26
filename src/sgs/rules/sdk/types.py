@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Literal
 
+from sgs.contracts.action import SelfResourceStep
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
@@ -312,6 +313,7 @@ class ActiveRequest:
     key: str
     label: str
     data: tuple[Any, ...] = ()
+    steps: tuple[SelfResourceStep, ...] = ()
 
 
 @dataclass(frozen=True)

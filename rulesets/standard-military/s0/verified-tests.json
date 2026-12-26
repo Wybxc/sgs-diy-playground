@@ -1,15 +1,15 @@
 {
   "schema": "sgs.s0.rule-test-evidence/1",
   "inputs": {
-    "src/sgs": "6dfece8865759b54577ab427a2a93398324735b8f785eb0be33a3317baa780f4",
-    "generals": "cb199d710983a0ab26574f922ad5f0bebcf684d5ec5153848926a7f6cae67fe5",
-    "tests": "b9f4a7b5842fc58f38c9a29c8804b1637590033d49dc0645514fdeacc8da1f71",
-    "audit": "4a94dd5c7d0307f6567f68528eb687dd0e6a6c230d84e502ef70df6226367d7f",
+    "src/sgs": "2789d083f8c49b43ef217b7b508acc835bafcb08aceceb84d6d7bd6221b461b2",
+    "generals": "de4f4b64d24f53a1880a1e992fd09029b019e5e12d54bbddc954b32ccd774147",
+    "tests": "74529c38cbc6128a1ab1dda7d994dbeb5be5db3a3cd77d8f254b115b681e469f",
+    "audit": "53015780d93c5da5ba1009dead9ac62f1ded3c29df043d32e819cd6435f5e713",
     "runner": "d1cbb424a880d44590a5c067cc18bf1adb5b16b9d6deb24a67cae8922de681a5"
   },
   "full_duty": {
-    "functions": 778,
-    "cases": 932
+    "functions": 780,
+    "cases": 934
   },
   "additional_review": {
     "functions": 138,
@@ -21,6 +21,8 @@
     "teardown"
   ],
   "passed": [
+    "tests/test_active_sequence.py::test_public_steps_do_not_predict_a_private_rescue_or_reveal_other_hands",
+    "tests/test_active_sequence.py::test_swapping_cost_steps_or_reusing_a_revoked_grant_cannot_execute",
     "tests/test_card_use_executor.py::test_settle_card_use_opens_frame_and_identity_before_commit_events",
     "tests/test_choices.py::test_filtered_empty_legal_set_raises_choice_unavailable_for_completion_and_sampling",
     "tests/test_choices.py::test_filtered_public_mismatch_is_skipped_during_legal_completion",

@@ -438,10 +438,35 @@ class UseCardActionView(ActionView):
         )
 
 
+@dataclass(frozen=True, slots=True)
+class SelfResourceStep:
+    """One public, fixed, owner-only operation. It may never be reached."""
+
+    kind: Literal["lose_health", "draw_cards"]
+    amount: int
+
+    def __post_init__(self) -> None:
+        if self.kind not in ("lose_health", "draw_cards"):
+            raise ValueError(f"unknown self resource step {self.kind!r}")
+        _positive_int(self.amount, f"{self.kind} amount")
+
+    def to_dict(self) -> dict[str, Json]:
+        return {"kind": self.kind, "amount": self.amount}
+
+    @classmethod
+    def from_dict(cls, data: Json) -> SelfResourceStep:
+        if not isinstance(data, dict) or set(data) != {"kind", "amount"}:
+            raise ValueError("a self resource step requires only kind and amount")
+        kind = data["kind"]
+        if kind not in ("lose_health", "draw_cards"):
+            raise ValueError(f"unknown self resource step {kind!r}")
+        return cls(kind, _positive_int(data["amount"], f"{kind} amount"))
+
+
 class UseActiveActionView(ActionView):
     """Typed view for selecting one currently eligible active-skill offer."""
 
-    __slots__ = ("instance", "offer_key", "player", "skill")
+    __slots__ = ("instance", "offer_key", "player", "skill", "steps")
     KIND = "use_active"
 
     def __init__(
@@ -451,20 +476,26 @@ class UseActiveActionView(ActionView):
         skill: str,
         instance: int,
         offer_key: str,
+        steps: tuple[SelfResourceStep, ...] = (),
     ) -> None:
         player = _positive_int(player, "active-action player")
         skill = _nonempty_str(skill, "active-action skill")
         instance = _nonnegative_int(instance, "active-action instance")
         offer_key = _nonempty_str(offer_key, "active-action offer_key")
-        super().__init__(
-            self.KIND,
-            (
-                ("player", player),
-                ("skill", skill),
-                ("instance", instance),
-                ("offer_key", offer_key),
-            ),
-        )
+        if not isinstance(steps, tuple) or any(
+            type(step) is not SelfResourceStep for step in steps
+        ):
+            raise ValueError("active steps must be an immutable tuple of SelfResourceStep")
+        parameters: list[tuple[str, Json]] = [
+            ("player", player),
+            ("skill", skill),
+            ("instance", instance),
+            ("offer_key", offer_key),
+        ]
+        if steps:
+            parameters.append(("steps", [step.to_dict() for step in steps]))
+        super().__init__(self.KIND, parameters)
+        object.__setattr__(self, "steps", steps)
         object.__setattr__(self, "player", player)
         object.__setattr__(self, "skill", skill)
         object.__setattr__(self, "instance", instance)
@@ -473,12 +504,18 @@ class UseActiveActionView(ActionView):
     @classmethod
     def _parse(cls, view: ActionView) -> UseActiveActionView:
         params = _params(view)
-        _check_keys(params, required={"player", "skill", "instance", "offer_key"})
+        _check_keys(
+            params, required={"player", "skill", "instance", "offer_key"}, optional={"steps"}
+        )
+        steps = params.get("steps", [])
+        if not isinstance(steps, list) or ("steps" in params and not steps):
+            raise ValueError("active steps must be a non-empty array when provided")
         return cls(
             player=_positive_int(params["player"], "active-action player"),
             skill=_nonempty_str(params["skill"], "active-action skill"),
             instance=_nonnegative_int(params["instance"], "active-action instance"),
             offer_key=_nonempty_str(params["offer_key"], "active-action offer_key"),
+            steps=tuple(SelfResourceStep.from_dict(step) for step in steps),
         )
 
 
@@ -820,6 +857,7 @@ __all__ = [
     "MaterialView",
     "ResponseProgress",
     "SelectCardActionView",
+    "SelfResourceStep",
     "UseActiveActionView",
     "UseCardActionView",
     "parse_action_view",

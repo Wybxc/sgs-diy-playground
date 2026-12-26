@@ -8724,7 +8724,8 @@
         ],
         "exceptions": [],
         "notes": [
-          "The production implementation already expresses the standard/標 repeatable 苦肉; this evidence adds the independent source table, complete positive/negative paths and counterfactual oracle rather than a new skill-specific execution branch."
+          "The production implementation already expresses the standard/標 repeatable 苦肉; this evidence adds the independent source table, complete positive/negative paths and counterfactual oracle rather than a new skill-specific execution branch.",
+          "The fixed own-resource declaration exposes its two steps without promising survival. Production skill bindings retain their instance and the same effect interpreter. Exchanging another hand between a Peach and an Evade must leave this menu unchanged but can change whether the draw step occurs."
         ]
       },
       "spec_complete": true,
@@ -8739,7 +8740,11 @@
           "sgs.rules.standard_military.actions:generate_play_actions",
           "sgs.rules.domain.deduction:deduct_health",
           "sgs.rules.domain.deduction:DeductionWindow",
-          "sgs.rules.domain.patterns:deduction_window"
+          "sgs.rules.domain.patterns:deduction_window",
+          "sgs.rules.sdk.general:Skill.active_sequence",
+          "sgs.rules.sdk.general:_owner_step",
+          "sgs.rules.domain.actions:DrawCards",
+          "sgs.rules.standard_military.actions:describe_play_action_view"
         ],
         "remaining": []
       },
@@ -8750,7 +8755,9 @@
         "tests/test_huang_gai.py::test_kurou_is_repeatable_loses_health_not_damage_and_draws_two",
         "tests/test_huang_gai.py::test_kurou_death_enters_dying_and_does_not_draw",
         "tests/test_huang_gai.py::test_kurou_rescued_from_dying_continues_to_draw_two",
-        "tests/test_s0_health_deduction_evidence.py::test_kurou_rescue_finishes_between_deduction_and_loss_aftermath_then_draws"
+        "tests/test_s0_health_deduction_evidence.py::test_kurou_rescue_finishes_between_deduction_and_loss_aftermath_then_draws",
+        "tests/test_active_sequence.py::test_public_steps_do_not_predict_a_private_rescue_or_reveal_other_hands",
+        "tests/test_active_sequence.py::test_swapping_cost_steps_or_reusing_a_revoked_grant_cannot_execute"
       ],
       "oracle": "A test-local KurouObservation oracle independently checks three real production runs against sn=126 and the shared dying order: two committed activations in one play phase (six lifecycle records, health 4→2, exactly the top four cards collected, no damage, attributed loss/draws), loss at one health rescued by Peach (dying before draw, rescue consumed, health restored, top two cards then drawn under the same invocation), and unrescued lethal loss (dying/death, no draw, dead owner). Read-only offer snapshots and separate production negatives cover absent grant, wrong phase/current player, revocation and zero-health availability; counterfactual mutations exercise each oracle failure code. With an observer for each stage and a rescuing Peach, see all seven loss/deduction windows at HP 1,1,1,0,1,1,1 in order before the two-card draw."
     },
