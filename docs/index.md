@@ -21,6 +21,7 @@
 - [领域操作与类型化结算](adr/0003-domain-operations-and-typed-settlement.md)；[技能绑定与发动作用域](adr/0004-skill-context-invocation-and-authoring-direction.md)：领域及 SDK 设计演进。
 - [原创扩展示例](../experiments/original_designs/)：从实际代码理解转换、响应规则、动态授权等通用机制。
 - [作者 DSL 草案](proposals/authoring-dsl-draft.md)；[语义组合设计提案](proposals/semantic-composability-dsl.md)：设计方向，**提案不是已实现 API**。
+- [规则 DSL 与 AI 作者任务](proposals/author-workflow.md)及[外部功能差距复核](references/noname.md#2026-12-27-功能差距复核)提供后续场景和验收标准。
 
 ## 规则符合性与实验
 

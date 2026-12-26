@@ -78,6 +78,10 @@
 
 [武将分包与可配置环境](../../docs/experiment-environments.md)作为回放之后的优先实验能力。分开锁定内容包与抽样环境，支持子集、权重、身份和阵容约束、依赖冲突检查及版本化重放。先用现有原创曹操跨多个武将池实战，分别比较固定策略环境效应、同席基准和独立重优化后的适应性，按身份、队友、对手与同场机制给出分母、区间及回放定位。目标参考池真实准入后，再根据缺失的机制和生态位扩展武将包。新内容须单独验证公开认知、生产交互和适用范围，未准入组合保持隔离。
 
+[公开项目功能差距](../../docs/references/noname.md#2026-12-27-功能差距复核)作为场景发现清单。每轮实战诊断、包准入或相关版本变更后复访。优先检验私有牌区、离场清理、响应、时机和策略可见性，规则裁决仍回到选定历史基线。
+
+[规则 DSL 与 AI 作者任务](../../docs/proposals/author-workflow.md)以原创曹操、董卓、郭嘉及合成组合为基准。在规则缺口中提炼受控原语，回放与跨环境对照就绪后验证完整作者工作流。通过同种子行为、隐私、报错定位与作者步骤衡量改进，保留统一解释器、通用策略和可消融的局部 AI。
+
 ## 证据入口
 
 - [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.modifier-denial-precedence`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-phases`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.acquired-skill-same-timing-evidence`、`review.skill-mark-departure-cleanup`、`review.qixi-converted-dismantle`、`review.qianxun-target-prohibition`、`review.lianying-atomic-hand-loss`、`review.guo-jia-yiji-evidence`、`review.zhuge-liang-guanxing-evidence`；明确各证据的窄范围。
