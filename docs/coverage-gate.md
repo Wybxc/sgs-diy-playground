@@ -17,6 +17,12 @@ uv run python -m experiments.verify_rule_evidence --check
 
 [输入摘要](../src/sgs/experiment/rule_evidence.py)涵盖 `src/sgs`、`generals`、`tests` 的 Python 源文件及验证器、工程配置、依赖锁、候选清单、审查映射和义务规范。执行前后必须一致。生成的审计报告与冻结输出不反向参与摘要。记录不写机器路径、时间或自造的 CI 状态。CI 在 3.12、3.13 上各自重新执行并核对完整的参数列表。静态摘要不能证明某人曾实际运行测试，提交的运行记录也不自动赋予正式覆盖，仍需检查 CI 与语义裁决。
 
+## 跨版本裁决的复核
+
+早期 `*.candidate.json` 和 `*.target.json` 是原始整理快照，保留当时的说明和疑问。当前范围以 [ADR-0005](adr/0005-bahamut-2018-historical-baseline.md)、[适用性裁决](../rulesets/standard-military/s0/manifest/applicability.reviewed.json) 与[逐义务依据](../rulesets/standard-military/s0/obligation-audit.md)合读。裁决覆盖全部清单的历史待核位置，保留每个原始文件的字节摘要。单独的同楼注解不能充当第二位审校者或独立版本依据。
+
+`sgs-rules-audit` 与冻结工作区门禁均校验每条疑问只出现一次，检查所连义务、牌名和实体所选标签。161 张中 105 张适用界限突破条目（含单独选入的方块五木牛流马），52 张适用军争条目，4 张适用 EX 条目。这是规则版本的标签分布，牌包构成仍是 108＋52＋1。早期藤甲备注写成减伤，采用正文及数值字段的火焰伤害 +1。改动历史输入时须复核受影响的决定、位置、来源与测试。通过此检查不能替代实际执行、范围冻结和正式准入。
+
 ## 当前事实
 
 历史目标清单 `cards.target.json` 是 44 个牌名的来源。`cards.candidate.json` 保留为前 160 张逐项对照。加载器校验目标行的有序摘要，防止缺牌、错名、换面或换序仍通过旧台账。下方旧批次中的 130 是当时的范围。

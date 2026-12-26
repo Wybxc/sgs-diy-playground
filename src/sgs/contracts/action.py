@@ -527,7 +527,8 @@ class CommitCardActionView(ActionView):
     detail. A response-card offer may extend it with known material faces,
     purpose, beneficiary, the public ``source_player`` whose pending action is
     being answered, and ``response_to`` (that pending action's public logical
-    card name), while preserving the same wire discriminator. New causal
+    card name) and use_target (the declared recipient of an ensuing USE),
+    while preserving the same wire discriminator. New causal
     fields are optional so older minimal and extended views still parse.
     """
 
@@ -545,6 +546,7 @@ class CommitCardActionView(ActionView):
         "source_instance",
         "source_player",
         "source_skill",
+        "use_target",
         "virtual",
     )
     KIND = "commit_card"
@@ -563,6 +565,7 @@ class CommitCardActionView(ActionView):
         materials: tuple[MaterialView, ...] | None = None,
         purpose: str | None = None,
         beneficiary: int | None = None,
+        use_target: int | None = None,
         source_player: int | None = None,
         response_to: str | None = None,
         response_progress: ResponseProgress | None = None,
@@ -589,6 +592,8 @@ class CommitCardActionView(ActionView):
                 raise ValueError("materials length must equal material_count")
         if purpose is not None:
             purpose = _nonempty_str(purpose, "purpose")
+        if use_target is not None:
+            use_target = _positive_int(use_target, "use_target")
         if beneficiary is not None:
             beneficiary = _positive_int(beneficiary, "beneficiary")
         if source_player is not None:
@@ -605,6 +610,7 @@ class CommitCardActionView(ActionView):
         if (
             purpose is not None
             or beneficiary is not None
+            or use_target is not None
             or source_player is not None
             or response_to is not None
         ) and materials is None:
@@ -630,6 +636,8 @@ class CommitCardActionView(ActionView):
             parameters.append(("purpose", purpose))
         if beneficiary is not None:
             parameters.append(("beneficiary", beneficiary))
+        if use_target is not None:
+            parameters.append(("use_target", use_target))
         if source_player is not None:
             parameters.append(("source_player", source_player))
         if response_to is not None:
@@ -648,6 +656,7 @@ class CommitCardActionView(ActionView):
         object.__setattr__(self, "source_equipment", source_equipment)
         object.__setattr__(self, "purpose", purpose)
         object.__setattr__(self, "beneficiary", beneficiary)
+        object.__setattr__(self, "use_target", use_target)
         object.__setattr__(self, "source_player", source_player)
         object.__setattr__(self, "response_to", response_to)
         object.__setattr__(self, "response_progress", response_progress)
@@ -670,6 +679,7 @@ class CommitCardActionView(ActionView):
                 "materials",
                 "purpose",
                 "beneficiary",
+                "use_target",
                 "source_player",
                 "response_to",
                 "response_progress",
@@ -703,6 +713,7 @@ class CommitCardActionView(ActionView):
             beneficiary=None
             if raw_beneficiary is None
             else _positive_int(raw_beneficiary, "beneficiary"),
+            use_target=params.get("use_target"),
             source_player=None
             if raw_source_player is None
             else _positive_int(raw_source_player, "source_player"),

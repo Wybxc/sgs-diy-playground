@@ -805,6 +805,8 @@ class CardUseLedger:
             msg = f"committed card event {committed.event_id!r} already has a CardUse"
             raise RuleViolation(msg)
         authorization = self._authorized_commit(committed)
+        if committed.declared_target is not None and use.targets != (committed.declared_target,):
+            raise RuleViolation("card use differs from the declared target")
         if authorization.user != use.user:
             msg = (
                 f"committed card event {committed.event_id!r} belongs to player "
@@ -1062,6 +1064,8 @@ def open_committed_use(
         user=user,
         runtime_token=runtime_token,
     )
+    if committed.declared_target is not None and targets != (committed.declared_target,):
+        raise RuleViolation("card use differs from the declared target")
     if not ignore_use_limit and ctx.card_use_limit_reached(
         user,
         committed.logical.name,

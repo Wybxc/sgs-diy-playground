@@ -96,6 +96,7 @@ class ViewAsContext:
     source_use: CardUseId | None = None
     source_effect: CardEffectId | None = None
     beneficiary: PlayerId | None = None
+    use_target: PlayerId | None = None
     _storage: tuple[PlayerId, tuple[CardId, ...]] | None = field(
         default=None, kw_only=True, repr=False, compare=False
     )
@@ -119,6 +120,7 @@ class ViewAsContext:
             ("source use", self.source_use),
             ("source effect", self.source_effect),
             ("beneficiary", self.beneficiary),
+            ("use target", self.use_target),
         ):
             if value is not None and (
                 isinstance(value, bool) or not isinstance(value, int) or value <= 0
@@ -312,6 +314,8 @@ class CommittedCard:
     moves: tuple[CardMove, ...]
     event_id: EventId
     commit_hook_applied: bool = False
+    declared_target: PlayerId | None = field(default=None, kw_only=True)
+    """Live target rules checked before this payment. Bound to the session authorization."""
     _authorization_token: object = field(
         default=_UNISSUED_COMMIT_AUTHORIZATION,
         repr=False,
@@ -484,6 +488,7 @@ class CommitCard(Action["CommittedCard"]):
     source_equipment: CardId | None = None
     reason: str = "commit logical card"
     on_commit: Callable[[], None] | None = field(default=None, compare=False, repr=False)
+    _declared_target: PlayerId | None = field(default=None, kw_only=True, repr=False)
     _offer_operation: CardOperation | None = field(default=None, compare=False, repr=False)
     _view_as_context: ViewAsContext | None = field(default=None, compare=False, repr=False)
 
@@ -543,6 +548,12 @@ class CommitCard(Action["CommittedCard"]):
         ):
             msg = "CommitCard view-as context must be a ViewAsContext or None"
             raise ValueError(msg)
+        if self._declared_target is not None and (
+            type(self._declared_target) is not int
+            or self._declared_target <= 0
+            or self.operation is not CardOperation.USE
+        ):
+            raise ValueError("a declared target requires a USE and a positive player id")
         if self._offer_operation is not None and not isinstance(
             self._offer_operation, CardOperation
         ):
@@ -552,6 +563,10 @@ class CommitCard(Action["CommittedCard"]):
     def preview(self, ctx: RuleContext) -> LogicalCard:
         """Purely revalidate and return the logical face this offer currently means."""
 
+        if self._declared_target is not None and not ctx.can_target(
+            self.player, self._declared_target, self.name, source_skill=self.source_skill
+        ):
+            raise RuleViolation("declared target is no longer legal before commitment")
         offer = _validate_material_owner(ctx, self)
         offered_face = None if offer is None else getattr(offer, "effective_face", None)
         state = ctx._engine.state
@@ -609,6 +624,7 @@ class CommitCard(Action["CommittedCard"]):
 
     async def _execute(self, ctx: RuleContext) -> CommittedCard:
         logical = self.preview(ctx)
+        declared = self._declared_target
         engine = ctx._engine
         destination = ZoneRef(ZoneKind.PROCESSING)
         moves = engine.apply_card_move(
@@ -635,6 +651,8 @@ class CommitCard(Action["CommittedCard"]):
             "virtual": logical.virtual,
             "source_instance": logical.source_instance,
         }
+        if declared is not None:
+            payload["declared_target"] = int(declared)
         if logical.source_equipment is not None:
             payload["source_equipment"] = int(logical.source_equipment)
         event = await engine.dispatch(
@@ -650,6 +668,7 @@ class CommitCard(Action["CommittedCard"]):
             logical=logical,
             moves=moves,
             event_id=event.id,
+            declared_target=declared,
             commit_hook_applied=self.on_commit is not None,
         )
 
@@ -789,6 +808,8 @@ class CommitAssistedCard(Action["CommittedCard"]):
         provider_request = self.request.for_provider(
             self.provider, allowed_names, effective_offer_operation
         )
+        if not self.request.allows_target(ctx, self.name, self.source_skill):
+            raise RuleViolation("assisted target is no longer legal before commitment")
         if not response_permitted(ctx, self.request) or not response_permitted(
             ctx, provider_request
         ):
@@ -840,6 +861,7 @@ class CommitAssistedCard(Action["CommittedCard"]):
 
     async def _execute(self, ctx: RuleContext) -> CommittedCard:
         logical = self._validated_logical(ctx)
+        declared = self.request.use_target
         engine = ctx._engine
         destination = ZoneRef(ZoneKind.PROCESSING)
         moves = engine.apply_card_move(
@@ -863,6 +885,8 @@ class CommitAssistedCard(Action["CommittedCard"]):
             "virtual": logical.virtual,
             "source_instance": logical.source_instance,
         }
+        if declared is not None:
+            payload["declared_target"] = int(declared)
         if logical.source_equipment is not None:
             payload["source_equipment"] = int(logical.source_equipment)
         event = await engine.dispatch(
@@ -878,6 +902,7 @@ class CommitAssistedCard(Action["CommittedCard"]):
             logical=logical,
             moves=moves,
             event_id=event.id,
+            declared_target=declared,
             commit_hook_applied=False,
             _assisted_invocation=(
                 None if engine.current_invocation is None else engine.current_invocation.id

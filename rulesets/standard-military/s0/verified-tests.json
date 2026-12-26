@@ -1,15 +1,15 @@
 {
   "schema": "sgs.s0.rule-test-evidence/1",
   "inputs": {
-    "src/sgs": "16cdb06d412b34e8dd4187ffc0ed2535032018b9c59cd4135938db129410d89e",
-    "generals": "6cac57f5a913e7d6046ca748d36fe8c14ed5559d05aca940ecc03dd285bdc5ea",
-    "tests": "9e935c62bdfe2f2bf28ac2f8c13b68abfc429ec6570eb32a774518c34fd82125",
-    "audit": "b71a6f946abfad6d0f20e8f060a31077d55fe342f2110bad7abf41aa16d2baa8",
+    "src/sgs": "26760ac820f6c79acc76fb7a6e14004506dfe8511862301626e57690d87a309a",
+    "generals": "cb199d710983a0ab26574f922ad5f0bebcf684d5ec5153848926a7f6cae67fe5",
+    "tests": "d7d9907519b3b0e3c5018571871563447033ba5df3df75919decb5ae68d2f8cd",
+    "audit": "5680ef3bea202531cad98fd62ad588b7f0894d613005c8d24ccce619c99c600c",
     "runner": "d1cbb424a880d44590a5c067cc18bf1adb5b16b9d6deb24a67cae8922de681a5"
   },
   "full_duty": {
-    "functions": 766,
-    "cases": 917
+    "functions": 772,
+    "cases": 925
   },
   "additional_review": {
     "functions": 138,
@@ -346,6 +346,14 @@
     "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow",
     "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
     "tests/test_s0_death_window_evidence.py::test_terminal_identity_victory_runs_before_death_windows_and_cleanup",
+    "tests/test_s0_declared_target_evidence.py::test_blade_designates_only_evader_then_allows_a_live_liuli_transfer",
+    "tests/test_s0_declared_target_evidence.py::test_borrow_sword_filters_prohibited_victim_in_generator_and_before_commit",
+    "tests/test_s0_declared_target_evidence.py::test_borrow_sword_owner_becomes_empty_after_designation_and_receives_weapon",
+    "tests/test_s0_declared_target_evidence.py::test_fixed_request_cannot_be_retargeted_or_forged_after_payment",
+    "tests/test_s0_declared_target_evidence.py::test_jijiang_preserves_designation_when_target_provides_their_last_slash",
+    "tests/test_s0_declared_target_evidence.py::test_last_evade_closes_illegal_follow_up_before_any_invitation_or_cost[assisted]",
+    "tests/test_s0_declared_target_evidence.py::test_last_evade_closes_illegal_follow_up_before_any_invitation_or_cost[converted]",
+    "tests/test_s0_declared_target_evidence.py::test_last_evade_closes_illegal_follow_up_before_any_invitation_or_cost[hand]",
     "tests/test_s0_delayed_judge_membership_evidence.py::test_delayed_judge_membership_counterfactuals_are_rejected_by_same_oracle",
     "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member",
     "tests/test_s0_delayed_tricks_evidence.py::test_indulgence_production_matches_source_heart_and_spade_oracle",

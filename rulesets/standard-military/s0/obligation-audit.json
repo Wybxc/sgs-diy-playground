@@ -1040,11 +1040,19 @@
           "locator": "sn=122 借刀殺人兩次合法性檢測；sn=112 專題二逐步可執行與失去原武器例；sn=118 O",
           "result": "corroborates",
           "detail": "The entry's second legality check at A's Slash decision, the general instruction to skip an operation that became unexecutable, and the worked loss-of-weapon example all agree: revalidate the original weapon, living target and victim rather than trusting selection-time data or moving a stale weapon."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122 借刀杀人两次检验；sn=125 空城",
+          "result": "corroborates",
+          "detail": "A Borrow Sword victim must be a legal Slash target of the weapon holder both at selection and at the later request. If the trick user's own last hand card was Borrow Sword, 空城 may become effective before that request. No illegal provider is asked or charged. Apply the remaining weapon handover when available."
         }
       ],
       "conformance_checks": [
         "Independent production evidence exercises both printed outcomes: armed target P2 actually uses a physical Slash as a new USE against P3, whose physical Evade settles and keeps the weapon; alternatively P2 declines and the original weapon moves into P1's hand while P2 keeps its Slash. It checks real actor/operation, event and discard order, target/equipment/hand facts, decisions, and ledger closure, plus mutations.",
-        "Bound tests cover nullification without transfer, two-level revalidation when nested nullification removes the original weapon, range loss with a remaining weapon (skip Slash and still transfer), forced Slash effects/evasion, absence of Wine/limit consumption, and illegal target/victim requests before movement."
+        "Bound tests cover nullification without transfer, two-level revalidation when nested nullification removes the original weapon, range loss with a remaining weapon (skip Slash and still transfer), forced Slash effects/evasion, absence of Wine/limit consumption, and illegal target/victim requests before movement.",
+        "test_s0_declared_target_evidence.py: A Borrow Sword victim must be a legal Slash target of the weapon holder both at selection and at the later request. If the trick user's own last hand card was Borrow Sword, 空城 may become effective before that request. No illegal provider is asked or charged. Apply the remaining weapon handover when available."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -2232,7 +2240,7 @@
       "exceptions": [
         "This interpretation fixes each printed weapon's own observable effect and the baseline damage stage; full ten-stage damage ordering, same-timing weapon priority and same-timing effects granted by other sources remain under timing:damage-windows and shared modifier obligations.",
         "The closed slice equips at most one weapon, so incompatible combinations such as 青釭剑 plus 古锭刀 or 寒冰剑 plus 麒麟弓 are not executed. 朱雀羽扇 conversion is verified on the single-target and forced Slash paths available with a weapon; extra-target Slash composition with another weapon-granting effect remains a target-list/multi-target obligation.",
-        "青龙偃月刀's restriction is confined to its internal follow-up request and ceases once the target designation exists; no target-transfer skill (for example 流离) is implemented in this slice, so that general retarget subsystem is a separate reference-pool obligation rather than a claim made here.",
+        "A follow-up is only offered against the original evader if the new Slash can legally designate that character. The waiver covers distance but not target prohibitions. Once becoming-target windows start, a new target can replace the recorded entry through 流离.",
         "青釭剑's named 铮 marker is represented by a typed armor-disable RuleEffect correlated with the specific target Slash effect; its observable invalidation lasts until the four listed milestones and is removed independently of whether the sword remains equipped."
       ],
       "cross_checks": [
@@ -2249,10 +2257,18 @@
           "locator": "sn=117 目標生效前與回應牌流程；sn=118 H/J 傷害流程；sn=123 六種武器條目",
           "result": "corroborates",
           "detail": "Cross-reading the response flow, damage stages and weapon clauses separates target designation, Evade cancellation, damage-causing❶/❷, final damage value and post-damage windows: this explains why Qinggang can end on an Evade before 贯石斧, why 麒麟弓 can still act on lethal damage, and why 古锭刀/麒麟弓 exclude Duel or chain damage with a different source-effect identity."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123 青龙偃月刀（界限突破）及大乔例；sn=117 成为目标",
+          "result": "corroborates",
+          "detail": "A follow-up is only offered against the original evader if the new Slash can legally designate that character. The waiver covers distance but not target prohibitions. Once becoming-target windows start, a new target can replace the recorded entry through 流离."
         }
       ],
       "conformance_checks": [
-        "Independent oracle-backed production scenarios verify 古锭刀 handless normal/fire bonus vs held-card and Duel/chain negatives; 寒冰剑 prevention, sequential discards and Duel negative; 贯石斧 forced damage/cost/self-payment; 青釭剑 black/red/armor results and armor restoration after Evade; 青龙偃月刀 decline/accept/no-second-Slash/non-evaded/recursive cases; 麒麟弓 single/dual mount/decline/lethal-before-HP and Duel/chain negatives; 朱雀羽扇 accept/decline/vine/fire-thunder and post-武圣 conversion. Existing production tests add range, Borrow-Sword attribution, Qinggang ending/finalization and armor ordering."
+        "Independent oracle-backed production scenarios verify 古锭刀 handless normal/fire bonus vs held-card and Duel/chain negatives; 寒冰剑 prevention, sequential discards and Duel negative; 贯石斧 forced damage/cost/self-payment; 青釭剑 black/red/armor results and armor restoration after Evade; 青龙偃月刀 decline/accept/no-second-Slash/non-evaded/recursive cases; 麒麟弓 single/dual mount/decline/lethal-before-HP and Duel/chain negatives; 朱雀羽扇 accept/decline/vine/fire-thunder and post-武圣 conversion. Existing production tests add range, Borrow-Sword attribution, Qinggang ending/finalization and armor ordering.",
+        "test_s0_declared_target_evidence.py: A follow-up is only offered against the original evader if the new Slash can legally designate that character. The waiver covers distance but not target prohibitions. Once becoming-target windows start, a new target can replace the recorded entry through 流离."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -2687,10 +2703,18 @@
           "locator": "sn=117 使用流程案例2、3、4：大喬流離改寫多目標殺清單",
           "result": "corroborates",
           "detail": "The worked examples show the replacement entry receiving its own becoming and target-after opportunities, all entries resorted by current-turn order, and duplicate target characters remaining separate through later target-after timing and effects."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123 青龙偃月刀大乔例；sn=126 流离",
+          "result": "corroborates",
+          "detail": "A follow-up is only offered against the original evader if the new Slash can legally designate that character. The waiver covers distance but not target prohibitions. Once becoming-target windows start, a new target can replace the recorded entry through 流离."
         }
       ],
       "conformance_checks": [
-        "Real production Slash uses, the authored DaQiao 流离 trigger, generic TransferCardTarget and CardUseLedger target-entry mechanics cover acceptance and decline, cost discard, original-user versus owner attack range, live 空城 prohibition, stable reordering, duplicate entries, equipment-loss recovery during cost, fresh becoming events, immutable committed targets and forged/stale/double-transfer rejection. The independent oracle rejects counterfactual mutations of every observed field."
+        "Real production Slash uses, the authored DaQiao 流离 trigger, generic TransferCardTarget and CardUseLedger target-entry mechanics cover acceptance and decline, cost discard, original-user versus owner attack range, live 空城 prohibition, stable reordering, duplicate entries, equipment-loss recovery during cost, fresh becoming events, immutable committed targets and forged/stale/double-transfer rejection. The independent oracle rejects counterfactual mutations of every observed field.",
+        "test_s0_declared_target_evidence.py: A follow-up is only offered against the original evader if the new Slash can legally designate that character. The waiver covers distance but not target prohibitions. Once becoming-target windows start, a new target can replace the recorded entry through 流离."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -2726,10 +2750,18 @@
           "locator": "sn=125 標準/標諸葛亮空城；sn=117 目標合法性；sn=121 三面殺；sn=125 離間空城例",
           "result": "corroborates",
           "detail": "The labeled general entry states the locked empty-hand prohibition for Slash and Duel; the target/use rules require live legality at declaration; the three Slash faces share the logical Slash name; and the 离间 example confirms the empty-hand rule is evaluated on the live target rather than a fixture assumption."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 激将与空城；sn=123 青龙偃月刀",
+          "result": "corroborates",
+          "detail": "A last Evade makes the next Slash designation illegal, whereas supplying a last Slash after the original assisted designation does not retroactively invalidate it."
         }
       ],
       "conformance_checks": [
-        "Real production target queries, play-action generation and direct card-use submissions cover empty-hand blocked for 杀/火杀/雷杀/决斗, equipment-only still blocked, one-card hand allowed, revoked grant allowed, and a grant on another player not affecting an empty-hand target. The independent oracle checks offer names, rejected/accepted direct submissions, pure-query results, contribution source/reason, zero mutation before rejection and state invariants."
+        "Real production target queries, play-action generation and direct card-use submissions cover empty-hand blocked for 杀/火杀/雷杀/决斗, equipment-only still blocked, one-card hand allowed, revoked grant allowed, and a grant on another player not affecting an empty-hand target. The independent oracle checks offer names, rejected/accepted direct submissions, pure-query results, contribution source/reason, zero mutation before rejection and state invariants.",
+        "test_s0_declared_target_evidence.py: A last Evade makes the next Slash designation illegal, whereas supplying a last Slash after the original assisted designation does not retroactively invalidate it."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -2907,13 +2939,18 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=125 激將◆ 特殊使用/打出流程；sn=117 使用、打出、實體牌與轉化；sn=112 同時機順序；sn=118 O 即時終局",
           "claim": "The special use flow declares a Slash and a legal target for a material-less normal Slash, then asks other Shu characters in sequence whether to play a Slash. The first accepted helper's physical or converted Slash becomes the corresponding material of the owner's Slash while its materials and conversion remain attributed to the helper; no provider terminates the special flow without a Slash use/play. The special play flow similarly lets a helper's played Slash supply the owner's Slash play."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110 攻击范围之刘备激将例，交叉 sn=121 普杀及 sn=125 激将",
+          "claim": "For the initial active declaration apply sn=110's named 刘备 example requiring attack range. Reading only sn=125's material-less reference with sn=121's generic material-less Slash would instead allow distant targets. The named example governs this special declaration. A forced use may supply its own explicit distance waiver."
         }
       ],
       "exceptions": [
         "Only standard/標 刘备 激将 and its special use/play flow are interpreted. Other printed modes and labeled variants of 刘备 are excluded rather than merged.",
         "A helper must be a different living Shu character and holds or legally converts a matching Slash. Declines continue in current-turn living seat order; non-Shu or dead helpers, wrong names/operations, moved materials, revoked grants and terminal closure provide no card.",
         "The helper plays a physical or converted Slash even when the resulting logical operation is the owner's USE (for example 借刀杀人); the provider-side PLAY context is distinct from the owner's logical operation and from recursive assistance. A helper request caused by 激将 or 勤王 cannot itself invoke assistance.",
-        "The source's special flow states that after a helper plays the Slash the owner chooses the already-declared target without repeating legality checks. Production retains the initial legal target choice and still revalidates live target, ownership, grant and cost at the shared commit boundary, so a target/state invalidated by a nested change fails closed rather than using stale authority.",
+        "For the initial active declaration apply sn=110's named 刘备 example requiring attack range. Reading only sn=125's material-less reference with sn=121's generic material-less Slash would instead allow distant targets. The named example governs this special declaration. A forced use may supply its own explicit distance waiver.",
         "If no Shu helper supplies a Slash, no CardUse or slash-limit charge is fabricated; the special use flow terminates. A CardRequest caller may still fall back to another remaining own response offer."
       ],
       "cross_checks": [
@@ -2930,10 +2967,18 @@
           "locator": "sn=117 實體牌與無對應實體牌；sn=121 普/火/雷【殺】；sn=112 同時機順序；sn=118 O 終局",
           "result": "clarifies",
           "detail": "The shared card-use/play definitions distinguish a helper's actual playing of a Slash from the owner's logical use/play, and the Slash faces rule lets a supplied 杀/火杀/雷杀 keep its real physical face/nature while the owner remains the logical user and damage source. The current-turn order and terminal boundary delimit who is asked and when no further movement or use may occur."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 激将使用流程与诸葛亮提供末张杀例；sn=110 攻击范围",
+          "result": "corroborates",
+          "detail": "The chosen player can supply their last Slash for 激将. Validate the original designation before payment; do not reopen it when the material moves and the provider's hand becomes empty. Keep the authorized user, logical card, provider, single declared target and one-shot use bound to the session. This neither grants a different target nor pays unrelated costs."
         }
       ],
       "conformance_checks": [
-        "Real production active play-action generation/execution, Duel PLAY response and 借刀杀人 forced USE response exercise physical and 武圣-converted Shu providers, turn-order decline continuation, non-Shu exclusion, no-provider non-use, concrete-phase slash-limit sharing/reset, target range and legal-target filtering, revoked-grant termination, real eight-seat lord-only initialization and provider-PLAY versus owner-USE separation. JijiangObservation is derived independently from the selected clauses and rejects counterfactual mutations of every observed field."
+        "Real production active play-action generation/execution, Duel PLAY response and 借刀杀人 forced USE response exercise physical and 武圣-converted Shu providers, turn-order decline continuation, non-Shu exclusion, no-provider non-use, concrete-phase slash-limit sharing/reset, target range and legal-target filtering, revoked-grant termination, real eight-seat lord-only initialization and provider-PLAY versus owner-USE separation. JijiangObservation is derived independently from the selected clauses and rejects counterfactual mutations of every observed field.",
+        "test_s0_declared_target_evidence.py: The chosen player can supply their last Slash for 激将. Validate the original designation before payment; do not reopen it when the material moves and the provider's hand becomes empty. Keep the authorized user, logical card, provider, single declared target and one-shot use bound to the session. This neither grants a different target nor pays unrelated costs."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -2942,7 +2987,7 @@
         "If the first Shu helper declines, the next living Shu helper is asked; a non-Shu holder is skipped and keeps its Slash. If no helper supplies a Slash, no CardUse or slash use-limit charge is created.",
         "During a Duel, Liu Bei may invoke 激将 to play a Slash as a PLAY response; under 借刀杀人, a converted red card played through 武圣 can supply Liu Bei's forced USE while the card's provider-side action remains PLAY and its final Slash use keeps Liu Bei as user.",
         "After 激将 supplies one Slash in a concrete play phase, the shared Slash use limit is consumed and a second Slash offer disappears even if Liu Bei still holds a physical Slash; entering a new concrete play phase restores both offers. Revoking 激将 removes both active and assistance offers.",
-        "A target outside attack range is absent from the initial 激将 target candidates; after the target choice and helper supply, the shared production commit still revalidates live target/material/grant/terminal state rather than assuming the initial choice remains authorized."
+        "The chosen player can supply their last Slash for 激将. Validate the original designation before payment; do not reopen it when the material moves and the provider's hand becomes empty. Keep the authorized user, logical card, provider, single declared target and one-shot use bound to the session. This neither grants a different target nor pays unrelated costs."
       ]
     },
     "interp.hujia-assisted-response": {
@@ -3726,19 +3771,21 @@
       "oracle": "A test-local definition oracle derives Liu Bei's name, Shu faction, male metadata, maximum health 4, ordered skills 仁德/激将, initial grants and lord classification from sn=125 and the lord-tag definition; it compiles the real General class, checks the production bundle membership and observes real eight-seat identity initialization keeping 激将 only on the lord. Counterfactual metadata, skill order and grant mutations are rejected."
     },
     "skill:std-general-08:激将": {
-      "interpretation_refs": ["interp.jijiang-assisted-slash"],
+      "interpretation_refs": [
+        "interp.jijiang-assisted-slash"
+      ],
       "baseline": {
         "status": "confirmed",
-        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【劉備】——亂世的梟雄 體力上限 4（標）激將；sn=125 激將◆ 特殊使用/打出流程；sn=117 使用與打出、實體牌與轉化；sn=112 同時機順序；sn=118 O 終局",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【劉備】——亂世的梟雄 體力上限 4（標）激將；sn=125 激將◆ 特殊使用/打出流程；sn=117 使用與打出、實體牌與轉化；sn=112 同時機順序；sn=118 O 終局；sn=110 攻击范围的刘备特例；sn=125 末张杀应激将例",
         "conditions": [
           "When the living owner with an active 激将 grant needs to use or play a Slash, not because of responding to 激将 or 勤王, 激将 may be invoked. In the owner's own entered play phase, the active offer requires another living Shu character, an available Slash slot under the shared concrete-phase use limit, and at least one legal other living target within attack range; choosing the offer selects the declared Slash target before the active invocation commits.",
           "A committed 激将 invocation asks eligible other living Shu characters in current-turn living seat order whether to play one matching Slash. The first accepted helper commits a physical or legally converted Slash from their own hand or equipment as the owner's logical Slash use/play; the helper's materials and conversion stay attributed to the helper, the owner remains the logical user/damage source, and a decline continues to the next helper.",
           "Active use transfers the helper-committed Slash into the shared Slash use rule with the chosen target; the operation and cost are the owner's formal USE, and the concrete-phase Slash limit is charged at commit. Duel or other PLAY requests use the helper's PLAY result, while forced USE requests such as 借刀杀人 keep owner USE with helper-side PLAY conversion context.",
-          "If no helper supplies a Slash, no CardUse is opened, no material moves and no Slash use count is consumed; the active flow returns and a CardRequest path may still fall back to the owner's own remaining response offer. Revoked grants, non-Shu/dead helpers, wrong operation/name, recursion, stale targets/materials and terminal closure create no valid assisted use."
+          "If no helper supplies a Slash, no CardUse is opened, no material moves and no Slash use count is consumed; the active flow returns and a CardRequest path may still fall back to the owner's own remaining response offer. Revoked grants, non-Shu/dead helpers, wrong operation/name, recursion, stale targets/materials and terminal closure create no valid assisted use.",
+          "The chosen player can supply their last Slash for 激将. Validate the original designation before payment; do not reopen it when the material moves and the provider's hand becomes empty. Keep the authorized user, logical card, provider, single declared target and one-shot use bound to the session. This neither grants a different target nor pays unrelated costs."
         ],
         "exceptions": [
           "Only the selected standard/標 Liu Bei 激将 clause and its special use/play flow are covered. Other printed modes and labeled variants, and the separate 勤王 skill, are excluded.",
-          "The source special flow says the final target assignment after a helper plays Slash does not repeat legality checks. Production still revalidates live ownership, grant, cost and target at the shared commit boundary; if a nested helper event invalidates the initial target or state, the use fails closed instead of granting stale authority.",
           "A helper's side is PLAY (打出) even when the resulting logical card is the owner's formal USE; converted Slash providers are evaluated in that helper PLAY context. Assistance is not recursively enabled for a helper request arising from 激将 or 勤王.",
           "The active play-phase 激将 offer shares the ordinary Slash limit per concrete play phase; declining or failing to obtain a helper card does not charge it, while a completed assisted Slash use does. An owner's own physical Slash may remain available alongside 激将 before the limit is spent."
         ],
@@ -3768,7 +3815,14 @@
           "sgs.rules.standard_military.actions:generate_play_actions",
           "sgs.rules.standard_military.actions:execute_play_action",
           "sgs.rules.standard_military.usage:use_card",
-          "sgs.rules.standard_military.basic:SlashCardRule"
+          "sgs.rules.standard_military.basic:SlashCardRule",
+          "sgs.rules.domain.cardrequest:CardRequest.allows_target",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.cardplay:CommitCard.preview",
+          "sgs.rules.domain.cardplay:CommitAssistedCard._validated_logical",
+          "sgs.rules.domain.carduse:CardUseLedger.bind_commit",
+          "sgs.rules.domain.carduse:open_committed_use",
+          "sgs.rules.standard_military.usage:_require_legal_target_rules"
         ],
         "remaining": []
       },
@@ -3781,9 +3835,11 @@
         "tests/test_s0_reference_liu_bei_jijiang_evidence.py::test_jijiang_revoked_grant_offers_neither_active_nor_assistance",
         "tests/test_s0_reference_liu_bei_jijiang_evidence.py::test_liubei_compiles_complete_metadata_and_provider_operation",
         "tests/test_s0_reference_liu_bei_jijiang_evidence.py::test_liubei_real_identity_setup_keeps_jijiang_only_on_lord",
-        "tests/test_s0_reference_liu_bei_jijiang_evidence.py::test_assisted_provider_operation_keeps_play_conversion_distinct_from_owner_use"
+        "tests/test_s0_reference_liu_bei_jijiang_evidence.py::test_assisted_provider_operation_keeps_play_conversion_distinct_from_owner_use",
+        "tests/test_s0_declared_target_evidence.py::test_jijiang_preserves_designation_when_target_provides_their_last_slash",
+        "tests/test_s0_declared_target_evidence.py::test_fixed_request_cannot_be_retargeted_or_forged_after_payment"
       ],
-      "oracle": "A test-local JijiangObservation oracle derives expected decisions, option action kinds, accepted/rejected behavior, invocation lifecycle, formal CardUse identities/operations/providers/conversions/targets, health, hand conservation, discard and processing closure from sn=125 plus the shared use/play and terminal clauses. Real production play-action execution, Duel response and 借刀杀人 forced USE runs reject counterfactual mutations of every observed field."
+      "oracle": "A test-local JijiangObservation oracle derives expected decisions, option action kinds, accepted/rejected behavior, invocation lifecycle, formal CardUse identities/operations/providers/conversions/targets, health, hand conservation, discard and processing closure from sn=125 plus the shared use/play and terminal clauses. Real production play-action execution, Duel response and 借刀杀人 forced USE runs reject counterfactual mutations of every observed field.; test_s0_declared_target_evidence.py checks the cited designation and payment boundary with compiled skills, concrete moves and recipients"
     },
     "general:std-general-01": {
       "interpretation_refs": ["interp.reference-metadata"],
@@ -4997,7 +5053,9 @@
       "oracle": "Independent production scenarios check target-first alternation across normal/fire/thunder Slash faces, the first unable player losing one normal health to the other, sequential PLAY commitments and immediate discard rather than nested uses, decision order with no fabricated empty decision, nullification cancellation, ledger closure and counterfactual mutations; existing production tests cover decline retention, restoration, forged responses, lethal dying and illegal requests."
     },
     "card-rule:借刀杀人": {
-      "interpretation_refs": ["interp.borrow-sword-forced-slash"],
+      "interpretation_refs": [
+        "interp.borrow-sword-forced-slash"
+      ],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=122【借刀殺人】（界限突破/3V3/國-標）及兩次合法性檢測；sn=112 專題二逐步檢查與武器離場例；sn=118 O；sn=110 裝備牌技能",
@@ -5005,7 +5063,8 @@
           "借刀杀人是出牌阶段使用的普通锦囊，目标为一名其他存活且体力为正的角色；该目标装备区必须有武器牌，且在其攻击范围内至少有一名可作为其使用【杀】合法目标的角色。使用者同时选择该目标与一名受害者。",
           "目标被要求对受害者使用一张【杀】，这是一笔归属于目标的独立真实 USE，不是使用者直接造成的伤害，也不继承使用者的【酒】、次数或装备加成；被杀正常响应、防具和伤害路径处理和归属。若目标实际使用杀，原武器保留在目标装备区；若使用者未使用（没有可打出的杀或选择不打出），目标将其实时装备的原武器交给借刀杀人的使用者。",
           "使用过程中复验两次合法性：选择受害者时必须存在当前合法杀目标；在目标是否使用杀的执行点再次确认目标存活、原武器仍在目标装备区、受害者存活且仍在该目标当前攻击范围内。不能以旧目标信息强制使用杀，也不能把已离开装备区的原武器或替换物当成原武器转移。",
-          "普通【无懈可击】链先于执行动作结算；有效抵消不要求目标使用杀且不转移武器。目标失去原武器时结果为不可用，不继续使用杀或转移旧武器；仅有受害者离场/超出范围时，跳过不能执行的用杀步骤，并在目标仍有原武器且使用者可接收时继续可执行的转交分支。终局与死亡按共享规则中断剩余操作，借刀杀人在收尾时进入弃牌堆。"
+          "普通【无懈可击】链先于执行动作结算；有效抵消不要求目标使用杀且不转移武器。目标失去原武器时结果为不可用，不继续使用杀或转移旧武器；仅有受害者离场/超出范围时，跳过不能执行的用杀步骤，并在目标仍有原武器且使用者可接收时继续可执行的转交分支。终局与死亡按共享规则中断剩余操作，借刀杀人在收尾时进入弃牌堆。",
+          "A Borrow Sword victim must be a legal Slash target of the weapon holder both at selection and at the later request. If the trick user's own last hand card was Borrow Sword, 空城 may become effective before that request. No illegal provider is asked or charged. Apply the remaining weapon handover when available."
         ],
         "exceptions": [
           "Only the selected identity-mode Borrow Sword entry is in scope; adjacent other-mode variants and arbitrary target-list modification skills are not additional printed clauses.",
@@ -5025,7 +5084,13 @@
           "sgs.rules.standard_military.tricks:BorrowSwordUsePlan",
           "sgs.rules.standard_military.tricks:resolve_forced_slash",
           "sgs.rules.standard_military.usage:use_card",
-          "sgs.rules.domain.carduse:open_committed_use"
+          "sgs.rules.domain.carduse:open_committed_use",
+          "sgs.rules.domain.cardrequest:CardRequest.allows_target",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.cardplay:CommitCard.preview",
+          "sgs.rules.domain.cardplay:CommitAssistedCard._validated_logical",
+          "sgs.rules.domain.carduse:CardUseLedger.bind_commit",
+          "sgs.rules.standard_military.usage:_require_legal_target_rules"
         ],
         "remaining": []
       },
@@ -5041,9 +5106,11 @@
         "tests/test_standard_military_borrow_sword.py::test_illegal_borrow_sword_requests_are_rejected_before_movement_and_leave_no_records",
         "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_revalidates_weapon_after_nested_nullification_before_target_slash",
         "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_skips_out_of_range_slash_but_transfers_remaining_weapon",
-        "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_does_not_transfer_weapon_already_discarded_during_nullification"
+        "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_does_not_transfer_weapon_already_discarded_during_nullification",
+        "tests/test_s0_declared_target_evidence.py::test_borrow_sword_filters_prohibited_victim_in_generator_and_before_commit",
+        "tests/test_s0_declared_target_evidence.py::test_borrow_sword_owner_becomes_empty_after_designation_and_receives_weapon"
       ],
-      "oracle": "Independent production evidence checks two real branches: armed target uses a physical Slash as its own USE and the Evade keeps the weapon; target declines and the original weapon moves to the user's hand while the Slash remains. It verifies physical operations, decision contexts, attribution, damage absence, cards and ledger closure and rejects counterfactual mutations; bound production tests cover sequential weapon/range revalidation, nullification and illegal selection."
+      "oracle": "Independent production evidence checks two real branches: armed target uses a physical Slash as its own USE and the Evade keeps the weapon; target declines and the original weapon moves to the user's hand while the Slash remains. It verifies physical operations, decision contexts, attribution, damage absence, cards and ledger closure and rejects counterfactual mutations; bound production tests cover sequential weapon/range revalidation, nullification and illegal selection.; test_s0_declared_target_evidence.py checks the cited designation and payment boundary with compiled skills, concrete moves and recipients"
     },
     "card-rule:火攻": {
       "interpretation_refs": ["interp.fire-attack-reveal-payment"],
@@ -5859,10 +5926,10 @@
         "conditions": [
           "青龙偃月刀 is an attack-range-3 optional weapon. After its owner's 【杀】 is offset by another character's 【闪】, the owner may use a follow-up 【杀】 on that same character without distance restriction.",
           "The follow-up is a real Slash use with its own CardUse/CardEffect/resolve path, permissions waiving play-phase/distance/use-limit only as declared by this ability, and normal material/response/damage/armor/weapon composition. Declining, having no second Slash, or the first Slash not being Evade-offset offers no follow-up.",
-          "The printed restriction that only that target is legal ceases to constrain legality from the first-target timing; production's follow-up targets only the original target and attaches no post-designation target prohibition. A follow-up Slash that is itself Evade-offset can recurse through the same flow."
+          "The printed restriction that only that target is legal ceases to constrain legality from the first-target timing; production's follow-up targets only the original target and attaches no post-designation target prohibition. A follow-up Slash that is itself Evade-offset can recurse through the same flow.",
+          "A follow-up is only offered against the original evader if the new Slash can legally designate that character. The waiver covers distance but not target prohibitions. Once becoming-target windows start, a new target can replace the recorded entry through 流离."
         ],
         "exceptions": [
-          "Generic target-transfer skills such as 流离 and other-limit/skill effects that add targets are separate reference-pool obligations not implemented in this slice; no target-transfer window exists in production, so the card-specific restriction never blocks a later target change.",
           "Cross-weapon/same-timing ordering of the original Evade, Qinggang/weapon disabling and follow-up effects is governed by the shared target/use timing obligations."
         ],
         "notes": [
@@ -5877,7 +5944,14 @@
           "sgs.rules.standard_military.basic:_resolve_qinglong_blade_follow_up",
           "sgs.rules.standard_military.basic:_resolve_slash_effect",
           "sgs.rules.standard_military.geometry:equipped_production_weapon",
-          "sgs.rules.standard_military.usage:use_card"
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.cardrequest:CardRequest.allows_target",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.cardplay:CommitCard.preview",
+          "sgs.rules.domain.cardplay:CommitAssistedCard._validated_logical",
+          "sgs.rules.domain.carduse:CardUseLedger.bind_commit",
+          "sgs.rules.domain.carduse:open_committed_use",
+          "sgs.rules.standard_military.usage:_require_legal_target_rules"
         ],
         "remaining": []
       },
@@ -5888,9 +5962,12 @@
         "tests/test_standard_military_qinglong_blade_rules.py::test_qinglong_blade_decline_keeps_second_slash_and_deals_no_damage",
         "tests/test_standard_military_qinglong_blade_rules.py::test_qinglong_blade_is_not_offered_without_another_slash_in_hand",
         "tests/test_standard_military_qinglong_blade_rules.py::test_qinglong_blade_follow_up_can_itself_trigger_after_a_second_evade",
-        "tests/test_standard_military_qinglong_blade_rules.py::test_borrow_sword_forced_slash_can_trigger_qinglong_blade_follow_up"
+        "tests/test_standard_military_qinglong_blade_rules.py::test_borrow_sword_forced_slash_can_trigger_qinglong_blade_follow_up",
+        "tests/test_s0_declared_target_evidence.py::test_blade_designates_only_evader_then_allows_a_live_liuli_transfer",
+        "tests/test_s0_declared_target_evidence.py::test_last_evade_closes_illegal_follow_up_before_any_invitation_or_cost",
+        "tests/test_s0_declared_target_evidence.py::test_fixed_request_cannot_be_retargeted_or_forged_after_payment"
       ],
-      "oracle": "A QinglongObservation oracle derived from the Evade-after follow-up clause checks real production runs for the ordered status chain, final nature/damage, health, hand material counts, weapon retention, decisions, closure and invariants; counterfactual chain/status, final damage, health, hand counts, decisions, weapon, closure and invariant mutations are rejected."
+      "oracle": "A QinglongObservation oracle derived from the Evade-after follow-up clause checks real production runs for the ordered status chain, final nature/damage, health, hand material counts, weapon retention, decisions, closure and invariants; counterfactual chain/status, final damage, health, hand counts, decisions, weapon, closure and invariant mutations are rejected.; test_s0_declared_target_evidence.py checks the cited designation and payment boundary with compiled skills, concrete moves and recipients"
     },
     "card-rule:朱雀羽扇": {
       "interpretation_refs": [
@@ -8366,14 +8443,17 @@
       "oracle": "A test-local GuanxingObservation oracle derives expected decisions, per-view owner/peer privacy snapshots, full deck permutations for chosen top and bottom orders, exact movement batches, counted living-role cap/exclusion, scope negatives, refill preservation, short-pile draw terminal, attribution and invariants from sn=125/sn=110/sn=117/sn=112 and scenario inputs. Real production prepare-phase dispatches and shared private-deck actions cover all paths; counterfactual mutations reject every oracle field."
     },
     "skill:std-general-11:空城": {
-      "interpretation_refs": ["interp.zhuge-liang-kongcheng"],
+      "interpretation_refs": [
+        "interp.zhuge-liang-kongcheng"
+      ],
       "baseline": {
         "status": "confirmed",
-        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相（標）空城；sn=117 目標合法性；sn=121【殺】三實體面",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相（標）空城；sn=117 目標合法性；sn=121【殺】三實體面；sn=123 青龙偃月刀及流离例；sn=125 激将末张杀例",
         "conditions": [
           "空城 is a locked skill on the selected standard/標 诸葛亮. For a living holder with zero hand cards, the holder is not a legal target of logical 杀 (including physical 火杀 and 雷杀 faces) or logical 决斗; the prohibition is a typed target-legality contribution, never a response-count of zero.",
           "The query uses public target state and live hand count only: equipment or judge-zone cards do not count as hand cards, hidden hand identities are never exposed to the query, and a target with at least one hand card is not forbidden by 空城.",
-          "Every play-action offer and direct commit recomputes the query. Forbidden direct requests fail before any state mutation or trace record; the contribution belongs to the concrete grant, so revoking it restores legal targeting and granting it to another character does not block this target."
+          "Every play-action offer and direct commit recomputes the query. Forbidden direct requests fail before any state mutation or trace record; the contribution belongs to the concrete grant, so revoking it restores legal targeting and granting it to another character does not block this target.",
+          "A last Evade makes the next Slash designation illegal, whereas supplying a last Slash after the original assisted designation does not retroactively invalidate it."
         ],
         "exceptions": [
           "Only the selected standard/標 空城 clause is in this obligation; 观星 and the complete general definition have their own obligations.",
@@ -8393,16 +8473,27 @@
           "sgs.rules.sdk.registry:RuleBook.target_contributions",
           "sgs.rules.domain.rulequery:RuleQuery.can_target",
           "sgs.rules.standard_military.actions:generate_play_actions",
-          "sgs.rules.standard_military.usage:use_card"
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.cardrequest:CardRequest.allows_target",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.cardplay:CommitCard.preview",
+          "sgs.rules.domain.cardplay:CommitAssistedCard._validated_logical",
+          "sgs.rules.domain.carduse:CardUseLedger.bind_commit",
+          "sgs.rules.domain.carduse:open_committed_use",
+          "sgs.rules.standard_military.usage:_require_legal_target_rules"
         ],
         "remaining": []
       },
       "full_duty_tests": [
         "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_production_scenarios_match_source_oracle",
         "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_oracle_rejects_counterfactual_mutations",
-        "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_compiled_bundle_includes_kongcheng_alongside_guanxing"
+        "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_compiled_bundle_includes_kongcheng_alongside_guanxing",
+        "tests/test_s0_declared_target_evidence.py::test_last_evade_closes_illegal_follow_up_before_any_invitation_or_cost",
+        "tests/test_s0_declared_target_evidence.py::test_borrow_sword_filters_prohibited_victim_in_generator_and_before_commit",
+        "tests/test_s0_declared_target_evidence.py::test_borrow_sword_owner_becomes_empty_after_designation_and_receives_weapon",
+        "tests/test_s0_declared_target_evidence.py::test_jijiang_preserves_designation_when_target_provides_their_last_slash"
       ],
-      "oracle": "A test-local KongChengObservation oracle derives expected eligible card names, direct rejection outcomes, pure RuleQuery results and contribution source/reason from the selected sn=125/sn=117/sn=121 conditions and scenario inputs. Real production action generation, direct use_card submissions and RuleQuery.can_target cover empty-hand blocked, equipment-only blocked, nonempty-hand allowed, revoked-grant allowed and other-owner allowed; counterfactual mutations reject every oracle field."
+      "oracle": "A test-local KongChengObservation oracle derives expected eligible card names, direct rejection outcomes, pure RuleQuery results and contribution source/reason from the selected sn=125/sn=117/sn=121 conditions and scenario inputs. Real production action generation, direct use_card submissions and RuleQuery.can_target cover empty-hand blocked, equipment-only blocked, nonempty-hand allowed, revoked-grant allowed and other-owner allowed; counterfactual mutations reject every oracle field.; test_s0_declared_target_evidence.py checks the cited designation and payment boundary with compiled skills, concrete moves and recipients"
     },
     "skill:std-general-20:国色": {
       "interpretation_refs": [
@@ -8499,14 +8590,17 @@
       "oracle": "A test-local definition oracle derived from the selected sn=126 standard/標 Da Qiao metadata compiles the real General class and checks identity, Wu faction, female gender, maximum health 3, ordered 国色/流离 skills, initial grants, untagged metadata and the compiled 流离 beginning-target timing; production bundle membership checks the full class outside the simulator package and rejects counterfactual metadata mutations."
     },
     "skill:std-general-20:流离": {
-      "interpretation_refs": ["interp.daqiao-liuli-target-transfer"],
+      "interpretation_refs": [
+        "interp.daqiao-liuli-target-transfer"
+      ],
       "baseline": {
         "status": "confirmed",
-        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【大喬】——矜持之花（標）流離；sn=117 成為目標時與目標清單改寫、流離例證；sn=112 同時機順序；sn=118 O 終局",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【大喬】——矜持之花（標）流離；sn=117 成為目標時與目標清單改寫、流離例證；sn=112 同時機順序；sn=118 O 終局；sn=123 青龙偃月刀及流离例；sn=125 激将末张杀例",
         "conditions": [
           "When the living owner of a 流离 grant becomes a target of a committed Slash (logical name 杀, including printed 普/火/雷 faces), they may invoke 流离, discard one own hand or equipment card as the cost, and choose a replacement living character who lies in the owner's attack range and is a legal target of that Slash. Distance-relation restriction rules do not block that eligibility check, non-distance target restrictions remain active, and the original Slash user's attack range does not replace the owner's range.",
           "On acceptance the cost card moves to discard; the old target entry is removed and a fresh target entry for the replacement is inserted in place, then all live entries are stably ordered from the current turn player. The replacement entry receives its own becoming-target opportunity, and duplicate target characters remain separate entries.",
-          "After all becoming-target opportunities, target-after windows and per-entry effects follow the reordered live list while the committed CardUse keeps its original target tuple as history. Declining leaves target and cost untouched; no card or legal replacement means no invocation; revoked grants stop triggering; forged, stale, out-of-window or repeated transfer requests fail closed before mutation."
+          "After all becoming-target opportunities, target-after windows and per-entry effects follow the reordered live list while the committed CardUse keeps its original target tuple as history. Declining leaves target and cost untouched; no card or legal replacement means no invocation; revoked grants stop triggering; forged, stale, out-of-window or repeated transfer requests fail closed before mutation.",
+          "A follow-up is only offered against the original evader if the new Slash can legally designate that character. The waiver covers distance but not target prohibitions. Once becoming-target windows start, a new target can replace the recorded entry through 流离."
         ],
         "exceptions": [
           "Only the selected standard/標 流离 clause is covered; other Da Qiao variants and unrelated target-adding/removing skills are excluded.",
@@ -8532,7 +8626,14 @@
           "sgs.rules.domain.interpreter:RuleInterpreter",
           "sgs.rules.standard_military.usage:_dispatch_card_targets",
           "sgs.rules.standard_military.basic:SlashUsePlan.resolve",
-          "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.resolve"
+          "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.resolve",
+          "sgs.rules.domain.cardrequest:CardRequest.allows_target",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.cardplay:CommitCard.preview",
+          "sgs.rules.domain.cardplay:CommitAssistedCard._validated_logical",
+          "sgs.rules.domain.carduse:CardUseLedger.bind_commit",
+          "sgs.rules.domain.carduse:open_committed_use",
+          "sgs.rules.standard_military.usage:_require_legal_target_rules"
         ],
         "remaining": []
       },
@@ -8542,9 +8643,10 @@
         "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_respects_live_non_distance_target_prohibition",
         "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_requires_live_grant_on_the_becoming_target",
         "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_transfer_action_rejects_forged_or_stale_invocation",
-        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_root_context_cannot_invoke_transfer_action"
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_root_context_cannot_invoke_transfer_action",
+        "tests/test_s0_declared_target_evidence.py::test_blade_designates_only_evader_then_allows_a_live_liuli_transfer"
       ],
-      "oracle": "A test-local LiuliObservation oracle derives expected committed/opened targets, final outcome targets, statuses, per-effect target/order pairs, becoming-entry and target-after sequences, transfer payloads/order, decision contexts, invocation lifecycle, health, cost movement and invariants from sn=126/sn=117 and scenario inputs. Real production runs cover single and multi-target Slashes, duplicate target entries in both stable orders, independent user/owner attack range, live 空城 prohibition, equipment-loss recovery, foreign grant holder, decline/no-resource/no-target skips, and forged/stale/double-transfer rejection; counterfactual mutations reject every observation field."
+      "oracle": "A test-local LiuliObservation oracle derives expected committed/opened targets, final outcome targets, statuses, per-effect target/order pairs, becoming-entry and target-after sequences, transfer payloads/order, decision contexts, invocation lifecycle, health, cost movement and invariants from sn=126/sn=117 and scenario inputs. Real production runs cover single and multi-target Slashes, duplicate target entries in both stable orders, independent user/owner attack range, live 空城 prohibition, equipment-loss recovery, foreign grant holder, decline/no-resource/no-target skips, and forged/stale/double-transfer rejection; counterfactual mutations reject every observation field.; test_s0_declared_target_evidence.py checks the cited designation and payment boundary with compiled skills, concrete moves and recipients"
     },
     "general:std-general-18": {
       "interpretation_refs": ["interp.reference-metadata"],

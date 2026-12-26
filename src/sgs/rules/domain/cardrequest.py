@@ -38,6 +38,7 @@ from .cardplay import (
     _PROVIDER_ARGUMENT,
     CardOperation,
     CommitAssistedCard,
+    CommitCard,
     CommittedCard,
     ViewAsContext,
     ViewAsOrigin,
@@ -97,6 +98,8 @@ class CardRequest:
     beneficiary: PlayerId | None = None
     allow_assistance: bool = True
     response_progress: ResponseProgress | None = None
+    use_target: PlayerId | None = None
+    """Fixed recipient of a requested USE. Independent of the provider or beneficiary."""
 
     def __post_init__(self) -> None:
         if isinstance(self.player, bool) or not isinstance(self.player, int):
@@ -128,6 +131,8 @@ class CardRequest:
         if not isinstance(self.purpose, ResponsePurpose):
             msg = f"unknown card-request purpose {self.purpose!r}"
             raise ValueError(msg)
+        if self.use_target is not None and self.operation is not CardOperation.USE:
+            raise ValueError("a declared target requires a USE request")
         if self.response_progress is not None and (
             not isinstance(self.response_progress, ResponseProgress)
             or self.operation is not CardOperation.PLAY
@@ -142,12 +147,20 @@ class CardRequest:
             ("source use", self.source_use),
             ("source effect", self.source_effect),
             ("beneficiary", self.beneficiary),
+            ("use target", self.use_target),
         ):
             if value is None:
                 continue
             if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
                 msg = f"a card request {field_name} must be a positive integer or None"
                 raise ValueError(msg)
+
+    def allows_target(
+        self, ctx: RuleContext, name: str, source_skill: SkillId | None = None
+    ) -> bool:
+        return self.use_target is None or ctx.can_target(
+            self.player, self.use_target, name, source_skill=source_skill
+        )
 
     def for_provider(
         self, provider: PlayerId, names: frozenset[str], operation: CardOperation
@@ -157,6 +170,7 @@ class CardRequest:
         return replace(
             self,
             player=provider,
+            use_target=None,
             names=names,
             operation=operation,
             allow_assistance=False,
@@ -181,6 +195,7 @@ class CardRequest:
             source_use=self.source_use,
             source_effect=self.source_effect,
             beneficiary=self.beneficiary,
+            use_target=self.use_target,
         )
 
 
@@ -247,7 +262,10 @@ def _assistance_plans(
         except (KeyError, ValueError):
             continue
         for spec_index, spec in enumerate(getattr(definition, "response_assists", ())):
-            allowed = spec.names & request.names
+            # No provider hand is consulted to determine the owner's invitation.
+            allowed = frozenset(
+                n for n in spec.names & request.names if request.allows_target(ctx, n)
+            )
             if not allowed or request.operation not in spec.operations:
                 continue
             helper_request = replace(request, names=frozenset(allowed), allow_assistance=False)
@@ -295,6 +313,7 @@ def _assist_view(request: CardRequest, plan: _AssistPlan) -> ActionView:
             ("operation", "use" if request.operation is CardOperation.USE else "play"),
             ("purpose", request.purpose.value),
         )
+        + (() if request.use_target is None else (("use_target", int(request.use_target)),))
         + (() if progress is None else (("response_progress", progress.to_dict()),)),
     )
 
@@ -400,7 +419,7 @@ def _offers(ctx: RuleContext, request: CardRequest) -> tuple[_Offer, ...]:
         getattr(triggers, "virtual_cards_with_context", None)
     ):
         offers.extend(_converted_offers(ctx, request, triggers))
-    return tuple(offers)
+    return tuple(o for o in offers if request.allows_target(ctx, o.name, o.source_skill))
 
 
 def _label(state: GameState, request: CardRequest, offer: _Offer) -> str:
@@ -418,6 +437,7 @@ def _offer_view(
     source_player: int | None = None,
     response_to: str | None = None,
     beneficiary: int | None = None,
+    use_target: PlayerId | None = None,
 ) -> CommitCardActionView:
     return CommitCardActionView(
         player=int(request.player),
@@ -434,6 +454,7 @@ def _offer_view(
         source_equipment=None if offer.source_equipment is None else int(offer.source_equipment),
         purpose=request.purpose.value,
         beneficiary=beneficiary,
+        use_target=use_target,
         source_player=source_player,
         response_to=response_to,
         response_progress=request.response_progress,
@@ -563,7 +584,8 @@ async def _ask_assistance_helpers(
         offers = tuple(
             offer
             for offer in _offers(ctx, helper_request)
-            if not ctx.card_use_limit_reached(request.player, offer.name, request.operation)
+            if request.allows_target(ctx, offer.name, offer.source_skill)
+            and not ctx.card_use_limit_reached(request.player, offer.name, request.operation)
         )
         if not offers:
             continue
@@ -579,6 +601,7 @@ async def _ask_assistance_helpers(
                     source_player=source_player,
                     response_to=response_to,
                     beneficiary=beneficiary,
+                    use_target=request.use_target,
                 ),
             )
             for offer in offers
@@ -770,6 +793,7 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
                     source_player=source_player,
                     response_to=response_to,
                     beneficiary=beneficiary,
+                    use_target=request.use_target,
                 ),
             )
             for offer in offers
@@ -796,17 +820,18 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
             if ctx.card_use_limit_reached(request.player, chosen.name, request.operation):
                 msg = "selected card response exceeds the active per-card-name use limit"
                 raise RuleViolation(msg)
-            return await ctx.commit_card(
-                request.player,
-                chosen.name,
-                chosen.materials,
+            return await CommitCard(
+                player=request.player,
+                name=chosen.name,
+                materials=chosen.materials,
                 operation=request.operation,
                 source_skill=chosen.source_skill,
                 source_instance=chosen.source_instance,
                 source_equipment=chosen.source_equipment,
                 reason=request.reason if request.commit_reason is None else request.commit_reason,
-                view_as_context=request.view_as_context,
-            )
+                _view_as_context=request.view_as_context,
+                _declared_target=request.use_target,
+            ).bind(ctx)
         if not isinstance(chosen, _AssistPlan) or chosen not in plans:
             msg = "card response selected an offer that is no longer available"
             raise RuleViolation(msg)

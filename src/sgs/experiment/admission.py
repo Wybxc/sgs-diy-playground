@@ -26,6 +26,7 @@ from .rule_evidence import (
     rule_hash,
 )
 from .rule_evidence import digest as evidence_digest
+from .source_review import check_applicability
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 LEDGER_SCHEMA = "sgs.coverage-ledger/1"
@@ -699,6 +700,12 @@ def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> A
     )
 
 
+def reviewed_applicability(s0_dir: Path, catalog: RequirementCatalog) -> dict[str, Any]:
+    return check_applicability(
+        s0_dir / "manifest", {r.id for r in catalog.requirements}, _read_object
+    )
+
+
 def _check_execution(
     s0_dir: Path, catalog: RequirementCatalog, ledger: CoverageLedger
 ) -> list[AdmissionIssue]:
@@ -779,6 +786,10 @@ def evaluate_s0_workspace(s0_dir: Path, ledger_path: Path | None = None) -> Admi
     ledger = load_ledger(frozen_ledger_path)
     report = evaluate_admission(catalog, ledger)
     problems = _check_execution(s0_dir, catalog, ledger)
+    try:
+        reviewed_applicability(s0_dir, catalog)
+    except (EvidenceError, AdmissionInputError, OSError) as error:
+        problems.append(AdmissionIssue("INVALID_SOURCE_REVIEW", catalog.name, str(error)))
     stale = any(
         issue.code in {"LEDGER_STALE", "LEDGER_RULESET_MISMATCH"} for issue in report.issues
     )

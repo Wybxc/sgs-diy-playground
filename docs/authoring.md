@@ -80,6 +80,14 @@
 
 [组合测试](../tests/test_response_interruption.py)把判定后新增的禁止、判定中非终局离场、即时终局、支付后被取走和护驾权限分别验证。设计带前置判定的响应时，先区分“已付出的事实”和“仍能执行的后续步骤”。示例中红色结果可成立，但受限者不能再生成闪。
 
+## 使用时已经指定目标的请求
+
+已知此次使用指向哪个角色时，像[激将](../generals/liu_bei.py)一样在 `CardRequest` 的 `USE` 请求传 `use_target=target.id`。先在消费该请求的规则里核对距离、正体力、时机等用牌限制。运行时用统一的目标规则检查询问和承诺资格。代付仍检查技能实例、提供者、费用及材料，不能用目标标识替代授权。
+
+- `beneficiary` 是响应受益人，`use_target` 是接下来实际使用时指定的角色。协助者自己打出一张牌，可以为另一个角色对某个目标使用该牌。只有公开指定的座位进入 `CommitCardActionView.use_target`。该字段缺失时不要从受益人推断目标。
+- 供牌后，同一承诺只能用于原指定目标。已检查的目标禁令不在付款后追溯应用。实际转移仍由后续授予和目标时机处理。分析时从 `card_committed.declared_target`、`card_use.opened` 和 `card.target_transferred` 追到最终 `card.target`，按用牌 ID 和目标条目区分嵌套与改靶。
+- [生产反例](../tests/test_s0_declared_target_evidence.py)覆盖最后一张闪、杀或借刀导致的空城，流离转移，伪造、换靶和重复使用承诺。
+
 ## 嵌套结算后的授予检查
 
 技能确认后的一次 `await` 可能触发其他规则。若下一步要保存属于本次授予的进度，先检查 `self.holds_current_grant`。同名技能被重新授予时，`self.has_skill(self.skill)` 仍为真，新实例有自己的进度。以[仁德](../generals/liu_bei.py)为例，交牌之后可以这样分开处理进度和已成立的收益。

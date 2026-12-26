@@ -238,6 +238,7 @@ class _DomainQueryView:
         name: str,
         *,
         purpose: TargetPurpose | None = None,
+        source_skill: SkillId | None = None,
     ) -> bool:
         """Pure target-permission query for ``source`` using logical ``name``."""
 
@@ -252,6 +253,7 @@ class _DomainQueryView:
                 target=target,
                 name=name,
                 purpose=selected_purpose,
+                source_skill=source_skill,
             )
         except (TypeError, ValueError) as error:
             raise RuleViolation(str(error)) from error

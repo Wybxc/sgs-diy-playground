@@ -338,6 +338,20 @@ def _require_card_use_limit(rules: ClosedPlayRules, request: UseCardRequest) -> 
 def _require_legal_target_rules(rules: ClosedPlayRules, request: UseCardRequest) -> None:
     """Revalidate pure target-legality contributions for every requested target."""
 
+    if request.committed is not None and request.committed.declared_target is not None:
+        # This immutable session-issued commitment has already checked the
+        # designation. Payment itself can make its target empty-handed.
+        try:
+            rules.context._card_uses_ledger().require_commit_authorization(
+                request.committed,
+                user=request.user,
+                runtime_token=rules.context._engine._effect_origin,
+            )
+        except RuleViolation as error:
+            raise rules.violation(str(error)) from None
+        if request.targets != (request.committed.declared_target,):
+            raise rules.violation("card use differs from the declared target")
+        return
     for target in request.targets:
         try:
             query = build_target_query(

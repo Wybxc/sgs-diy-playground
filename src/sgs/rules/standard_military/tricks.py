@@ -2219,6 +2219,7 @@ class BorrowSwordUsePlan:
                                 reason="standard_military.tricks/borrow_sword_slash",
                                 commit_reason="standard_military.tricks/borrow_sword-use-Slash",
                                 purpose=ResponsePurpose.SLASH_USE,
+                                use_target=victim,
                                 source_card=self.card,
                                 source_use=settlement.use.id,
                                 source_effect=effect.id,
@@ -2307,6 +2308,8 @@ class BorrowSwordCardRule:
                     if victim == target:
                         continue
                     try:
+                        if not rules.context.can_target(target, victim, "杀"):
+                            continue
                         if not rules.context.queries.in_attack_range(target, victim):
                             continue
                     except RuleViolation:
@@ -2372,6 +2375,8 @@ class BorrowSwordCardRule:
         if not rules.context.queries.in_attack_range(target, victim):
             msg = "Borrow Sword victim must be within the target's attack range"
             raise rules.violation(msg)
+        if not rules.context.can_target(target, victim, "杀"):
+            raise rules.violation("Borrow Sword victim is not a legal Slash target")
         return BorrowSwordUsePlan(rules, request, card, target, victim, weapon_card)
 
 

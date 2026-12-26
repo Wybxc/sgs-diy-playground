@@ -25,8 +25,9 @@ from .admission import (
     RequirementCatalog,
     evaluate_s0_workspace,
     load_candidate_catalog,
+    reviewed_applicability,
 )
-from .rule_evidence import SELECTOR
+from .rule_evidence import SELECTOR, EvidenceError
 
 AUDIT_POLICY_SCHEMA = "sgs.s0.obligation-audit-policy/3"
 AUDIT_REPORT_SCHEMA = "sgs.s0.obligation-audit-report/3"
@@ -655,6 +656,10 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
     sources = _validate_sources(policy)
     interpretations = _validate_interpretations(policy, sources)
     catalog = load_candidate_catalog(s0_dir / "manifest")
+    try:
+        applicability = reviewed_applicability(s0_dir, catalog)
+    except (EvidenceError, AdmissionInputError, OSError) as error:
+        raise ObligationAuditError(str(error)) from error
     if catalog.status != "candidate-not-locked":
         raise ObligationAuditError("obligation audit input catalog changed status unexpectedly")
     groups = policy.get("groups")
@@ -898,6 +903,7 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         "baseline": BASELINE,
         "catalog_digest": catalog.digest,
         "policy_digest": _file_digest(policy_path),
+        "applicability": applicability,
         "review_map_digest": _file_digest(review_path),
         "scope_gaps": list(scope_gaps),
         "sources": sources,
@@ -987,12 +993,17 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
 
 def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
     summary = report["summary"]
+    applicability = report["applicability"]
     admission = report["formal_admission"]
     lines = [
         "# S0 rules-obligation audit map",
         "",
         f"> Baseline: `{report['baseline']}`. This is a review-readiness map, not a coverage "
         "ledger and not formal admission.",
+        "",
+        f"[Version decisions](manifest/applicability.reviewed.json) cover "
+        f"{applicability['addresses']} historical notes in {applicability['decisions']} "
+        f"decisions across {applicability['inputs']} pinned source files.",
         "",
         "## Formal gate",
         "",

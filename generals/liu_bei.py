@@ -174,6 +174,7 @@ class LiuBei(General):
                 reason="standard.jijiang/assist",
                 commit_reason="standard.jijiang/assist-Slash",
                 purpose=ResponsePurpose.SLASH_USE,
+                use_target=target.id,
                 beneficiary=self.id,
             )
         )

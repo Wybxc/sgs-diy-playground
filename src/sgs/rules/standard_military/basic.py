@@ -340,6 +340,7 @@ async def _resolve_qinglong_blade_follow_up(
             reason="standard_military.weapon/qinglong_blade",
             commit_reason="standard_military.weapon/qinglong_blade-use-Slash",
             purpose=ResponsePurpose.SLASH_USE,
+            use_target=target,
             source_card=source_card,
             source_use=source_use,
             source_effect=source_effect,

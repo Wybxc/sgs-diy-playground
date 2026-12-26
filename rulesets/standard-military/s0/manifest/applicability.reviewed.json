@@ -1,0 +1,466 @@
+{
+  "schema": "sgs.s0.applicability-review/1",
+  "baseline": "bahamut-2018.3-16",
+  "scope": "identity-eight-standard-military",
+  "inputs": {
+    "armor-effects.target": "953adb2246b3ee60ffb3fb2e38a527f4fb4cedfce04db7934f0d6955b1d7acfa",
+    "basic-effects.target": "bba90a2d469c709d8c8836a3dfd2cf3ae16e1bc783d01a81be99c0993ed58b06",
+    "cards.candidate": "fa086fca0e34d2cfdf53d7d2ca2c118de58b08c1b480e6c6805b0c8c5dae9f35",
+    "cards.target": "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd",
+    "equipment-profiles.target": "d0626f425faa330e47a2cdff33ce1677e5e44333dd1ba9cc14d14ab3ee84e4b2",
+    "generals.candidate": "bf24f63ace0368da3524ca84462504eba8c5ba0744af76b74c744e6639bedfa1",
+    "identity.candidate": "b58e0b8e14782624fb7e87962813c41d53a3a7bb1a7b367516bbe273710a4896",
+    "mount-effects.target": "3cbef56f8500fa7df69d005c565d21043930c3e67dcdd1d25dcafb75af663642",
+    "scope-gaps.candidate": "a3536e9f2b99f7e9152a67cff81287f02650d823a2d230ce8f9b534bde01b47b",
+    "timing.candidate": "4c7c76f8e5f6ca52f937faab434c2db4dedcb10b454f0597c8d9cce2559c4509",
+    "treasure-effects.target": "d87dbf8a18ac2dc9fd50b725c6b75305a1a45b3bfc473c8f760bf3aad1607cd9",
+    "trick-effects.target": "238c5c6c14d4efe4994246d67fb5a42464825d071cb686fb81118506a0a9a83d",
+    "weapon-effects.target": "0e375fe8cae1173d3c311c13a018496e1b44351ca2e5dc92fe1139c019b32853"
+  },
+  "printing": {
+    "界限突破": [
+      "万箭齐发",
+      "丈八蛇矛",
+      "乐不思蜀",
+      "五谷丰登",
+      "借刀杀人",
+      "八卦阵",
+      "决斗",
+      "南蛮入侵",
+      "大宛",
+      "方天画戟",
+      "无中生有",
+      "无懈可击",
+      "杀",
+      "桃",
+      "桃园结义",
+      "爪黄飞电",
+      "的卢",
+      "紫骍",
+      "绝影",
+      "诸葛连弩",
+      "贯石斧",
+      "赤兔",
+      "过河拆桥",
+      "闪",
+      "闪电",
+      "雌雄双股剑",
+      "青釭剑",
+      "青龙偃月刀",
+      "顺手牵羊",
+      "麒麟弓",
+      "木牛流马"
+    ],
+    "军争": [
+      "兵粮寸断",
+      "古锭刀",
+      "无懈可击",
+      "朱雀羽扇",
+      "桃",
+      "火攻",
+      "火杀",
+      "白银狮子",
+      "藤甲",
+      "酒",
+      "铁索连环",
+      "闪",
+      "雷杀",
+      "骅骝"
+    ],
+    "EX": [
+      "闪电",
+      "寒冰剑",
+      "无懈可击",
+      "仁王盾"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "authority",
+      "addresses": [
+        "timing.candidate#/authority"
+      ],
+      "locators": "ADR-0005, sn=110–128",
+      "obligations": [
+        "timing:turn-phases",
+        "timing:card-use-windows",
+        "mode:eight-player:role-roster"
+      ],
+      "decision": "采用 2018.3-16 历史整理稿所列身份模式及标准/標参考武将。保留早期候选与现代规则差异。下列裁决是仓库范围内的规范复核，没有第二位审校者签名，也不假定其他印次适用。"
+    },
+    {
+      "id": "deck",
+      "addresses": [
+        "cards.target#/pending/0"
+      ],
+      "locators": "sn=121–123, sn=129 身份清单, ADR-0005",
+      "obligations": [
+        "card-rule:杀",
+        "card-rule:火杀",
+        "card-rule:雷杀",
+        "card-rule:闪",
+        "card-rule:桃",
+        "card-rule:酒",
+        "card-rule:过河拆桥",
+        "card-rule:顺手牵羊",
+        "card-rule:决斗",
+        "card-rule:借刀杀人",
+        "card-rule:无中生有",
+        "card-rule:无懈可击",
+        "card-rule:万箭齐发",
+        "card-rule:南蛮入侵",
+        "card-rule:桃园结义",
+        "card-rule:五谷丰登",
+        "card-rule:闪电",
+        "card-rule:乐不思蜀",
+        "card-rule:铁索连环",
+        "card-rule:火攻",
+        "card-rule:兵粮寸断",
+        "card-rule:诸葛连弩",
+        "card-rule:雌雄双股剑",
+        "card-rule:青釭剑",
+        "card-rule:寒冰剑",
+        "card-rule:青龙偃月刀",
+        "card-rule:丈八蛇矛",
+        "card-rule:贯石斧",
+        "card-rule:方天画戟",
+        "card-rule:麒麟弓",
+        "card-rule:古锭刀",
+        "card-rule:朱雀羽扇",
+        "card-rule:赤兔",
+        "card-rule:大宛",
+        "card-rule:紫骍",
+        "card-rule:的卢",
+        "card-rule:绝影",
+        "card-rule:爪黄飞电",
+        "card-rule:骅骝",
+        "card-rule:八卦阵",
+        "card-rule:仁王盾",
+        "card-rule:藤甲",
+        "card-rule:白银狮子",
+        "card-rule:木牛流马"
+      ],
+      "decision": "目标 161 张组成按清单逐张核对。标准包 108 张含 EX 四张，军争 52 张，另选方块五宝物。下列标签只表示该批实体采用的正文条目，其他模式、后续修订和同名重制均不推入。44 种效果分别回指义务内的逐条依据。"
+    },
+    {
+      "id": "treasure",
+      "addresses": [
+        "cards.target#/pending/1",
+        "equipment-profiles.target#/pending/2",
+        "scope-gaps.candidate#/gaps/0"
+      ],
+      "locators": "sn=123 木牛流马①–③及同楼交换例、覆注, sn=110 技能重获例, sn=114, sn=129 身份清单",
+      "obligations": [
+        "card-rule:木牛流马",
+        "timing:card-use-windows",
+        "counter:turn-phase-lifecycle"
+      ],
+      "decision": "明确采用历史身份清单中唯一的 hist-i001，方块五。按正文界限突破条目处理。出牌阶段限次，先存实际手牌，后可移动宝物。仓廪不计手牌，当前装备者可按规则使用和打出，允许的转化仍查牌面及权限。转移或交换随宝物走，其他失去按延时标记清理。此决定不扩展国战范围。"
+    },
+    {
+      "id": "basic-and-limits",
+      "addresses": [
+        "basic-effects.target#/unresolved/0",
+        "basic-effects.target#/unresolved/1",
+        "basic-effects.target#/unresolved/2"
+      ],
+      "locators": "sn=121, sn=117–118, sn=123, sn=125",
+      "obligations": [
+        "card-rule:杀",
+        "card-rule:火杀",
+        "card-rule:雷杀",
+        "card-rule:闪",
+        "card-rule:桃",
+        "card-rule:酒",
+        "card-rule:诸葛连弩",
+        "card-rule:雌雄双股剑",
+        "card-rule:方天画戟",
+        "card-rule:铁索连环",
+        "skill:std-general-10:咆哮",
+        "timing:attribute-and-linked-chain"
+      ],
+      "decision": "三种杀按同一牌名和使用额度，伤害属性按牌面或合法变更。酒、响应、连环和多目标分别依赖使用及伤害管线。次数变更在当前获取的技能与装备下查询。仅采身份模式条目。"
+    },
+    {
+      "id": "equipment",
+      "addresses": [
+        "equipment-profiles.target#/pending/0"
+      ],
+      "locators": "sn=110, sn=116–118, sn=123",
+      "obligations": [
+        "card-rule:诸葛连弩",
+        "card-rule:雌雄双股剑",
+        "card-rule:青釭剑",
+        "card-rule:寒冰剑",
+        "card-rule:青龙偃月刀",
+        "card-rule:丈八蛇矛",
+        "card-rule:贯石斧",
+        "card-rule:方天画戟",
+        "card-rule:麒麟弓",
+        "card-rule:古锭刀",
+        "card-rule:朱雀羽扇",
+        "card-rule:赤兔",
+        "card-rule:大宛",
+        "card-rule:紫骍",
+        "card-rule:的卢",
+        "card-rule:绝影",
+        "card-rule:爪黄飞电",
+        "card-rule:骅骝",
+        "card-rule:八卦阵",
+        "card-rule:仁王盾",
+        "card-rule:藤甲",
+        "card-rule:白银狮子",
+        "card-rule:木牛流马"
+      ],
+      "decision": "静态表只确定装备类别、栏位和印制攻击范围。换装、失去、触发、距离与转移由逐牌义务和共享结算裁决。"
+    },
+    {
+      "id": "mounts",
+      "addresses": [
+        "equipment-profiles.target#/pending/1",
+        "mount-effects.target#/pending/0",
+        "mount-effects.target#/pending/1",
+        "mount-effects.target#/pending/2",
+        "mount-effects.target#/pending/3"
+      ],
+      "locators": "sn=110 距离, sn=123 坐骑分类与共享方向, sn=129 七种坐骑注记",
+      "obligations": [
+        "card-rule:赤兔",
+        "card-rule:大宛",
+        "card-rule:紫骍",
+        "card-rule:的卢",
+        "card-rule:绝影",
+        "card-rule:爪黄飞电",
+        "card-rule:骅骝",
+        "modifier:composition-and-conflict",
+        "modifier:official-keys-and-scope"
+      ],
+      "decision": "按活座次有向距离。赤兔、大宛、紫骍修正装备者至他人 −1，的卢、绝影、爪黄飞电、骅骝修正他人至装备者 +1。用类别、正文例与身份清单合读，不声称七种均有单独条文。换装后按当前效果组合，距离下限 1。排除惊帆。"
+    },
+    {
+      "id": "armor",
+      "addresses": [
+        "armor-effects.target#/unresolved/0",
+        "armor-effects.target#/unresolved/1",
+        "armor-effects.target#/unresolved/2",
+        "armor-effects.target#/unresolved/3"
+      ],
+      "locators": "sn=123 藤甲②、白银狮子, sn=118 伤害与失去装备",
+      "obligations": [
+        "card-rule:八卦阵",
+        "card-rule:仁王盾",
+        "card-rule:藤甲",
+        "card-rule:白银狮子",
+        "timing:damage-windows",
+        "timing:attribute-and-linked-chain"
+      ],
+      "decision": "早期未决说明把藤甲的方向写反。结构化数值和正文均为受火焰伤害时增加 1，非雷、普通或穿戴者输出加成。防具失效、伤害加成、白银狮子上限及失去后回复分别绑定实际时点。举例中的范围外技能不作为准入。"
+    },
+    {
+      "id": "weapons",
+      "addresses": [
+        "weapon-effects.target#/unresolved/0",
+        "weapon-effects.target#/unresolved/2"
+      ],
+      "locators": "sn=123, sn=116–118, sn=121–122",
+      "obligations": [
+        "card-rule:诸葛连弩",
+        "card-rule:雌雄双股剑",
+        "card-rule:青釭剑",
+        "card-rule:寒冰剑",
+        "card-rule:青龙偃月刀",
+        "card-rule:丈八蛇矛",
+        "card-rule:贯石斧",
+        "card-rule:方天画戟",
+        "card-rule:麒麟弓",
+        "card-rule:古锭刀",
+        "card-rule:朱雀羽扇",
+        "timing:inserted-and-multi-target",
+        "timing:damage-windows"
+      ],
+      "decision": "按身份模式的持有人、当前有效装备和当次用牌逐目标核定时机。采用界限突破方天画戟与青龙偃月刀条目，诸葛连弩区别于 3V3 连弩。标记、费用、响应和追加结算以各项绑定为准。"
+    },
+    {
+      "id": "ice",
+      "addresses": [
+        "weapon-effects.target#/unresolved/1",
+        "weapon-effects.target#/entries/3/pending"
+      ],
+      "locators": "sn=123 寒冰剑 EX, sn=118 造成伤害时❷, sn=129 黑桃二",
+      "obligations": [
+        "card-rule:寒冰剑",
+        "timing:damage-windows"
+      ],
+      "decision": "核实 std-032 的 EX 版本。攻击范围 2，杀将造成伤害且目标有牌时可防止该伤害，再依次弃置，第二次按当时剩余牌处理。排除其他模式和示例中的额外技能。"
+    },
+    {
+      "id": "armor-disable",
+      "addresses": [
+        "weapon-effects.target#/entries/2/pending"
+      ],
+      "locators": "sn=123 青釭剑, sn=120 注 55, sn=117, sn=118",
+      "obligations": [
+        "card-rule:青釭剑",
+        "timing:damage-windows",
+        "timing:card-use-windows"
+      ],
+      "decision": "按杀指定的目标分别抑制防具效果。以用牌及目标效果关联的持续效果记录对应期限，抵消、伤害定值及无效后的结束分开处理，不延伸到传导给他人的伤害。"
+    },
+    {
+      "id": "axe",
+      "addresses": [
+        "weapon-effects.target#/entries/6/pending"
+      ],
+      "locators": "sn=123 贯石斧, sn=120 注 56, sn=117",
+      "obligations": [
+        "card-rule:贯石斧",
+        "card-rule:闪",
+        "timing:damage-windows"
+      ],
+      "decision": "目标仍存活且已用闪抵消后，持有者可成批弃两张合规牌，使本目标继续进入杀的生效流程。已支付的闪保留记录，伤害仍可另行防止。"
+    },
+    {
+      "id": "blade",
+      "addresses": [
+        "weapon-effects.target#/entries/4/effect/pending"
+      ],
+      "locators": "sn=123 青龙偃月刀界限突破条目与流离例, sn=117, sn=125 激将例",
+      "obligations": [
+        "card-rule:青龙偃月刀",
+        "skill:std-general-20:流离",
+        "skill:std-general-11:空城",
+        "skill:std-general-08:激将"
+      ],
+      "decision": "追杀声明时只能指定原抵消者，免距离不免目标禁令。用最后一张闪进入空城时不再询问。合法声明后到成为目标时允许流离改变实际承受者。激将先锁定合法目标，目标提供最后一张杀不会撤销指定。"
+    },
+    {
+      "id": "tricks",
+      "addresses": [
+        "trick-effects.target#/unresolved/0",
+        "trick-effects.target#/unresolved/1"
+      ],
+      "locators": "sn=122, sn=115–118, sn=120 注 40–42",
+      "obligations": [
+        "card-rule:过河拆桥",
+        "card-rule:顺手牵羊",
+        "card-rule:决斗",
+        "card-rule:借刀杀人",
+        "card-rule:无中生有",
+        "card-rule:无懈可击",
+        "card-rule:万箭齐发",
+        "card-rule:南蛮入侵",
+        "card-rule:桃园结义",
+        "card-rule:五谷丰登",
+        "card-rule:闪电",
+        "card-rule:乐不思蜀",
+        "card-rule:铁索连环",
+        "card-rule:火攻",
+        "card-rule:兵粮寸断",
+        "timing:inserted-and-multi-target",
+        "timing:delayed-trick-judgment"
+      ],
+      "decision": "采用身份条目。逐目标插入完整结算，目标无效与生效前抵消分开。延时锦囊在置入后的判定阶段另开使用流程。补充楼层不覆盖主稿。"
+    },
+    {
+      "id": "borrow",
+      "addresses": [
+        "trick-effects.target#/entries/3/pending/0",
+        "trick-effects.target#/entries/3/pending/1"
+      ],
+      "locators": "sn=122 借刀杀人, sn=117",
+      "obligations": [
+        "card-rule:借刀杀人",
+        "card-rule:杀"
+      ],
+      "decision": "选择持械者时同时选择其射程内的合法受击者。实际要求持械者使用杀时重新核验使用与目标条件，未实际使用时按当前武器处理。"
+    },
+    {
+      "id": "nullify",
+      "addresses": [
+        "trick-effects.target#/entries/5/pending/0"
+      ],
+      "locators": "sn=122 普无懈可击, sn=117",
+      "obligations": [
+        "card-rule:无懈可击",
+        "timing:nullification-and-invalidity"
+      ],
+      "decision": "普通无懈可击作用于当前待生效的锦囊效果。嵌套无懈逐层返回，按目标分别判定，不采用国战势力选项。"
+    },
+    {
+      "id": "harvest",
+      "addresses": [
+        "trick-effects.target#/entries/9/pending/0"
+      ],
+      "locators": "sn=122 五谷丰登, sn=120 注 41",
+      "obligations": [
+        "card-rule:五谷丰登",
+        "timing:inserted-and-multi-target"
+      ],
+      "decision": "身份模式由系统按目标数亮牌，按座次处理各目标的抵消和实际选择，收尾丢弃余牌。没有 3V3 方向选择。"
+    },
+    {
+      "id": "lightning",
+      "addresses": [
+        "trick-effects.target#/entries/10/pending/0"
+      ],
+      "locators": "sn=122 闪电, sn=115, sn=117",
+      "obligations": [
+        "card-rule:闪电",
+        "timing:delayed-trick-judgment"
+      ],
+      "decision": "特殊使用流程中判定未中或被抵消时修改默认去向，按后续座次找可接收者。没有合法去向才弃置。命中按无来源雷电处理。"
+    },
+    {
+      "id": "same-time",
+      "addresses": [
+        "timing.candidate#/known_divergences/0"
+      ],
+      "locators": "sn=112, sn=113, sn=118",
+      "obligations": [
+        "timing:trigger-order",
+        "timing:dynamic-skill-membership"
+      ],
+      "decision": "从当前角色起逐席处理，离场转至下一存活者。每席按类别优先，同优先级交由所属角色决定，重新收集符合条件的能力。独立的线上询问次序不覆盖此模式。"
+    },
+    {
+      "id": "damage",
+      "addresses": [
+        "timing.candidate#/known_divergences/1"
+      ],
+      "locators": "sn=118 H/J, sn=120 注 31",
+      "obligations": [
+        "timing:damage-windows",
+        "timing:attribute-and-linked-chain",
+        "timing:dying-interruption"
+      ],
+      "decision": "按主稿编号区分修改、防止、扣减、濒死和伤害后时点。属性传导以实际扣减前的连环状态判定，主伤害处理完才按序插入，传导本身不再次引发传导。"
+    },
+    {
+      "id": "death",
+      "addresses": [
+        "timing.candidate#/known_divergences/2"
+      ],
+      "locators": "sn=115 身份胜负, sn=118 死亡与离场",
+      "obligations": [
+        "timing:death-and-terminal",
+        "mode:eight-player:death-consequences",
+        "mode:eight-player:terminal-victory"
+      ],
+      "decision": "死亡确认后依身份立即检查胜负。已经终局不再继续清理和奖惩，非终局依离场与身份后果顺序处理。嵌套终局吸收外层后续结算。"
+    },
+    {
+      "id": "counter",
+      "addresses": [
+        "timing.candidate#/known_divergences/3"
+      ],
+      "locators": "sn=121 杀, sn=123 诸葛连弩, sn=125 咆哮",
+      "obligations": [
+        "counter:turn-phase-lifecycle",
+        "card-rule:杀",
+        "card-rule:诸葛连弩",
+        "skill:std-general-10:咆哮"
+      ],
+      "decision": "无次数限制放宽当下使用资格，不抹掉具体出牌阶段已有的使用。转化后按实际使用的逻辑牌计数，移除连弩后回到普通上限。其他平台的免计次变体单独处理。"
+    }
+  ]
+}
