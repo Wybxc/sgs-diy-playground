@@ -997,18 +997,28 @@
       "constraint": "A lose-health event uses the same health-deduction floor as damage: one loss operation removes at most the currently exposed health and stops at zero before entering dying, rather than producing negative health and requiring extra rescue.",
       "source_locator": "bahamut-2018.3-16 sn=118 I 失去體力事件、J 扣減體力事件",
       "implementation": [
-        "sgs.rules.domain.player:BoundPlayer.lose_health"
+        "sgs.rules.domain.player:BoundPlayer.lose_health",
+        "sgs.rules.domain.actions:LoseHealth",
+        "sgs.rules.domain.damage:deal_damage",
+        "sgs.rules.domain.deduction:deduct_health",
+        "sgs.rules.domain.deduction:DeductionWindow",
+        "sgs.rules.domain.patterns:deduction_window"
       ],
       "evidence_tests": [
         "tests/test_rule_lose_health_floor.py::test_lose_health_floors_at_zero_before_entering_dying",
         "tests/test_huang_gai.py::test_kurou_death_enters_dying_and_does_not_draw",
-        "tests/test_huang_gai.py::test_kurou_rescued_from_dying_continues_to_draw_two"
+        "tests/test_huang_gai.py::test_kurou_rescued_from_dying_continues_to_draw_two",
+        "tests/test_s0_health_deduction_evidence.py::test_kurou_rescue_finishes_between_deduction_and_loss_aftermath_then_draws",
+        "tests/test_s0_health_deduction_evidence.py::test_live_recheck_on_both_sides_of_damage_deduction_avoids_spurious_dying",
+        "tests/test_s0_health_deduction_evidence.py::test_ordinary_death_keeps_after_windows_for_surviving_grants_only",
+        "tests/test_s0_health_deduction_evidence.py::test_wrap_uses_identity_profile_and_instant_victory_absorbs_settled_windows",
+        "tests/test_s0_health_deduction_evidence.py::test_clamp_and_healing_do_not_synthesize_loss_or_deduction",
+        "tests/test_health_attribution.py::test_damage_does_not_credit_nested_healing_to_the_atomic_hp_deduction"
       ],
       "status": "fixed_deviation",
-      "note": "Previously BoundPlayer.lose_health subtracted the full requested amount without a floor. Calling an authored lose_health(3) at one health produced health -2 and entered dying at -2, contradicting the historical health-deduction rule that removes at most the exposed health and reaches zero. It now records only the reducible part, floors at zero, and then opens dying when the resulting health is nonpositive; existing Huang Gai lose-one-health paths remain unchanged.",
+      "note": "Previously BoundPlayer.lose_health subtracted the full requested amount without a floor. Calling an authored lose_health(3) at one health produced health -2 and entered dying at -2, contradicting the historical health-deduction rule that removes at most the exposed health and reaches zero. It now records only the reducible part, floors at zero, and then opens dying when the resulting health is nonpositive; existing Huang Gai lose-one-health paths remain unchanged. Re-review: the shared I/J stages now surround atomic change, live dying and after-effects. A 5-damage hit at 4 HP followed immediately by a triggered recovery used to report the 4→0 application as 4→1. The returned direct outcome and damage.before record now keep zero, while the live check and after-window see one. RuleContext.wrap resolves through the installed identity profile, including caller interruption on terminal.",
       "remaining": [
-        "The distinct lose-health event sub-windows are still represented only by the shared health change plus dying entry, not the full historical event timing.",
-        "The general caller still cannot be preempted by a nested terminal event returned from resolve_dying; that broader author-handler scope remains open."
+        "Unselected skills modifying the amount of direct loss (e.g. other modes) are outside this baseline. The new stages are notifications, not arbitrary write access."
       ]
     },
     {
@@ -6089,10 +6099,10 @@
   ],
   "open_issues": [
     "For concrete grants, see review.grant-lifetime-on-interruption, review.counter-grant-scope, review.additive-mark-contributions and review.named-general-placements. New modes with revival or concealment would need an independent lifetime review.",
-    "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
-    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence. The selected modifier inventory and conflicting effects are checked in review.modifier-conflict.",
+    "Selected dying windows, nested rescue and entry order are covered by timing:dying-interruption. See test_s0_dying_flow_evidence and test_s0_health_deduction_evidence. Named dying-only abilities outside the roster remain out of scope.",
+    "The selected ten numbered stages, their ordering and the nested deduction are checked in timing:damage-windows. The selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence. The selected modifier inventory and conflicting effects are checked in review.modifier-conflict.",
     "The selected grant/counter scope is reviewed. Public and private strategy behavior on newly acquired abilities needs independent checks before strength experiments.",
-    "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",
+    "RuleContext.wrap(runtime) shares the installed RuleSession profile. See test_rule_session and the damage/direct loss identity-victory cases in test_s0_health_deduction_evidence.",
     "木牛流马 and the reference roster now have production candidate evidence. Audit completeness of all formal bindings before any separate admission.",
     "Candidate evidence has no formal credit. Use the live coverage gate for formal status."
   ]

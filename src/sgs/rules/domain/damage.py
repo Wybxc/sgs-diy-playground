@@ -25,6 +25,7 @@ from sgs.engine.events import GameEvent
 from sgs.engine.state import GameState, ZoneKind
 
 from .context_profiles import settlement_is_closed
+from .deduction import deduct_health
 from .errors import RuleViolation
 from .judgment import Judgment, JudgmentProposal, judgment_window
 from .ruleeffects import AfterDamageRecovery, RuleEffectEvent
@@ -668,29 +669,23 @@ async def deal_damage(
         if before_health_deduction is not None:
             await before_health_deduction(ctx, target, current.nature, actual)
         applied["dealt"] = actual
-        health_before_deduction = engine.player(target).health
-        applied["hp_before"] = health_before_deduction
-        # Historical baseline J and footnote 31: damage may have a final value
-        # larger than current health, but HP deduction hides at most the
-        # currently exposed magatama, flooring the resulting health at zero.
-        # Historical baseline H: a target that died during an earlier damage
-        # window still receives the remaining timings, but a dead character no
-        # longer deducts health or enters a fresh dying flow.
-        health_reduced = (
-            min(actual, max(0, health_before_deduction)) if engine.player(target).alive else 0
+
+        def record_application(before: int, after: int) -> None:
+            applied["hp_before"] = before
+            applied["hp_reduced"] = before - after
+            applied["hp_after_application"] = after
+            event.payload["health_after"] = after
+
+        dying_outcome = await deduct_health(
+            ctx,
+            target,
+            actual,
+            cause="damage",
+            reason="受到伤害",
+            origin=HealthOrigin(source_skill, card_effect=source_effect),
+            source=live_source(),
+            on_applied=record_application,
         )
-        if health_reduced > 0:
-            await engine.change_health_effect(
-                target,
-                -health_reduced,
-                reason="受到伤害",
-                source=HealthOrigin(source_skill, card_effect=source_effect),
-            )
-        applied["hp_reduced"] = health_reduced
-        applied["hp_after_application"] = engine.player(target).health
-        event.payload["health_after"] = applied["hp_after_application"]
-        if engine.player(target).alive and engine.player(target).health <= 0:
-            dying_outcome = await ctx.resolve_dying(target, live_source())
 
         def after_payload() -> dict[str, Any]:
             payload: dict[str, Any] = {

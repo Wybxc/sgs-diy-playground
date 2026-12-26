@@ -98,6 +98,7 @@ from .damage import (
     DamageWindow,
     damage_channel_cards,
 )
+from .deduction import DeductionTiming, DeductionWindow
 from .dying import (
     DEATH_AFTER_EVENT,
     DEATH_BEFORE_LEAVE_EVENT,
@@ -169,6 +170,7 @@ from .patterns import (
     TURN_BEFORE_END_SLOTS,
     TURN_END,
     EventPattern,
+    deduction_window,
 )
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
@@ -346,6 +348,8 @@ __all__ = [
     "DamageTiming",
     "DamageWindow",
     "DealDamage",
+    "DeductionTiming",
+    "DeductionWindow",
     "DirectDeathOutcome",
     "DirectDeathResolver",
     "DisableCapabilities",
@@ -433,6 +437,7 @@ __all__ = [
     "ViewDeckTop",
     "build_target_query",
     "damage_channel_cards",
+    "deduction_window",
     "describe",
     "evaluate_response_rules",
     "evaluate_target_rules",

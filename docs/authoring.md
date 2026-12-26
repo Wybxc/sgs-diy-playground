@@ -234,6 +234,27 @@ Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀�
 
 在共享用牌路径，`CARD_USE_DECLARED` 读取声明，`CARD_USE_OPENED` 读取经过声明后处理的有效牌面。例如武圣转化的普通杀可经朱雀羽扇成为火杀，支付材料、来源技能和使用历史仍按原声明保存。用牌与体力变化的类型化模式现在会将 `CardUseOpened` 和 `HealthChange` 真正传给执行函数。若旧扩展依赖意外传入的原始 `event.payload`，改读相应字段。字符串时机保持原有低层入口。可编辑伤害窗口仍向条件提供只读快照，向执行函数提供受控编辑器。见[生产路径示例](../tests/test_s0_specification_timing.py)。
 
+### 观察扣减体力的前后
+
+`deduction_window(DeductionTiming.AFTER)` 在实际扣减和 `HEALTH_CHANGED` 触发结束后、检查是否濒死之前。改为 `SETTLED` 可以看到救援或普通死亡之后的结果。即时终局会截断余下时机。两个时点的 `DeductionWindow.before`、`after`、`reduced` 均指本次直接扣减，`health` 和 `alive` 是进入该时点的情况。若需要结算至今的最新值，按绑定角色查询。
+
+```python
+from sgs.rules.authoring import BoundPlayer, DeductionTiming, DeductionWindow, Skill, deduction_window
+
+# 在 General 类中声明以下技能与处理函数。
+watch = Skill("观澜", id="sample.watch")
+
+@watch.trigger(deduction_window(DeductionTiming.SETTLED).where(
+    lambda owner, step: step.target == owner.id and step.cause == "loss" and step.alive
+))
+async def observe(self: BoundPlayer, step: DeductionWindow) -> None:
+    if step.after == 0 and step.health > 0:
+        await self.commit_skill()
+        await self.draw(1)
+```
+
+`BEFORE`、`APPLYING` 两个时点还没有直接扣减结果，相应字段为空。只有直接失去体力有外层 `LOSS_BEFORE`、`LOSS_AFTER`、`LOSS_SETTLED`。普通伤害的 `cause` 为 `damage`，与 `loss` 共用扣减路径。上限调整引发的截断不产生这两类扣减。时点按存活者已授予的声明发布，无监听者时的轨迹仍有实际体力差分。可见声明和完整例子见[生产测试](../tests/test_s0_health_deduction_evidence.py)。
+
 ### 回复和体力变化的直接来源
 
 读回放时，先用 `invocation_id` 和父事件定位仍在结算的技能，再用事件的 `source_skill` 确认直接来源。刚烈引发濒死时，救援者的实体桃没有来源技能，转化桃可归到急救。两者均可沿 `health.changed` 和 `healed` 载荷中的 `source_use`、`source_effect` 回到逻辑牌与具体目标。装备离场回复带 `source_equipment`，独立的伤害后回复带 `source_rule_effect`，即使原授予已撤销也能找到应用和消耗记录。

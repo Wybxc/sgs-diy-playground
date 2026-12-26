@@ -1,15 +1,15 @@
 {
   "schema": "sgs.s0.rule-test-evidence/1",
   "inputs": {
-    "src/sgs": "ef06c4bb7c221bf37ee350852e4f27853bf9d79f4a45cc9225e79cba6440a409",
+    "src/sgs": "6dfece8865759b54577ab427a2a93398324735b8f785eb0be33a3317baa780f4",
     "generals": "cb199d710983a0ab26574f922ad5f0bebcf684d5ec5153848926a7f6cae67fe5",
-    "tests": "d8030cd19d4e8348ad4f09342e021fb83ff75ea165dffd96bb83d1a8c68bc2c9",
-    "audit": "5680ef3bea202531cad98fd62ad588b7f0894d613005c8d24ccce619c99c600c",
+    "tests": "b9f4a7b5842fc58f38c9a29c8804b1637590033d49dc0645514fdeacc8da1f71",
+    "audit": "4a94dd5c7d0307f6567f68528eb687dd0e6a6c230d84e502ef70df6226367d7f",
     "runner": "d1cbb424a880d44590a5c067cc18bf1adb5b16b9d6deb24a67cae8922de681a5"
   },
   "full_duty": {
-    "functions": 772,
-    "cases": 925
+    "functions": 778,
+    "cases": 932
   },
   "additional_review": {
     "functions": 138,
@@ -87,6 +87,7 @@
     "tests/test_grant_write_lifetime.py::test_new_invocation_of_same_grant_cannot_execute_old_write[overwrite]",
     "tests/test_grant_write_lifetime.py::test_rende_loses_its_grant_during_give_without_losing_the_committed_recovery",
     "tests/test_guo_jia_design.py::test_yi_ji_extra_turn_is_once_per_round_and_queues_a_real_scheduler_turn",
+    "tests/test_health_attribution.py::test_damage_does_not_credit_nested_healing_to_the_atomic_hp_deduction",
     "tests/test_huang_gai.py::test_kurou_death_enters_dying_and_does_not_draw",
     "tests/test_huang_gai.py::test_kurou_is_repeatable_loses_health_not_damage_and_draws_two",
     "tests/test_huang_gai.py::test_kurou_rescued_from_dying_continues_to_draw_two",
@@ -397,6 +398,12 @@
     "tests/test_s0_grant_mark_cleanup_evidence.py::test_skill_revocation_clears_only_marks_of_that_concrete_grant",
     "tests/test_s0_harvest_evidence.py::test_harvest_counterfactual_mutations_are_rejected_by_same_oracle",
     "tests/test_s0_harvest_evidence.py::test_harvest_production_cases_match_independent_source_oracle",
+    "tests/test_s0_health_deduction_evidence.py::test_clamp_and_healing_do_not_synthesize_loss_or_deduction",
+    "tests/test_s0_health_deduction_evidence.py::test_kurou_rescue_finishes_between_deduction_and_loss_aftermath_then_draws",
+    "tests/test_s0_health_deduction_evidence.py::test_live_recheck_on_both_sides_of_damage_deduction_avoids_spurious_dying",
+    "tests/test_s0_health_deduction_evidence.py::test_ordinary_death_keeps_after_windows_for_surviving_grants_only",
+    "tests/test_s0_health_deduction_evidence.py::test_wrap_uses_identity_profile_and_instant_victory_absorbs_settled_windows[False]",
+    "tests/test_s0_health_deduction_evidence.py::test_wrap_uses_identity_profile_and_instant_victory_absorbs_settled_windows[True]",
     "tests/test_s0_identity_freeze_evidence.py::test_identity_visibility_projection_follows_confirmed_identity_source",
     "tests/test_s0_identity_freeze_evidence.py::test_role_assignment_uniform_over_all_40320_choice_sequences_and_rejects_bias",
     "tests/test_s0_identity_freeze_evidence.py::test_role_roster_and_lord_health_follow_confirmed_identity_source",

@@ -24,6 +24,7 @@ from sgs.engine.state import Card, ZoneKind, ZoneRef
 from .cardoptions import select_card_option
 from .cards import describe
 from .context_profiles import settlement_is_closed
+from .deduction import deduct_health
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -636,18 +637,14 @@ class LoseHealth(Action[None]):
 
     async def _execute(self, ctx: RuleContext) -> None:
         self._is_available(ctx)
-        engine = ctx._engine
-        current = engine.state.players[self.target].health
-        reduced = min(self.amount, max(0, current))
-        if reduced > 0:
-            await engine.change_health_effect(
-                self.target,
-                -reduced,
-                reason=self.reason,
-                source=HealthOrigin(self._effective_skill(ctx)),
-            )
-        if engine.state.players[self.target].health <= 0:
-            await ctx.resolve_dying(self.target, None)
+        await deduct_health(
+            ctx,
+            self.target,
+            self.amount,
+            cause="loss",
+            reason=self.reason,
+            origin=HealthOrigin(self._effective_skill(ctx)),
+        )
 
 
 @dataclass(frozen=True, slots=True)

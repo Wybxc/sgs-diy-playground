@@ -25,6 +25,7 @@ from sgs.engine.state import GameState
 
 from .carduse import CARD_USE_OPENED_EVENT, CardUseOpened
 from .damage import Damage, DamageProposal, DamageTiming, live_damage_snapshot
+from .deduction import DeductionTiming, DeductionWindow
 from .dying import (
     DEATH_AFTER_EVENT,
     DEATH_BEFORE_LEAVE_EVENT,
@@ -195,6 +196,13 @@ def _decode_after(event: GameEvent) -> Damage:
 
 def _decode_event(event: GameEvent) -> GameEvent:
     return event
+
+
+def deduction_window(timing: DeductionTiming) -> EventPattern[DeductionWindow]:
+    """A typed observation of direct loss or of a shared HP deduction stage."""
+    if not isinstance(timing, DeductionTiming):
+        raise TypeError("deduction_window requires a DeductionTiming")
+    return EventPattern(timing.value, DeductionWindow.from_event)
 
 
 def _decode_health_change(event: GameEvent) -> HealthChange:
@@ -370,4 +378,5 @@ __all__ = [
     "TURN_BEFORE_END_SLOTS",
     "TURN_END",
     "EventPattern",
+    "deduction_window",
 ]
