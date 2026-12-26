@@ -1,12 +1,13 @@
-"""吕布：无双（锁定技修正与成为【决斗】目标后的即时规则效果）。"""
+"""吕布：无双（每个目标条目的强制触发和独立效果）。"""
 
 from __future__ import annotations
 
 from typing import Any
 
-from sgs.contracts.ids import CardUseId, SkillId
+from sgs.contracts.ids import CardEffectId, CardUseId, SkillId
 from sgs.rules.domain import (
     CARD_TARGET,
+    CARD_TARGET_SPECIFIED,
     CARD_USE_CLOSED_EVENT,
     BoundPlayer,
     RuleEffectUntil,
@@ -21,7 +22,19 @@ from sgs.rules.sdk import (
 )
 
 WUSHUANG = SkillId("standard.wushuang")
-_DUEL_TARGET_SLASH_COUNT_KEY = "duel_target_slash_count"
+_SLASH = ModifierSpec("slash_evade_count", 0, 0, ModifierOp.SET, 2, "无双①：此目标需连续两次闪避")
+_DUEL = ModifierSpec("duel_slash_count", 0, 0, ModifierOp.SET, 2, "无双②：决斗目标每轮须打出两张杀")
+_DUEL_TARGET = ModifierSpec(
+    "duel_target_slash_count", 0, 0, ModifierOp.SET, 2, "无双③：决斗使用者每轮须打出两张杀"
+)
+
+
+def _specified_slash(self: BoundPlayer, event: Any) -> bool:
+    return event.actor == self.id and event.payload.get("name") in {"杀", "火杀", "雷杀"}
+
+
+def _specified_duel(self: BoundPlayer, event: Any) -> bool:
+    return event.actor == self.id and event.payload.get("name") == "决斗"
 
 
 def _is_duel_target_after(self: BoundPlayer, event: Any) -> bool:
@@ -43,25 +56,32 @@ class LvBu(General):
 
     wushuang_skill = Skill("无双", id=WUSHUANG, tags=(SkillTag.LOCKED,))
 
-    @wushuang_skill.modifier()
-    def wushuang() -> tuple[ModifierSpec, ...]:
-        return (
-            ModifierSpec(
-                key="slash_evade_count",
-                layer=0,
-                priority=0,
-                op=ModifierOp.SET,
-                value=2,
-                reason="无双：将抵消【杀】的方式改为依次使用两张【闪】",
-            ),
-            ModifierSpec(
-                key="duel_slash_count",
-                layer=0,
-                priority=0,
-                op=ModifierOp.SET,
-                value=2,
-                reason="无双：将【决斗】循环改为固定两张【杀】交换序列",
-            ),
+    @wushuang_skill.trigger(
+        CARD_TARGET_SPECIFIED.where(_specified_slash),
+        activation=TriggerActivation.MANDATORY,
+        preview_modifier=_SLASH,
+    )
+    async def wushuang_slash(self: BoundPlayer, event: Any) -> None:
+        use_id = CardUseId(event.payload["card_use"])
+        await self.apply_rule_effect(
+            _SLASH,
+            target=self,
+            correlation_effect=CardEffectId(event.payload["card_effect"]),
+            until=RuleEffectUntil(CARD_USE_CLOSED_EVENT, card_use=use_id),
+        )
+
+    @wushuang_skill.trigger(
+        CARD_TARGET_SPECIFIED.where(_specified_duel),
+        activation=TriggerActivation.MANDATORY,
+        preview_modifier=_DUEL,
+    )
+    async def wushuang_duel(self: BoundPlayer, event: Any) -> None:
+        use_id = CardUseId(event.payload["card_use"])
+        await self.apply_rule_effect(
+            _DUEL,
+            target=self,
+            correlation_use=use_id,
+            until=RuleEffectUntil(CARD_USE_CLOSED_EVENT, card_use=use_id),
         )
 
     @wushuang_skill.trigger(
@@ -69,16 +89,9 @@ class LvBu(General):
         activation=TriggerActivation.MANDATORY,
     )
     async def wushuang_target(self: BoundPlayer, event: Any) -> None:
-        use_id = CardUseId(int(event.payload["card_use"]))
+        use_id = CardUseId(event.payload["card_use"])
         await self.apply_rule_effect(
-            ModifierSpec(
-                key=_DUEL_TARGET_SLASH_COUNT_KEY,
-                layer=0,
-                priority=0,
-                op=ModifierOp.SET,
-                value=2,
-                reason="无双③：成为【决斗】目标后令对手须连续打出两张【杀】",
-            ),
+            _DUEL_TARGET,
             target=self,
             correlation_use=use_id,
             until=RuleEffectUntil(CARD_USE_CLOSED_EVENT, card_use=use_id),

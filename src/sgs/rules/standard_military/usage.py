@@ -563,13 +563,8 @@ async def _dispatch_card_targets[Plan](
                     payload=event_payload,
                 )
 
-    # The historical use flow orders 指定目标后 after 成为目标时 and before
-    # 成为目标后. Plans that freeze an immediate value at that boundary do so
-    # after all becoming-transfer windows and before target-after triggers.
-    capture = getattr(plan, "capture_target_specification", None)
-    if callable(capture):
-        plan = capture(settlement)
-
+    # 指定目标后 is a separate opportunity for each entry. Only an actual
+    # invocation can establish a triggered response requirement.
     def update(updated: Plan) -> None:
         nonlocal plan
         plan = updated

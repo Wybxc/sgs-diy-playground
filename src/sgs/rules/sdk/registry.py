@@ -250,13 +250,32 @@ class RuleBook:
     ) -> tuple[ModifierContribution, ...]:
         """Return every matching static modifier with canonical provenance."""
 
+        return self._collect_modifiers(key, state, subject, preview=False)
+
+    def projected_modifier_contributions(
+        self, key: str, state: GameState, *, subject: PlayerId
+    ) -> tuple[ModifierContribution, ...]:
+        """Include prospective mandatory triggers only for unbound forecasts."""
+
+        return self._collect_modifiers(key, state, subject, preview=True)
+
+    def _collect_modifiers(
+        self, key: str, state: GameState, subject: PlayerId, *, preview: bool
+    ) -> tuple[ModifierContribution, ...]:
         player = state.players[subject]
         if not player.alive:
             return ()
         found: list[ModifierContribution] = []
         for grant in player.skills:
             definition = self.definition(grant.skill)
-            for spec in definition.modifiers:
+            specs = definition.modifiers
+            if preview:
+                specs += tuple(
+                    trigger.preview_modifier
+                    for trigger in definition.triggers
+                    if trigger.preview_modifier is not None
+                )
+            for spec in specs:
                 if spec.key != key:
                     continue
                 found.append(

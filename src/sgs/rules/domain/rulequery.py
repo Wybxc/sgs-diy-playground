@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from sgs.contracts.ids import CardUseId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, SkillId
 from sgs.engine.state import GameState
 
 from .errors import RuleViolation
@@ -87,7 +87,12 @@ class RuleQueryProvider(Protocol):
     def hand_limit(self, state: GameState, player: PlayerId) -> int: ...
 
     def slash_evade_count(
-        self, state: GameState, source: PlayerId, *, card_use: CardUseId | None = None
+        self,
+        state: GameState,
+        source: PlayerId,
+        *,
+        card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
     ) -> int: ...
 
     def duel_slash_count(
@@ -287,22 +292,35 @@ class RuleQuery:
             return self._provider.hand_limit(self._state, player)
         return max(0, member.health)
 
-    def slash_evade_count(self, source: PlayerId, *, card_use: CardUseId | None = None) -> int:
+    def slash_evade_count(
+        self,
+        source: PlayerId,
+        *,
+        card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
+    ) -> int:
         """Return how many consecutive Evades a Slash from ``source`` requires.
 
-        Without an installed provider the base requirement is one. A rule set
-        may compose owner-scoped modifiers (for example 吕布's 无双) through its
-        provider; the final requirement is always at least one.
+        An unbound query may forecast a mandatory trigger. A concrete use
+        reads actual contributions, including those specific to this entry.
+        Without an installed provider the base requirement is one.
         """
 
         member = self._state.players.get(source)
-        if member is None or not member.alive:
+        if member is None or (
+            not member.alive and (card_use is None or card_effect is None or self._provider is None)
+        ):
             msg = f"Slash Evade count needs a living source, got {source!r}"
             raise RuleViolation(msg)
         if self._provider is None:
             count = 1
         else:
-            count = self._provider.slash_evade_count(self._state, source, card_use=card_use)
+            if card_effect is None:
+                count = self._provider.slash_evade_count(self._state, source, card_use=card_use)
+            else:
+                count = self._provider.slash_evade_count(
+                    self._state, source, card_use=card_use, card_effect=card_effect
+                )
             if isinstance(count, bool) or not isinstance(count, int):
                 msg = "slash evade count provider must return an integer"
                 raise RuleViolation(msg)

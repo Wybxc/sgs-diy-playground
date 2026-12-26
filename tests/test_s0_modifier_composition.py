@@ -327,6 +327,14 @@ def test_selected_general_contributors_match_the_source_inventory() -> None:
         ("standard.mashu", "distance", "add", -1),
         ("standard.paoxiao", "strike_limit", "unlimited", None),
         ("standard.qicai", "trick_distance_limit", "unlimited", None),
+    ]
+    # The query preview has no standing contribution to an actual use.
+    assert sorted(
+        (str(skill.id), m.key, str(m.op), m.value)
+        for skill in skills
+        for trigger in skill.triggers
+        if (m := trigger.preview_modifier) is not None
+    ) == [
         ("standard.wushuang", "duel_slash_count", "set", 2),
         ("standard.wushuang", "slash_evade_count", "set", 2),
     ]

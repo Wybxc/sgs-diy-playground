@@ -407,10 +407,21 @@ class StandardMilitaryQueryProvider:
         player: PlayerId,
         *,
         card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
     ) -> tuple[_NumericTerm, ...]:
         terms: list[_NumericTerm] = []
         rule_source = self._rule_source()
         collector = getattr(rule_source, "modifier_contributions", None)
+        if (
+            card_use is None
+            and card_effect is None
+            and key
+            in {
+                SLASH_EVADE_COUNT_KEY,
+                DUEL_SLASH_COUNT_KEY,
+            }
+        ):
+            collector = getattr(rule_source, "projected_modifier_contributions", collector)
         if callable(collector):
             for item in collector(key, state, subject=player):
                 member = state.players.get(item.player)
@@ -443,7 +454,7 @@ class StandardMilitaryQueryProvider:
         if self.runtime is not None:
             ledger = rule_effect_ledger(self.runtime)
             for contribution in ledger.numeric_modifier_contributions(
-                key, state=state, subject=player, card_use=card_use
+                key, state=state, subject=player, card_use=card_use, card_effect=card_effect
             ):
                 terms.append(
                     _NumericTerm(
@@ -465,11 +476,14 @@ class StandardMilitaryQueryProvider:
         player: PlayerId,
         *,
         card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
     ) -> _NumericResolution:
         return _resolve_numeric_rule(
             key,
             base,
-            self._numeric_terms(key, base, state, player, card_use=card_use),
+            self._numeric_terms(
+                key, base, state, player, card_use=card_use, card_effect=card_effect
+            ),
         )
 
     def response_contributions(
@@ -597,9 +611,31 @@ class StandardMilitaryQueryProvider:
         return int(resolution.value)
 
     def slash_evade_count(
-        self, state: GameState, source: PlayerId, *, card_use: CardUseId | None = None
+        self,
+        state: GameState,
+        source: PlayerId,
+        *,
+        card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
     ) -> int:
-        resolution = self._resolve(SLASH_EVADE_COUNT_KEY, 1, state, source, card_use=card_use)
+        if card_effect is not None:
+            if self.runtime is None or card_use is None:
+                raise RuleViolation("a bound Evade query requires a concrete use and runtime")
+            ledger = RuleContext(self.runtime).card_uses
+            try:
+                effect, use = ledger.effect(card_effect), ledger.use(card_use)
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
+            if (
+                effect.use != card_use
+                or not ledger.is_pending(effect)
+                or use.user != source
+                or use.logical.name not in {"杀", "火杀", "雷杀"}
+            ):
+                raise RuleViolation("Evade count requires the source's pending Slash effect")
+        resolution = self._resolve(
+            SLASH_EVADE_COUNT_KEY, 1, state, source, card_use=card_use, card_effect=card_effect
+        )
         return 1 if resolution.forbidden else int(resolution.value)
 
     def duel_slash_count(

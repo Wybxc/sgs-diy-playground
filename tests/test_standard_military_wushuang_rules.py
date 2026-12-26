@@ -59,7 +59,7 @@ def _runtime(
         seats=seats,
         triggers=_book(LvBu, *extra_generals),
     )
-    runtime.state.players[owner].skills.append(SkillGrant(1, WUSHUANG))
+    assert runtime.grant_skill(owner, WUSHUANG) == 1
     return runtime, BasicCardRules(runtime), recorder, ids
 
 

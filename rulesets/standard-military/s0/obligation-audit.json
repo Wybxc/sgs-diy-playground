@@ -2233,14 +2233,16 @@
         }
       ],
       "conformance_checks": [
-        "Production captures ①/② after becoming-target-time and before target-after triggers. Clause ③ is a mandatory target-after trigger that applies an independent rule effect bound to the current Duel use; revocation before the target's opportunity prevents it, a grant during the window can participate at the target's later opportunity, and revocation after the trigger applied leaves that Duel's two-Slash requirement intact. Card-use closure revokes the effect so later Duels return to base requirements. Tests cover all these paths, both clauses ②+③, policy-independent mandatory commit, effect/ledger reconciliation and pre-specification revocation."
+        "All three clauses now use mandatory triggers. The source opportunity is live at each specified entry. Clause ① applies to the reserved effect ID of that entry and clauses ② and ③ bind the concrete Duel. Only unbound forecasts include previews. Actual queries use applied effects, which survive grant loss and expire at use closure.",
+        "tests/test_s0_wushuang_clause3_evidence.py and tests/test_s0_specification_requirements.py compare actual paid responses, damage, invocation and independent effect identities."
       ],
       "open_questions": [],
       "competing_interpretations": [],
       "distinguishing_cases": [
         "Revoke the Duel user's 无双 during the target-after window after the user's clause ② was fixed: the two-Slash requirement for the target stays fixed because clause ②'s immediate effect was already applied.",
         "Revoke 无双 from the Duel target before its own becoming-target-after opportunity: clause ③ never applies and the base one-Slash exchange remains. Revoke it after clause ③ applied: the independent target-after effect still requires the opponent to play two Slashes for that Duel.",
-        "Grant 无双 to the Duel target during the becoming-target-after window: the same-timing acquisition rule allows clause ③ to participate at the target's opportunity, immediately changing the exchange from base one/one to holder-one/opponent-two. After that Duel closes, the bound effect is gone and a later Duel uses base requirements unless a new 无双 trigger applies."
+        "Grant 无双 to the Duel target during the becoming-target-after window: the same-timing acquisition rule allows clause ③ to participate at the target's opportunity, immediately changing the exchange from base one/one to holder-one/opponent-two. After that Duel closes, the bound effect is gone and a later Duel uses base requirements unless a new 无双 trigger applies.",
+        "A later seat removes the source grant after the first Slash entry was specified. The first target still spends two Evades, the next spends one. Reversing the timing or sharing the first requirement would spend the wrong number."
       ]
     },
     "interp.evade-cancel-response": {
@@ -2992,7 +2994,7 @@
         {
           "source": "bahamut-2018.3-16",
           "locator": "sn=121【殺】；sn=123 武器、防具、坐騎；sn=124–127 標準武將",
-          "claim": "For the fixed roster the only static response replacements are two Slashes in Duel and two Evades against Slash. The target-side Duel requirement is also two. Distance, draw, recovery and damage adjustments either accumulate, operate in distinct windows, or have an explicit category. Target and response denials remain separate from counts."
+          "claim": "For the fixed roster the only source-side response replacements are two Slashes in Duel and two Evades against Slash. The target-side Duel requirement is also two. Distance, draw, recovery and damage adjustments either accumulate, operate in distinct windows, or have an explicit category. Target and response denials remain separate from counts."
         }
       ],
       "exceptions": [
@@ -6441,7 +6443,7 @@
           "Apply the more specific skill (including equipment) over printed card facts over default procedures. A skill denying an action defeats affirmative permission. Waiving a limit defeats imposing that limit but does not waive a different prohibition. A locked label supplies no extra priority.",
           "Compose compatible contributions per key. Sum directed deltas before floors, keep base and final replacements distinct, respect unlimited and change-to-zero categories, and apply identical fixed response requirements once. A rated draw count of zero cannot pay a further rated-draw adjustment.",
           "Resolve interventions at their own windows. At the same timing, rotate by seat first and apply the current participant’s general, equipment, card and system categories in that order. Use live grants for ongoing static effects and the recorded subject, lifetime and use or effect identity for already applied effects.",
-          "For the fixed roster the only static response replacements are two Slashes in Duel and two Evades against Slash. The target-side Duel requirement is also two. Distance, draw, recovery and damage adjustments either accumulate, operate in distinct windows, or have an explicit category. Target and response denials remain separate from counts."
+          "For the fixed roster the only source-side response replacements are two Slashes in Duel and two Evades against Slash. The target-side Duel requirement is also two. Distance, draw, recovery and damage adjustments either accumulate, operate in distinct windows, or have an explicit category. Target and response denials remain separate from counts."
         ],
         "exceptions": [
           "The selected deck and standard/標 roster contain no mutually inconsistent affirmative final values within the same category. New content introducing such a pair requires its own adjudication. Explicit layer/priority and a diagnostic on a tied incompatible override are development safeguards, not historical tie-breakers."
@@ -6494,7 +6496,10 @@
         "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_respects_live_non_distance_target_prohibition",
         "tests/test_s0_official_modifier_keys_evidence.py::test_production_official_modifier_key_formulas_match_source_oracle",
         "tests/test_s0_official_modifier_keys_evidence.py::test_counterfactual_official_modifier_mutations_are_rejected_by_same_oracle",
-        "tests/test_s0_official_modifier_keys_evidence.py::test_unsupported_operator_bad_override_and_temporary_lifetime_fail_closed"
+        "tests/test_s0_official_modifier_keys_evidence.py::test_unsupported_operator_bad_override_and_temporary_lifetime_fail_closed",
+        "tests/test_s0_specification_requirements.py::test_user_requirement_is_applied_at_its_actual_specification_opportunity",
+        "tests/test_s0_specification_requirements.py::test_specifying_the_first_entry_does_not_already_modify_the_second_one",
+        "tests/test_s0_specification_requirements.py::test_projection_is_not_an_effect_and_a_finished_effect_id_cannot_be_reused"
       ],
       "oracle": "Independently enumerated selected contributions, literal denial and numeric formula oracles, counterfactual mutations, and observed production choices, costs, legal targets, nested responses, damage and recoveries. Registration order is permuted separately from resolution order."
     },
@@ -7386,7 +7391,7 @@
         ],
         "exceptions": [],
         "notes": [
-          "The production shared path captures Slash ① and Duel ② after becoming-target-time and before target-after triggers via the shared use hook. Clause ③ is compiled on the same 无双 skill as a mandatory CARD_TARGET trigger; it applies a use-correlated independent numeric RuleEffect that the shared Duel resolver reads through its target-side query. The effect survives source-grant revocation, is revoked at the semantic CARD_USE_CLOSED boundary, and therefore remains correct across nested settlement and later Duels without a 吕布-specific branch in damage or card movement.",
+          "All three clauses now use mandatory triggers. The source opportunity is live at each specified entry. Clause ① applies to the reserved effect ID of that entry and clauses ② and ③ bind the concrete Duel. Only unbound forecasts include previews. Actual queries use applied effects, which survive grant loss and expire at use closure.",
           "The former additive-three expectation was an unsupported implementation bias: sn=127 says each clause changes the procedure to two responses and applies a fixed sequence, while sn=110 independence preserves both grants without turning that replacement into +1. The earlier provisional clause ③ ordering is now resolved by the target-after trigger lifecycle and independently covered by the tests below."
         ],
         "blockers": []
@@ -7395,19 +7400,14 @@
       "production": {
         "status": "complete",
         "paths": [
-          "generals.lv_bu:LvBu.wushuang",
           "generals.lv_bu:LvBu.wushuang_target",
           "generals.lv_bu:_is_duel_target_after",
           "sgs.rules.domain.rulequery:RuleQuery.slash_evade_count",
           "sgs.rules.domain.rulequery:RuleQuery.duel_slash_count",
           "sgs.rules.domain.rulequery:RuleQuery.duel_target_slash_count",
           "sgs.rules.standard_military.basic:SlashUsePlan.resolve",
-          "sgs.rules.standard_military.basic:SlashUsePlan.capture_target_specification",
           "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.resolve",
-          "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.capture_target_specification",
           "sgs.rules.standard_military.tricks:DuelUsePlan.resolve",
-          "sgs.rules.standard_military.tricks:DuelUsePlan.capture_target_specification",
-          "sgs.rules.standard_military.tricks:GeneratedDuelUsePlan.capture_target_specification",
           "sgs.rules.standard_military.tricks:resolve_duel_slashes",
           "sgs.rules.standard_military.usage:_dispatch_card_targets",
           "sgs.rules.standard_military.usage:_signal_card_use_closed",
@@ -7416,7 +7416,12 @@
           "sgs.rules.domain.ruleeffects:RuleEffectLedger.signal",
           "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.slash_evade_count",
           "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count",
-          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_target_slash_count"
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_target_slash_count",
+          "generals.lv_bu:LvBu.wushuang_slash",
+          "generals.lv_bu:LvBu.wushuang_duel",
+          "sgs.rules.standard_military.basic:_settle_slash_target",
+          "sgs.rules.standard_military.tricks:_resolve_duel_effect",
+          "sgs.rules.sdk.registry:RuleBook.projected_modifier_contributions"
         ],
         "remaining": []
       },
@@ -7433,9 +7438,14 @@
         "tests/test_standard_military_wushuang_rules.py::test_wushuang_target_duel_user_needs_two_slashes_while_owner_needs_one",
         "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_requirement_stays_frozen_after_earlier_target_revokes_grant",
         "tests/test_standard_military_wushuang_rules.py::test_wushuang_duel_exchange_stays_frozen_after_grant_loss_mid_exchange",
-        "tests/test_standard_military_wushuang_rules.py::test_wushuang_revoked_before_target_specification_uses_base_requirements"
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_revoked_before_target_specification_uses_base_requirements",
+        "tests/test_s0_specification_requirements.py::test_user_requirement_is_applied_at_its_actual_specification_opportunity",
+        "tests/test_s0_specification_requirements.py::test_specifying_the_first_entry_does_not_already_modify_the_second_one",
+        "tests/test_s0_specification_requirements.py::test_projection_is_not_an_effect_and_a_finished_effect_id_cannot_be_reused",
+        "tests/test_s0_specification_requirements.py::test_optional_and_limited_triggers_cannot_supply_unconditional_projections",
+        "tests/test_s0_specification_requirements.py::test_applied_slash_requirement_survives_the_users_death_in_a_later_window"
       ],
-      "oracle": "A test-local Clause3Observation oracle derives expected played Slash sequences and the damaged participant directly from sn=127's fixed clause ②/③ pairings, sn=117's target-after trigger timing, and sn=112's same-timing acquisition, source-loss persistence and per-use effect lifetime. Real compiled LvBu skills drive production Duel settlement across target ownership, revocation before and after its opportunity, grants during the window including after the target's earlier turn position, and simultaneous clauses ②+③. It checks the exact played sequence, loser health, runtime invocation commit count, post-use effect cleanup, target query reset and trace/ledger reconciliation; counterfactual mutations of each field are rejected."
+      "oracle": "A test-local Clause3Observation oracle derives expected played Slash sequences and the damaged participant directly from sn=127's fixed clause ②/③ pairings, sn=117's target-after trigger timing, and sn=112's same-timing acquisition, source-loss persistence and per-use effect lifetime. Real compiled LvBu skills drive production Duel settlement across target ownership, revocation before and after its opportunity, grants during the window including after the target's earlier turn position, and simultaneous clauses ②+③. It checks the exact played sequence, loser health, runtime invocation commit count, post-use effect cleanup, target query reset and trace/ledger reconciliation; counterfactual mutations of each field are rejected. Specification probes change grants before and after an opportunity, between two entries, and before a death. They require the exact invocation order, player costs, use/effect correlations and revocation."
     },
     "general:std-general-05": {
       "interpretation_refs": ["interp.reference-metadata"],

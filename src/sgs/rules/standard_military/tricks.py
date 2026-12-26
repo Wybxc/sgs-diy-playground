@@ -170,7 +170,7 @@ and two insufficient piles enter the historical immediate draw terminal.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
@@ -2552,7 +2552,6 @@ async def _resolve_duel_effect(
     user: PlayerId,
     target: PlayerId,
     card: CardId | None,
-    target_requirement: int | None = None,
 ) -> tuple[
     bool,
     CardEffect,
@@ -2563,15 +2562,10 @@ async def _resolve_duel_effect(
     played: tuple[DuelSlash, ...] = ()
     damage: DamageOutcome | None = None
     if _is_living_positive(rules._state, user) and _is_living_positive(rules._state, target):
-        # 无双② is captured before target-after triggers. 无双③ is a real
-        # target-after trigger whose applied effect persists independently of
-        # that grant's later loss, and is queried by its own target-side key.
+        # Both sides have passed their own trigger window. Bind the two
+        # independent requirements once for this exchange, including generated uses.
         required_slashes = {
-            target: (
-                rules.context.queries.duel_slash_count(user, card_use=settlement.use.id)
-                if target_requirement is None
-                else target_requirement
-            ),
+            target: rules.context.queries.duel_slash_count(user, card_use=settlement.use.id),
             user: rules.context.queries.duel_target_slash_count(target, card_use=settlement.use.id),
         }
     else:
@@ -2603,23 +2597,10 @@ class DuelUsePlan:
     request: UseCardRequest
     card: CardId | None
     target: PlayerId
-    target_requirement: int | None = None
 
     @property
     def on_commit(self) -> None:
         return None
-
-    def capture_target_specification(self, settlement: CardUseSettlement) -> DuelUsePlan:
-        """Freeze 无双② for the Duel target before target-after triggers."""
-
-        if self.target_requirement is not None:
-            return self
-        return replace(
-            self,
-            target_requirement=self.rules.context.queries.duel_slash_count(
-                self.request.user, card_use=settlement.use.id
-            ),
-        )
 
     async def resolve(self, settlement: CardUseSettlement) -> TrickUseOutcome:
         rules = self.rules
@@ -2636,7 +2617,6 @@ class DuelUsePlan:
             user=user,
             target=target,
             card=self.card,
-            target_requirement=self.target_requirement,
         )
         if canceled:
             await rules._discard_committed(
@@ -2688,21 +2668,6 @@ class GeneratedDuelUsePlan:
     rules: ClosedPlayRules
     user: PlayerId
     target: PlayerId
-    target_requirement: int | None = None
-
-    def capture_target_specification(
-        self, settlement: GeneratedCardUseSettlement
-    ) -> GeneratedDuelUsePlan:
-        """Freeze 无双② for the Duel target before target-after triggers."""
-
-        if self.target_requirement is not None:
-            return self
-        return replace(
-            self,
-            target_requirement=self.rules.context.queries.duel_slash_count(
-                self.user, card_use=settlement.use.id
-            ),
-        )
 
     async def resolve(self, settlement: GeneratedCardUseSettlement) -> GeneratedDuelUseOutcome:
         targets = settlement.targets
@@ -2716,7 +2681,6 @@ class GeneratedDuelUsePlan:
             user=self.user,
             target=target,
             card=None,
-            target_requirement=self.target_requirement,
         )
         status = (
             TrickUseStatus.NULLIFIED

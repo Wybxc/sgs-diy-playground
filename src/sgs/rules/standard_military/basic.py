@@ -697,7 +697,6 @@ async def _settle_slash_target(
     amount: int,
     nature: DamageNature,
     state: GameState,
-    evade_requirement: int,
     cixiong: CixiongSwordsEffect | None,
 ) -> BasicUseOutcome:
     user = request.user
@@ -709,6 +708,9 @@ async def _settle_slash_target(
     )
     with settlement.effect(target=target, order=order) as effect:
         try:
+            evade_requirement = rules.context.queries.slash_evade_count(
+                user, card_use=settlement.use.id, card_effect=effect.id
+            )
             if target not in state.players or not state.players[target].alive:
                 return BasicUseOutcome(
                     BasicUseStatus.UNAVAILABLE,
@@ -833,23 +835,10 @@ class SlashUsePlan(_SlashPlan):
     """Prepared one-target Slash use sharing normal and forced resolution."""
 
     target: PlayerId
-    evade_requirement: int | None = None
 
     @property
     def on_commit(self) -> Callable[[], None] | None:
         return self.charge_commit
-
-    def capture_target_specification(self, settlement: CardUseSettlement) -> SlashUsePlan:
-        """Freeze 无双① and similar immediate requirements before target-after."""
-
-        if self.evade_requirement is not None:
-            return self
-        return replace(
-            self,
-            evade_requirement=self.rules.context.queries.slash_evade_count(
-                self.request.user, card_use=settlement.use.id
-            ),
-        )
 
     async def resolve(self, settlement: CardUseSettlement) -> BasicUseOutcome:
         """Settle the Slash inside the shared ``use_card`` settlement."""
@@ -861,11 +850,6 @@ class SlashUsePlan(_SlashPlan):
             msg = "a single-target Slash settlement must retain exactly one live target"
             raise rules.violation(msg)
         target = targets[0]
-        evade_requirement = self.evade_requirement
-        if evade_requirement is None:
-            evade_requirement = rules.context.queries.slash_evade_count(
-                user, card_use=settlement.use.id
-            )
         outcome = await _settle_slash_target(
             rules,
             self.request,
@@ -875,7 +859,6 @@ class SlashUsePlan(_SlashPlan):
             amount=1 + self.wine_bonus,
             nature=slash_nature(settlement.use.logical.name),
             state=rules._state,
-            evade_requirement=evade_requirement,
             cixiong=dict(self.sword_choices).get(0),
         )
         if outcome.status is BasicUseStatus.INVALIDATED:
@@ -921,41 +904,16 @@ class MultiTargetSlashUsePlan(_SlashPlan):
     """Prepared multi-target Slash use resolved target by target."""
 
     targets: tuple[PlayerId, ...]
-    evade_requirements: tuple[int, ...] | None = None
 
     @property
     def on_commit(self) -> Callable[[], None] | None:
         return self.charge_commit
 
-    def capture_target_specification(
-        self, settlement: CardUseSettlement
-    ) -> MultiTargetSlashUsePlan:
-        """Freeze one requirement per surviving target before target-after triggers."""
-
-        if self.evade_requirements is not None:
-            return self
-        requirement = self.rules.context.queries.slash_evade_count(
-            self.request.user, card_use=settlement.use.id
-        )
-        return replace(
-            self,
-            evade_requirements=tuple(requirement for _target in settlement.targets),
-        )
-
     async def resolve(self, settlement: CardUseSettlement) -> MultiTargetSlashOutcome:
         rules = self.rules
         request = self.request
         user = request.user
-        # All targets are specified before the first effect settles. Wushuang
-        # and analogous future modifiers therefore contribute one immutable
-        # requirement per target; losing the source grant later in the same
-        # multi-target use does not rewrite already-applied requirements.
         targets = settlement.targets
-        captured = self.evade_requirements
-        if captured is None or len(captured) != len(targets):
-            requirement = rules.context.queries.slash_evade_count(user, card_use=settlement.use.id)
-            captured = tuple(requirement for _target in targets)
-        evade_requirements = list(captured)
         results: list[BasicUseOutcome] = []
         resolved: list[PlayerId] = []
         for order, target in enumerate(targets):
@@ -969,7 +927,6 @@ class MultiTargetSlashUsePlan(_SlashPlan):
                 amount=1 + self.wine_bonus,
                 nature=slash_nature(settlement.use.logical.name),
                 state=rules._state,
-                evade_requirement=evade_requirements[order],
                 cixiong=dict(self.sword_choices).get(order),
             )
             results.append(outcome)

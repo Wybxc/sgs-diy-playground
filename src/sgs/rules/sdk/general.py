@@ -107,6 +107,7 @@ class _Capability:
     parameters: SelectOwnCards | SelectionSpec[Any] | None = None
     limit: OncePerTurn | OncePerPhase | OncePerGame | None = None
     activation: TriggerActivation = TriggerActivation.OPTIONAL
+    preview_modifier: ModifierSpec | None = None
     layer: int = 0
     response_op: ResponseRuleOp | None = None
     response_names: frozenset[str] = frozenset()
@@ -165,6 +166,7 @@ def _trigger_capability(
     priority: int,
     limit: OncePerTurn | OncePerPhase | OncePerGame | None,
     activation: TriggerActivation,
+    preview_modifier: ModifierSpec | None,
 ) -> _Capability:
     if isinstance(timing, EventPattern):
         event_timing = timing.timing
@@ -181,6 +183,16 @@ def _trigger_capability(
     if not isinstance(activation, TriggerActivation):
         msg = f"trigger {name}: activation must be a TriggerActivation declaration"
         raise ContentError(msg)
+    if preview_modifier is not None and (
+        not isinstance(preview_modifier, ModifierSpec)
+        or activation is not TriggerActivation.MANDATORY
+        or limit is not None
+    ):
+        msg = (
+            f"trigger {name}: preview_modifier requires an unlimited mandatory trigger "
+            "and a ModifierSpec"
+        )
+        raise ContentError(msg)
     return _Capability(
         "trigger",
         stable_id,
@@ -190,6 +202,7 @@ def _trigger_capability(
         pattern=pattern,
         limit=limit,
         activation=activation,
+        preview_modifier=preview_modifier,
     )
 
 
@@ -201,6 +214,7 @@ def trigger(
     priority: int = 0,
     limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
     activation: TriggerActivation = TriggerActivation.OPTIONAL,
+    preview_modifier: ModifierSpec | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Shorthand for a single-capability skill: mark an async trigger handler.
 
@@ -223,6 +237,10 @@ def trigger(
     still make its own legal choices. Tags such as ``LOCKED`` never imply this
     declaration.
 
+    ``preview_modifier`` can project an unconditional mandatory requirement for
+    unbound response queries. It never applies an effect. The handler must apply
+    the actual correction at its legal opportunity.
+
     Multi-capability skills use :class:`Skill` and its ``trigger`` method.
     """
 
@@ -234,6 +252,7 @@ def trigger(
         priority=priority,
         limit=limit,
         activation=activation,
+        preview_modifier=preview_modifier,
     )
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
@@ -669,6 +688,7 @@ class Skill:
         priority: int = 0,
         limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
         activation: TriggerActivation = TriggerActivation.OPTIONAL,
+        preview_modifier: ModifierSpec | None = None,
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         capability = _trigger_capability(
             None,
@@ -677,6 +697,7 @@ class Skill:
             priority=priority,
             limit=limit,
             activation=activation,
+            preview_modifier=preview_modifier,
         )
 
         def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
@@ -1304,6 +1325,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                     counter,
                     counter_scope,
                     capability.activation,
+                    capability.preview_modifier,
                 )
             )
         elif part == "view_as":

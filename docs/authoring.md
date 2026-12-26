@@ -108,7 +108,9 @@
 
 对有距离限制的锦囊，`trick_distance_limit` 的无限类别表示取消距离限制。兼容旧包显式 `SET 0` 的写法，新包请用 `UNLIMITED`。有限上限经加减后变成零，仍要逐目标比较距离。单独的禁止选取依然生效。
 
-如果响应数量修正只针对一次用牌，在 `apply_rule_effect` 同时指定 `correlation_use` 和相应的终止条件。前者只允许这次用牌的查询取到修正，后者决定何时释放记录。两者各自独立。杀与决斗确定响应数量时还没有单个目标效果 ID，使用 `card_effect` 级关联不会命中这些查询。示例见 [无双③](../generals/lv_bu.py) 和[嵌套决斗回归](../tests/test_s0_wushuang_clause3_evidence.py)。技能产生无材料决斗时，只允许仍在结算的上层用牌已提交的材料留在处理区。
+如果只修改本次决斗的响应数量，用 `correlation_use` 关联这次用牌。若只改变杀的一个目标条目，在 `CARD_TARGET_SPECIFIED` 取已分配的 `card_effect`，用 `correlation_effect` 关联它。关联决定查询匹配，`until` 决定何时撤销。使用者或来源技能离场不自动撤销已施加的效果。见[无双](../generals/lv_bu.py)和[嵌套决斗](../tests/test_s0_wushuang_clause3_evidence.py)。
+
+无条件改变响应要求的强制触发可以声明 `preview_modifier`。没有指定用牌的 `slash_evade_count` 或 `duel_slash_count` 查询可预览该要求。实际响应只采集本次已生效的贡献，触发 handler 仍要明确施加同一份修正。可选或限次触发不能提供这种预览。使用者在指定时机内获得、失去技能或有多个目标时，参见[指定目标回归](../tests/test_s0_specification_requirements.py)。技能产生无材料决斗时，只允许仍在结算的上层用牌已提交的材料留在处理区。
 
 ### 区分同一次用牌的多个目标
 

@@ -154,6 +154,8 @@ class TriggerSpec:
     counter_scope: Literal["turn", "phase", "game"] = "turn"
     # Mandatory triggers are committed by the framework before their body runs.
     activation: TriggerActivation = TriggerActivation.OPTIONAL
+    # Optional projection for a hypothetical response. Never a static effect.
+    preview_modifier: ModifierSpec | None = None
 
 
 class ModifierOp(StrEnum):

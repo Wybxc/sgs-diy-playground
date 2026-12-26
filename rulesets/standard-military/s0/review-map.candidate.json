@@ -5429,11 +5429,15 @@
       "constraint": "Two independent same-name 无双 grants on one role both apply, but each clause replaces the response procedure with a fixed two-response sequence; a second identical replacement stays two rather than adding to three. Revoking one grant leaves the other effective and revoking both restores the baseline one.",
       "source_locator": "bahamut-2018.3-16 sn=127 標準/標呂布無雙①–③；sn=110「技能」同名技能獨立原則；sn=113「依次」；sn=117 目標指定後窗口",
       "implementation": [
-        "generals.lv_bu:LvBu.wushuang",
         "sgs.rules.domain.rulequery:RuleQuery.slash_evade_count",
         "sgs.rules.domain.rulequery:RuleQuery.duel_slash_count",
         "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.slash_evade_count",
-        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count"
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count",
+        "generals.lv_bu:LvBu.wushuang_slash",
+        "generals.lv_bu:LvBu.wushuang_duel",
+        "sgs.rules.standard_military.basic:_settle_slash_target",
+        "sgs.rules.standard_military.tricks:_resolve_duel_effect",
+        "sgs.rules.sdk.registry:RuleBook.projected_modifier_contributions"
       ],
       "evidence_tests": [
         "tests/test_standard_military_wushuang_rules.py::test_wushuang_modifier_raises_slash_and_duel_response_requirements",
@@ -5452,17 +5456,23 @@
       "source_locator": "bahamut-2018.3-16 sn=117 使用流程（成為目標時、指定目標後、成為目標後）；sn=127 無雙①②③；sn=112 呂布失去技能後已生效即時效果持續例證",
       "implementation": [
         "sgs.rules.standard_military.usage:_dispatch_card_targets",
-        "sgs.rules.standard_military.basic:SlashUsePlan.capture_target_specification",
-        "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.capture_target_specification",
-        "sgs.rules.standard_military.tricks:DuelUsePlan.capture_target_specification",
-        "sgs.rules.standard_military.tricks:GeneratedDuelUsePlan.capture_target_specification"
+        "generals.lv_bu:LvBu.wushuang_slash",
+        "generals.lv_bu:LvBu.wushuang_duel",
+        "sgs.rules.standard_military.basic:_settle_slash_target",
+        "sgs.rules.standard_military.tricks:_resolve_duel_effect",
+        "sgs.rules.sdk.registry:RuleBook.projected_modifier_contributions"
       ],
       "evidence_tests": [
         "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_and_duel_immediate_requirements_ignore_target_after_revocation",
-        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_requirement_ignores_target_after_grant"
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_requirement_ignores_target_after_grant",
+        "tests/test_s0_specification_requirements.py::test_user_requirement_is_applied_at_its_actual_specification_opportunity",
+        "tests/test_s0_specification_requirements.py::test_specifying_the_first_entry_does_not_already_modify_the_second_one",
+        "tests/test_s0_specification_requirements.py::test_projection_is_not_an_effect_and_a_finished_effect_id_cannot_be_reused",
+        "tests/test_s0_specification_requirements.py::test_optional_and_limited_triggers_cannot_supply_unconditional_projections",
+        "tests/test_s0_specification_requirements.py::test_applied_slash_requirement_survives_the_users_death_in_a_later_window"
       ],
       "status": "fixed_deviation",
-      "note": "Previously Slash and Duel plans queried both participants' 无双 requirements after all target-after triggers; a target-after grant could require an extra Evade and a target-after revocation could erase the fixed two-response requirement. Production now exposes a plan-local capture hook invoked by the shared target-window dispatcher between becoming and target-after. Regression tests exercise real Slash and Duel production paths and preserve the captured requirement despite target-after changes. Clause ③ is a separate target-after trigger whose own lifecycle is covered by review.wushuang-clause3-target-after.",
+      "note": "A whole-list snapshot applied the requirement too early and could not record actual invocations. All three clauses now use mandatory triggers. The source opportunity is live at each specified entry. Clause ① applies to the reserved effect ID of that entry and clauses ② and ③ bind the concrete Duel. Only unbound forecasts include previews. Actual queries use applied effects, which survive grant loss and expire at use closure.",
       "remaining": [
         "All manifests remain candidate-not-locked and formal coverage remains 0/130."
       ]
