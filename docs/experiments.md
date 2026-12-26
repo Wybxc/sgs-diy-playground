@@ -110,6 +110,8 @@ v17 的八人生产轨迹附带 `scenario.card_catalog`（按目标牌堆次序�
 
 ## 连续支付的实际代价
 
+分析谁在为谁承担防御成本时，用 `sgs-dev analyze PATH --defensive-assistance` 对照[协助对照的完整样例](../experiments/results/defensive_assistance/README.md)。用 `--json-out` 保存每个提供者的询问、所选材料、移牌序号、实际承诺位置、调用及结算帧。如果一人拒绝而同一调用下另一人支付，`later_payment_seq` 指向后者的承诺。一笔付款可以对应多名先前拒绝者。按人次解释 `declined_then_covered`，按实际承诺解释 `committed`。这些字段能定位机制和策略疑点，无法直接说明是否最终避免了伤害。
+
 可直接复核[已归档的八人对照和十份轨迹](../experiments/results/consecutive_responses/README.md)。种子 1227223 演示了为什么少一次询问不一定代表少一次受伤。
 
 研究部分支付后是否仍直接受伤，先读[对照设计](../experiments/plans/consecutive_responses.md)。开发种子与独立评估分目录运行。以下命令从仓库根目录执行。

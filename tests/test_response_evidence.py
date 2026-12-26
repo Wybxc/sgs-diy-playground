@@ -16,12 +16,12 @@ from experiments.run_consecutive_responses import (
     EVALUATION,
     PLAN,
     _compare,
-    _first_difference,
     build_report,
 )
 from sgs.contracts.trace import EventRecord, TraceDocument
 from sgs.simulation.development_cli import main
 from sgs.simulation.response_evidence import response_payment_report
+from sgs.simulation.trace_integrity import first_choice_difference as _first_difference
 from sgs.trace.serde import document_from_json
 
 ARCHIVE = Path(__file__).resolve().parents[1] / "experiments/results/consecutive_responses"

@@ -1,0 +1,112 @@
+"""Shared integrity checks for complete-game trace metrics.
+
+Inspecting partial records is useful for diagnosis. Metrics that interpret a
+missing payment as zero require a verified end, unlike a read-only viewer.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from copy import deepcopy
+from dataclasses import replace
+
+from sgs.contracts.trace import (
+    DecisionRecord,
+    EventRecord,
+    ResolutionRecord,
+    StateRecord,
+    TraceDocument,
+    TraceRecord,
+    apply_operations,
+)
+
+
+def victory_records(
+    document: TraceDocument,
+) -> Iterator[tuple[TraceRecord, ResolutionRecord | None]]:
+    """Yield each record and the active frame on entry. Consume fully before reporting."""
+
+    outcome = document.outcome or {}
+    if (
+        outcome.get("status") != "development-terminal"
+        or not outcome.get("victory")
+        or document.final_state is None
+    ):
+        raise ValueError("not a classified complete development victory")
+    stack: list[ResolutionRecord] = []
+    seen: set[int] = set()
+    decisions: set[int] = set()
+    reconstructed = deepcopy(document.initial_state)
+    victory = False
+    for seq, record in enumerate(document.records, 1):
+        if record.seq != seq:
+            raise ValueError(f"record gap at {seq}")
+        top = stack[-1] if stack else None
+        if isinstance(record, StateRecord):
+            apply_operations(reconstructed, record.operations)
+        elif isinstance(record, EventRecord) and record.timing == "identity.victory":
+            if victory or record.payload != outcome["victory"]:
+                raise ValueError(f"duplicate or conflicting victory at {seq}")
+            victory = True
+        elif isinstance(record, ResolutionRecord):
+            if record.action == "opened":
+                if record.resolution_id in seen or record.parent != (
+                    None if top is None else top.resolution_id
+                ):
+                    raise ValueError(f"invalid resolution ancestry at {seq}")
+                stack.append(record)
+                seen.add(record.resolution_id)
+            elif (
+                record.action != "closed"
+                or top is None
+                or record.resolution_id != top.resolution_id
+                or record.frame_kind != top.frame_kind
+                or record.parent != top.parent
+                or record.outcome not in {"settled", "terminated"}
+            ):
+                raise ValueError(f"invalid resolution closure at {seq}")
+            else:
+                stack.pop()
+        elif isinstance(record, DecisionRecord):
+            if not record.accepted or record.selected is None or record.decision_id in decisions:
+                raise ValueError(f"rejected, empty or duplicate decision at {seq}")
+            decisions.add(record.decision_id)
+        yield record, top
+    if stack:
+        raise ValueError("unclosed resolution frames")
+    if not victory or reconstructed != document.final_state:
+        raise ValueError("missing victory event or inconsistent final snapshot")
+
+
+def first_choice_difference(left: TraceDocument, right: TraceDocument) -> int | None:
+    """Require identical setup and opportunities until a different actual choice."""
+
+    if (
+        left.seed != right.seed
+        or left.scenario != right.scenario
+        or left.initial_state != right.initial_state
+        or left.rules_version != right.rules_version
+        or left.schema_version != right.schema_version
+    ):
+        raise ValueError("paired game configurations or initial states differ")
+    for before, after in zip(left.records, right.records, strict=False):
+        if before == after:
+            continue
+        if (
+            isinstance(before, DecisionRecord)
+            and isinstance(after, DecisionRecord)
+            and before.accepted
+            and after.accepted
+            and before.selected is not None
+            and after.selected is not None
+            and replace(before, selected=after.selected) == after
+        ):
+            return before.seq
+        raise ValueError(f"uncontrolled first divergence at {before.seq}")
+    if (
+        len(left.records) != len(right.records)
+        or left.final_state != right.final_state
+        or left.outcome != right.outcome
+    ):
+        raise ValueError("paired traces diverge without an observed choice")
+    return None

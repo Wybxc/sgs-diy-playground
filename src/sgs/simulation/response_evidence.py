@@ -8,7 +8,6 @@ direct damage child of the same card effect and under its damage event.
 from __future__ import annotations
 
 from collections import Counter
-from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,11 +16,10 @@ from sgs.contracts.trace import (
     DecisionRecord,
     EventRecord,
     ResolutionRecord,
-    StateRecord,
     TraceDocument,
-    apply_operations,
 )
 
+from .trace_integrity import victory_records
 from .trace_report import TraceLocator, _player_roles, locate_decision
 
 
@@ -131,46 +129,18 @@ def _menu(record: DecisionRecord) -> dict[str, CommitCardActionView]:
 
 
 def _collect(document: TraceDocument) -> tuple[list[dict[str, Any]], Counter[str]]:
-    stack: list[ResolutionRecord] = []
-    seen: set[int] = set()
     runs: list[_Run] = []
     current: dict[int, _Run] = {}
     damage: dict[int, EventRecord] = {}
     excluded: Counter[str] = Counter()
-    reconstructed = deepcopy(document.initial_state)
-    victory = False
-    for seq, r in enumerate(document.records, 1):
-        if r.seq != seq:
-            raise ValueError(f"record gap at {seq}")
-        if isinstance(r, StateRecord):
-            apply_operations(reconstructed, r.operations)
-        if isinstance(r, EventRecord) and r.timing == "identity.victory":
-            victory = True
-        top = stack[-1] if stack else None
+    for r, top in victory_records(document):
+        seq = r.seq
         if isinstance(r, ResolutionRecord):
-            if r.action == "opened":
-                if r.resolution_id in seen or r.parent != (
-                    None if top is None else top.resolution_id
-                ):
-                    raise ValueError(f"invalid resolution ancestry at {seq}")
-                stack.append(r)
-                seen.add(r.resolution_id)
-            else:
-                if (
-                    top is None
-                    or r.resolution_id != top.resolution_id
-                    or r.frame_kind != top.frame_kind
-                    or r.parent != top.parent
-                    or r.outcome not in {"settled", "terminated"}
-                ):
-                    raise ValueError(f"invalid resolution closure at {seq}")
+            if r.action == "closed":
                 current.pop(r.resolution_id, None)
                 damage.pop(r.resolution_id, None)
-                stack.pop()
             continue
         if isinstance(r, DecisionRecord):
-            if not r.accepted:
-                raise ValueError(f"rejected decision at {seq}")
             menu = _menu(r)
             if not menu:
                 continue
@@ -252,10 +222,6 @@ def _collect(document: TraceDocument) -> tuple[list[dict[str, Any]], Counter[str
                         active.health_seq = seq
                         active.source_effect = cause.payload["source_effect"]
                         del current[top.parent]
-    if stack:
-        raise ValueError("unclosed resolution frames")
-    if not victory or reconstructed != document.final_state:
-        raise ValueError("missing victory event or inconsistent final snapshot")
     return [r.as_row(document) for r in runs], excluded
 
 
@@ -266,13 +232,6 @@ def response_payment_report(document: TraceDocument) -> dict[str, Any]:
     try:
         if document.schema_version < 13:
             raise ValueError("trace predates response progress")
-        outcome = document.outcome or {}
-        if (
-            outcome.get("status") != "development-terminal"
-            or not outcome.get("victory")
-            or document.final_state is None
-        ):
-            raise ValueError("not a classified complete development victory")
         rows, excluded = _collect(document)
     except (ValueError, KeyError, TypeError) as exc:
         return {**base, "status": "unavailable", "reason": str(exc), "metrics": None, "windows": []}

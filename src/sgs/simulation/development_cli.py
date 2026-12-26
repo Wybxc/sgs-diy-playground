@@ -37,6 +37,7 @@ from sgs.strategy.sdk.policy import Policy
 from sgs.trace.replay import ReplayMismatch
 from sgs.trace.serde import document_from_json, document_to_json
 
+from .assistance_evidence import defensive_assistance_report, render_assistance
 from .development_diagnostics import SkillMode
 from .policy_experiment import summarize_policy_telemetry
 from .production import (
@@ -288,6 +289,11 @@ def _parser() -> argparse.ArgumentParser:
         "--response-payments",
         action="store_true",
         help="include double-response windows, actual costs, direct damage and trace locators",
+    )
+    analyze.add_argument(
+        "--defensive-assistance",
+        action="store_true",
+        help="link helper invitations to actual defensive payments and trace locators",
     )
     analyze.add_argument("--json-out", type=Path, help="write machine-readable report JSON here")
     analyze.add_argument("--markdown-out", type=Path, help="write human-readable report here")
@@ -632,6 +638,10 @@ def _analyze_command(args: argparse.Namespace) -> int:
             reports = [response_payment_report(document) for document in documents]
             report["response_payments"] = reports
             markdown += "\n" + render_response_payments(reports)
+        if args.defensive_assistance:
+            reports = [defensive_assistance_report(document) for document in documents]
+            report["defensive_assistance"] = reports
+            markdown += "\n" + render_assistance(reports)
         if args.json_out is not None:
             args.json_out.parent.mkdir(parents=True, exist_ok=True)
             args.json_out.write_text(
