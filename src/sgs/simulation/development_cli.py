@@ -9,6 +9,7 @@ results or ordinary victories.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -21,6 +22,7 @@ from typing import Any
 
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId
+from sgs.contracts.trace import TraceDocument
 from sgs.rules.sdk import ContentBundle, ContentError
 from sgs.rules.sdk.loader import ExtensionLoader, ExtensionLoadError
 from sgs.strategy.content import (
@@ -47,6 +49,7 @@ from .production import (
     uniform_policy_factory,
 )
 from .provenance import implementation_provenance
+from .response_evidence import render_response_payments, response_payment_report
 from .trace_comparison import (
     compare_trace_groups,
     render_trace_comparison_markdown,
@@ -281,6 +284,11 @@ def _parser() -> argparse.ArgumentParser:
         default=[],
         help="trusted Python file/package exporting SGS_METRICS: Sequence[TraceMetric]",
     )
+    analyze.add_argument(
+        "--response-payments",
+        action="store_true",
+        help="include double-response windows, actual costs, direct damage and trace locators",
+    )
     analyze.add_argument("--json-out", type=Path, help="write machine-readable report JSON here")
     analyze.add_argument("--markdown-out", type=Path, help="write human-readable report here")
     analyze.add_argument("--json", action="store_true", help="print the report as JSON")
@@ -513,7 +521,7 @@ def _run_command(args: argparse.Namespace) -> int:
 
 def _replay_command(args: argparse.Namespace) -> int:
     try:
-        document = document_from_json(args.trace.read_text(encoding="utf-8"))
+        document = _read_document(args.trace)
         config = DevelopmentConfig.from_document(document)
         content = _load_content(args.extensions)
         _strategy_bundle, policy_factory = _strategy_policy_factory(
@@ -564,6 +572,16 @@ def _replay_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _read_document(path: Path) -> TraceDocument:
+    if path.suffix == ".gz":
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as stream:
+                return document_from_json(stream.read())
+        except EOFError as error:
+            raise ValueError(f"truncated gzip trace {path}") from error
+    return document_from_json(path.read_text(encoding="utf-8"))
+
+
 def _trace_paths(inputs: Sequence[Path]) -> list[Path]:
     paths: list[Path] = []
     seen: set[Path] = set()
@@ -602,7 +620,7 @@ def _analyze_command(args: argparse.Namespace) -> int:
     try:
         expected = _parse_expected_skills(args.expected_skills)
         paths = _trace_paths(args.inputs)
-        documents = [document_from_json(path.read_text(encoding="utf-8")) for path in paths]
+        documents = [_read_document(path) for path in paths]
         extra_metrics = _load_trace_metrics(args.metrics)
         report = analyze_traces(
             documents,
@@ -610,6 +628,10 @@ def _analyze_command(args: argparse.Namespace) -> int:
             extra_metrics=extra_metrics,
         )
         markdown = render_trace_report_markdown(report)
+        if args.response_payments:
+            reports = [response_payment_report(document) for document in documents]
+            report["response_payments"] = reports
+            markdown += "\n" + render_response_payments(reports)
         if args.json_out is not None:
             args.json_out.parent.mkdir(parents=True, exist_ok=True)
             args.json_out.write_text(
@@ -640,14 +662,8 @@ def _analyze_command(args: argparse.Namespace) -> int:
 def _compare_command(args: argparse.Namespace) -> int:
     try:
         expected = _parse_expected_skills(args.expected_skills)
-        baseline_documents = [
-            document_from_json(path.read_text(encoding="utf-8"))
-            for path in _trace_paths([args.baseline])
-        ]
-        treatment_documents = [
-            document_from_json(path.read_text(encoding="utf-8"))
-            for path in _trace_paths([args.treatment])
-        ]
+        baseline_documents = [_read_document(path) for path in _trace_paths([args.baseline])]
+        treatment_documents = [_read_document(path) for path in _trace_paths([args.treatment])]
         report = compare_trace_groups(
             baseline_documents,
             treatment_documents,
@@ -684,7 +700,7 @@ def _compare_command(args: argparse.Namespace) -> int:
 
 def _decision_command(args: argparse.Namespace) -> int:
     try:
-        document = document_from_json(args.trace.read_text(encoding="utf-8"))
+        document = _read_document(args.trace)
         matches = [
             record for record in document.decisions if int(record.decision_id) == args.decision_id
         ]

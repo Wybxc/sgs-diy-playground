@@ -97,3 +97,20 @@ uv run python -m experiments.run_candidate_substitution_experiment
 存档报告和轨迹均绑定当次实现、配置与协议。v12 记录多来源技能标记，v13 在连续响应候选上增加[支付进度](authoring.md#连续响应的进度)。`document_from_json` 可读取 v12、v13，保留原版本。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
 
 [原始连续闪避样本](../experiments/results/trace_cases/partial_response/README.md)和[濒死救援样本](../experiments/results/trace_cases/pre_treasure/README.md)可直接读档。1227032 按原配置和旧策略重跑 v13，去掉唯一新增的响应进度后 2,836 条记录、终态和结果均与 v12 一致。这是语义差异检查，不代替同版本完整重放。
+
+## 连续支付的实际代价
+
+研究部分支付后是否仍直接受伤，先读[对照设计](../experiments/plans/consecutive_responses.md)。开发种子与独立评估分目录运行。以下命令从仓库根目录执行。
+
+```sh
+uv run python -m experiments.run_consecutive_responses --stage development --output-dir /tmp/sgs-pay-dev
+uv run sgs-dev analyze /tmp/sgs-pay-dev/traces/baseline/1227032.trace.json --response-payments \
+  --markdown-out /tmp/sgs-pay-dev/payments.md --json-out /tmp/sgs-pay-dev/payments.json
+uv run python -m experiments.run_consecutive_responses --stage evaluation --output-dir /tmp/sgs-pay-eval
+```
+
+`analyze`、`decision`、`compare` 和 `replay` 支持直接指定 gzip 文件。前两项和比较只读存档，`replay` 仍要验证当前实现。连续支付诊断对 v12、截断、异常或无法核对的证据返回不可用。它只纳入第一次本人支付的合法菜单已实际出现、需连续支付两次且没有其他公开响应路径的窗口。没有候选而未询问的角色不在机会分母中，不能由此估计整局发动率。
+
+核对支付时，程序进入具体目标的结算帧，匹配选择和真实提交的逻辑牌、实体材料及角色。同一帧直接子伤害事件下的体力变更、伤害防止与手牌或装备入弃牌堆分别记录。失去体力、连环传导、嵌套用牌或后续触发造成的其他损失不能都记作该次未完成响应的代价。输出中 `locator.seq` 为首次决策，`choices`、`commitments`、`health_seq`、`prevented_seq` 和 `direct_discards` 给出后续记录。完整支付也不意味着最终必然免伤。
+
+`summary.json` 保存所有计划种子及两臂状态、轨迹相对路径和 SHA-256、具体策略参数、首次分歧、逐局观测、分层原始计数与按整局重抽的配对区间。首次分歧之前的所有记录（含身份分配、洗牌、发牌）必须相同，分歧本身必须是完全相同决策菜单中的不同选择。每一阶段对指定种子两臂逐条重执行。两侧都正常终局且可核对的种子才进入估计，不能把缺项当作零支付。
