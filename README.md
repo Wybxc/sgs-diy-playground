@@ -4,7 +4,7 @@
 
 项目不要求每次游戏决策都调用大模型。Agent 可以编写技能与策略、运行批量模拟，并围绕真实对局轨迹提出和验证设计假设。
 
-> **开发状态：MVP 开发中。** [历史八人身份规则包](docs/coverage-gate.md#正式版本)在 S0.1 版通过 131 项规则门禁。已有开发对局、重放和对照实验保留原证据级别。规则通过不保证特定策略足够强，也不使 DIY 扩展自动准入。见 [当前进度](rulesets/standard-military/ROADMAP.md)。
+> **[八人 MVP 核验与复现](docs/mvp-evidence.md)**　[历史八人身份规则包](docs/coverage-gate.md#正式版本)在 S0.1 版通过 131 项规则门禁。已有开发对局、重放和对照实验保留原证据级别。规则通过不保证特定策略足够强，也不使 DIY 扩展自动准入。见 [当前进度](rulesets/standard-military/ROADMAP.md)。
 
 ## 项目能力
 

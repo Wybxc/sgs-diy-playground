@@ -12,10 +12,31 @@
 
 **1227935** 是开发段唯一获胜方改变的配对。[基线](development/traces/baseline/1227935.trace.json.gz)与[处理臂](development/traces/planned/1227935.trace.json.gz)在 #318 分歧。后续机会随牌序和选择变化。孤立个案不足以归因，其他 63 局获胜方相同也不表示过程等效。
 
+## 留出对照
+
+锁定 [c03cc33](https://github.com/Wybxc/sgs-diy-playground/tree/c03cc33) 后运行预先保留的 1228401–1228464。两段都可在此提交复跑。[留出报告](evaluation/summary.json)的 64 对均为证据完整的决胜局。另按记录的决定流对这 128 局整局重演，221,520 条记录及终态均一致。16 对首次分歧为声明目标本人的拒绝，48 对行为不变。没有一对改变获胜方。
+
+| 实际记录 | 原策略 | 加入公开目标偏好 |
+| --- | ---: | ---: |
+| 代付询问 | 30 | 37 |
+| 询问时指向自己 | 18 | 20 |
+| 承诺给别人用于攻击自己 | 18 | 0 |
+| 实际支付给别人攻击第三人 | 12 | 17 |
+| 涉及的支付材料 | 30 | 17 |
+| 指向自己且拒绝，随后有人接手 | 0 | 8 |
+
+按局计算处理减基线，自身代付减少 0.281 次，配对百分位 95% 区间为 [−0.422, −0.156] 次。全部协助材料的配对差为 −0.203 张，区间为 [−0.328, −0.094]。每种估计取 10,000 次配对重采样，包含只有零次机会的局。原始 18 次与处理后的 20 次邀请没有一一对应关系。
+
+- 1228408 的 #321 前两侧相同。[原策略](evaluation/traces/baseline/1228408.trace.json.gz)的 2 号支付 89，[处理臂](evaluation/traces/planned/1228408.trace.json.gz)的 3 号在 #322 接手，支付 104，#328 开用时仍指向 2 号。
+- 1228417 的 #1359，[原策略](evaluation/traces/baseline/1228417.trace.json.gz)的 3 号交出 81，#1365 开用。[拒绝后](evaluation/traces/planned/1228417.trace.json.gz)本次发动未产生替代支付。
+
+该偏好确实减少了主动供给指向自身的攻击。下一位仍可能协助，且更少代付未在这批样本带来胜方差异。它不能检验自伤收益、连锁传播或作者专属估值下是否值得支付，也未控制主公选择目标的顺序偏好。不能拿这个实验比较同场原创角色强度。
+
 ## 复核
 
 ```sh
 uv run python -m experiments.run_declared_assistance --stage development --output-dir /tmp/sgs-self-development
+uv run python -m experiments.run_declared_assistance --stage evaluation --output-dir /tmp/sgs-self-evaluation
 uv run pytest -q tests/test_declared_assistance.py
 ```
 

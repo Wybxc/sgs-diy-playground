@@ -53,6 +53,7 @@ from .production import (
 )
 from .provenance import implementation_provenance
 from .response_evidence import render_response_payments, response_payment_report
+from .supervision import INDEX, RECORDING_FAILURE, read_supervised, run_supervised
 from .trace_comparison import (
     compare_trace_groups,
     render_trace_comparison_markdown,
@@ -201,6 +202,12 @@ def _parser() -> argparse.ArgumentParser:
 
     run = commands.add_parser("run", help="run one or more reproducible development seeds")
     run.add_argument("--seed", dest="seeds", type=int, action="append")
+    run.add_argument(
+        "--timeout-seconds",
+        type=float,
+        help="run each trusted seed in its own process with a wall-clock deadline. "
+        "Requires a fresh --trace-dir and saves supervision.json there.",
+    )
     run.add_argument("--game-id", default="standard-military-development")
     run.add_argument("--max-phases", type=int, default=200)
     run.add_argument("--max-actions", type=int, default=500)
@@ -389,12 +396,47 @@ def _load_trace_metrics(paths: Sequence[Path]) -> tuple[TraceMetric, ...]:
     return tuple(metrics)
 
 
+def _supervised_command(args: argparse.Namespace, seeds: list[int]) -> int:
+    # Do not load an extension in the parent. Even its import can stop yielding.
+    if args.trace_dir is None:
+        raise ValueError("--timeout-seconds requires a fresh --trace-dir")
+    if args.summary is not None and args.summary.exists():
+        raise ValueError("supervised summary already exists")
+    options = [
+        f"--game-id={args.game_id}",
+        f"--policy={args.policy}",
+        f"--max-phases={args.max_phases}",
+        f"--max-actions={args.max_actions}",
+        f"--max-effects={args.max_effects}",
+        f"--strategy-policy={args.strategy_policy}",
+        *(f"--general={v}" for v in args.generals or ()),
+        *(f"--extension={v}" for v in args.extensions),
+        *(f"--strategy={v}" for v in args.strategies),
+    ]
+    if args.draft:
+        options.append("--draft")
+    result = run_supervised(args.trace_dir, options, seeds, args.game_id, args.timeout_seconds)
+    index = args.trace_dir / INDEX
+    if args.summary is not None and args.summary.resolve() != index.resolve():
+        args.summary.parent.mkdir(parents=True, exist_ok=True)
+        with args.summary.open("xb") as stream:
+            stream.write(index.read_bytes())
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"开发对局逐局限时 {args.timeout_seconds:g} 秒，{result['counts']}，索引 {index}")
+    return 0 if set(result["counts"]) <= _SUCCESS_STATUSES else 1
+
+
 def _run_command(args: argparse.Namespace) -> int:
     seeds = [7] if args.seeds is None else args.seeds
+    recording = False
     try:
         if len(seeds) != len(set(seeds)):
             msg = "development run seeds must be unique"
             raise ValueError(msg)
+        if args.timeout_seconds is not None:
+            return _supervised_command(args, seeds)
         content = _load_content(args.extensions)
         generals = None if args.generals is None else tuple(args.generals)
         strategy_bundle, policy_factory = _strategy_policy_factory(
@@ -434,12 +476,16 @@ def _run_command(args: argparse.Namespace) -> int:
                 captured_runs.append(run)
                 telemetry_summaries.append(summarize_policy_telemetry(created, run.trace))
             runs = tuple(captured_runs)
+        recording = True
         trace_paths: list[str | None] = []
+        trace_hashes: dict[str, str] = {}
         if args.trace_dir is not None:
             args.trace_dir.mkdir(parents=True, exist_ok=True)
             for item in runs:
                 path = args.trace_dir / f"{_safe_name(item.trace.game_id)}.trace.json"
-                path.write_text(document_to_json(item.trace, indent=2), encoding="utf-8")
+                raw = document_to_json(item.trace, indent=2).encode()
+                path.write_bytes(raw)
+                trace_hashes[str(path)] = hashlib.sha256(raw).hexdigest()
                 trace_paths.append(str(path))
         else:
             trace_paths = [None] * len(runs)
@@ -462,6 +508,7 @@ def _run_command(args: argparse.Namespace) -> int:
                 ),
                 **({"draft": drafts[item.trace.game_id]} if args.draft else {}),
                 "trace_path": trace_path,
+                "sha256": trace_hashes.get(trace_path) if trace_path is not None else None,
                 "policy_telemetry": telemetry,
             }
             for item, trace_path, telemetry in zip(
@@ -509,8 +556,9 @@ def _run_command(args: argparse.Namespace) -> int:
         TypeError,
         ValueError,
     ) as error:
-        print(f"development run failed: {error}", file=sys.stderr)
-        return 1
+        stage = "recording" if recording else "run"
+        print(f"development {stage} failed: {error}", file=sys.stderr)
+        return RECORDING_FAILURE if recording else 1
 
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -651,8 +699,17 @@ def _parse_expected_skills(values: Sequence[str]) -> dict[str, SkillMode]:
 def _analyze_command(args: argparse.Namespace) -> int:
     try:
         expected = _parse_expected_skills(args.expected_skills)
-        paths = _trace_paths(args.inputs)
-        documents = [_read_document(path) for path in paths]
+        supervision = None
+        supervised = [path for path in args.inputs if (path / INDEX).is_file()]
+        if supervised:
+            if len(args.inputs) != 1:
+                raise ValueError("analyze one supervised batch directory at a time")
+            documents, supervision = read_supervised(supervised[0])
+            if not documents:
+                raise ValueError(f"no recorded games: {supervision['counts']}, see {INDEX}")
+        else:
+            paths = _trace_paths(args.inputs)
+            documents = [_read_document(path) for path in paths]
         extra_metrics = _load_trace_metrics(args.metrics)
         report = analyze_traces(
             documents,
@@ -660,6 +717,15 @@ def _analyze_command(args: argparse.Namespace) -> int:
             extra_metrics=extra_metrics,
         )
         markdown = render_trace_report_markdown(report)
+        if supervision is not None:
+            report["supervision"] = supervision
+            note = (
+                f"原计划 {supervision['planned']} 局，留存 {supervision['recorded']} 份轨迹。"
+                f"完整状态分布 {supervision['counts']}。没有轨迹的任务不进入胜负与过程统计。"
+            )
+            markdown = f"> {note}\n\n" + markdown
+            if not args.json:
+                print(note)
         if args.response_payments:
             reports = [response_payment_report(document) for document in documents]
             report["response_payments"] = reports
@@ -677,7 +743,7 @@ def _analyze_command(args: argparse.Namespace) -> int:
         if args.markdown_out is not None:
             args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
             args.markdown_out.write_text(markdown, encoding="utf-8")
-    except (OSError, TypeError, ValueError) as error:
+    except (OSError, TypeError, ValueError, KeyError, IndexError, AttributeError) as error:
         print(f"trace analysis failed: {error}", file=sys.stderr)
         return 1
     if args.json:

@@ -51,6 +51,21 @@ uv run python -m sgs.simulation.development_cli --help
 
 重放必须使用相同的规则扩展、策略包与策略应用方式。策略来源和配置进入版本指纹；规则或轨迹 schema 不兼容时，不应把旧轨迹当作当前版本的有效重放证据。
 
+### 不再交还控制的作者代码
+
+给可受信的自定义模块试跑时，`--max-effects` 只能约束已经交还控制的代码。开发批量可选择每局独立进程和墙钟截止时间，包括 Python 启动、导入、策略、结算与临时文件落盘。需要全新的轨迹目录。
+
+```sh
+uv run sgs-dev run --seed 71 --seed 72 --extension generals --policy belief --draft --timeout-seconds 45 --max-phases 384 --max-actions 1000 --trace-dir /tmp/sgs-timed
+uv run sgs-dev analyze /tmp/sgs-timed --json-out /tmp/sgs-timed-report.json --markdown-out /tmp/sgs-timed-report.md
+```
+
+父进程按种子运行，每个进程独立导入同一配置的受信模块。执行隔离不限制文件、网络、内存或创建子进程，不能用于不可信插件。墙钟受机器负载影响，不能代替确定性的阶段、行动和解释步预算。已审参考池的 `sgs-study` 无自定义代码入口，不使用这个选项。
+
+- 限时模式自动创建 `supervision.json`。逐局 `trace_path` 相对此目录，未留下完整可核对轨迹的任务没有胜负、序号、伪造的空局或策略解释。截止时间到了记 `timeout`，工作进程启动失败或异常退出记 `worker-error`，轨迹缺失、字节校验或写入失败记 `recording-error`。继续处理其他种子。有失败时退出 1。若整个输出介质不可用，索引也可能无法写出，此时以非零退出和错误为准。普通开发命令写轨迹或摘要失败返回 74。
+- 已有轨迹的 `invalid-policy`、`rule-violation`、`simulation-error` 各自保留。确定性步数耗尽为 `capped`。开发入口仅出现正常终局或触顶时返回 0，要看逐局分类才能判断是否有胜负。
+- 分析整个限时目录以核对全体种子、文件摘要和状态。`supervision` 显示计划局数、已记录数、未记录种子和原因。`dataset` 只统计有轨迹的部分。没有一份完整轨迹、索引未完成、混入其他文件或摘要不符时拒绝出报告。单独打开一份轨迹只分析该局，不能得出原批次完成率。
+
 ### 使用参考池私下选将
 
 ```sh

@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import gzip
+import json
 from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
 import pytest
 
-from experiments.response_pairs import _variants, paired_report
+from experiments.response_pairs import ARMS, _variants, paired_comparison, paired_report
 from experiments.run_declared_assistance import STUDY
 from generals.liu_bei import JIJIANG
 from sgs.contracts.action import CommitCardActionView, MaterialView
@@ -24,6 +26,7 @@ from sgs.rules.standard_military.actions import (
 )
 from sgs.rules.standard_military.play import ClosedPlayRules
 from sgs.simulation.assistance_evidence import declared_assistance_report
+from sgs.simulation.trace_integrity import first_choice_difference
 from sgs.strategy.cognition import CognitionContribution, CognitionEstimate, ResponseLikelihoodQuery
 from sgs.strategy.policies import BeliefStructuredPolicy
 from sgs.strategy.sdk.policy import run_policy
@@ -231,3 +234,49 @@ def test_public_risk_does_not_depend_on_hidden_world_or_imply_attack_prevention(
     choices, telemetry = _production(enabled=True)
     assert replace(original[0], selected=choices[0].selected) == choices[0]
     assert (choices, telemetry) == _production(enabled=True, swap=True)
+
+
+@pytest.mark.parametrize(
+    ("stage", "summary_digest", "samples"),
+    [
+        (
+            "development",
+            "4bea6f80adf07339dbdb556d6d0ae3ef09e498597af72d7a552f5bc690e31805",
+            {1227905, 1227935},
+        ),
+        (
+            "evaluation",
+            "7835ba76fc29585da80edb85a12e8446f9edcc0a8d937f75ac63a7605e7f440c",
+            {1228408, 1228417},
+        ),
+    ],
+)
+def test_archived_natural_pairs(stage: str, summary_digest: str, samples: set[int]) -> None:
+    root = ARCHIVE.parents[2] / "declared_assistance" / stage
+    raw = (root / "summary.json").read_bytes()
+    assert sha256(raw).hexdigest() == summary_digest
+    data = json.loads(raw)
+    assert data["stage"] == stage and not data["admitted"]
+    assert data["plan_sha256"] == sha256(STUDY.plan.read_bytes()).hexdigest()
+    assert set(STUDY.evaluation).isdisjoint(STUDY.development)
+    seeds = STUDY.development if stage == "development" else STUDY.evaluation
+    assert tuple(row["seed"] for row in data["pairs"]) == seeds
+    assert data["comparison"] == paired_comparison(STUDY, data["pairs"])
+    for pair in data["pairs"]:
+        assert pair["included"] and all(pair[arm]["status"] == "observed" for arm in ARMS)
+        assert STUDY.verify_pair is not None
+        STUDY.verify_pair(pair)
+        if pair["seed"] not in samples:
+            continue
+        docs = []
+        for arm in ARMS:
+            item = pair[arm]
+            raw = gzip.decompress((root / (item["trace_path"] + ".gz")).read_bytes())
+            assert sha256(raw).hexdigest() == item["sha256"]
+            doc = document_from_json(raw.decode())
+            assert doc.seed == pair["seed"] and doc.game_id == item["game_id"]
+            assert doc.scenario["provenance"] == data["provenance"]
+            observed = declared_assistance_report(doc)
+            assert observed == {k: item[k] for k in observed}
+            docs.append(doc)
+        assert first_choice_difference(*docs) == pair["first_difference"]
