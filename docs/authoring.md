@@ -106,6 +106,8 @@
 
 通过只读的 `owner.draw_count` 复验需要调整额定摸牌数的代价。请在提供机会之前完成检查。无限攻击范围或无次数限制使用 `ModifierOp.UNLIMITED`，查询实际能否打到目标用 `in_attack_range`。生产查询区分无限和有限值。对同一数值类别的多项覆盖，优先取较高的 `(layer, priority)`，最高层级的相同值可重复，不同值会报告 `ModifierConflict` 及来源。不要依赖分配 ID、模块顺序或座次来选值。不同类别如何合成由具体规则键决定，禁止优先，详见[条款核对](references/bahamut-rules.md#修正组合与零摸牌代价)。
 
+对有距离限制的锦囊，`trick_distance_limit` 的无限类别表示取消距离限制。兼容旧包显式 `SET 0` 的写法，新包请用 `UNLIMITED`。有限上限经加减后变成零，仍要逐目标比较距离。单独的禁止选取依然生效。
+
 如果响应数量修正只针对一次用牌，在 `apply_rule_effect` 同时指定 `correlation_use` 和相应的终止条件。前者只允许这次用牌的查询取到修正，后者决定何时释放记录。两者各自独立。杀与决斗确定响应数量时还没有单个目标效果 ID，使用 `card_effect` 级关联不会命中这些查询。示例见 [无双③](../generals/lv_bu.py) 和[嵌套决斗回归](../tests/test_s0_wushuang_clause3_evidence.py)。技能产生无材料决斗时，只允许仍在结算的上层用牌已提交的材料留在处理区。
 
 ### 区分同一次用牌的多个目标

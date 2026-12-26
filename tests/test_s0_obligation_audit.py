@@ -150,6 +150,7 @@ READY_IDS = {
     "timing:dynamic-skill-membership",
     "timing:trigger-order",
     "counter:turn-phase-lifecycle",
+    "modifier:composition-and-conflict",
     "modifier:official-keys-and-scope",
 }
 
@@ -640,8 +641,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
     assert report["sources"]["fallwaterhouse-2012-04-27"]["role"] == (
         "independent-historical-cross-check"
     )
-    assert report["summary"]["interpretation_records"] == {"confirmed": 75}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 75
+    assert report["summary"]["interpretation_records"] == {"confirmed": 76}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 76
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 13
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 

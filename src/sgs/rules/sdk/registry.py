@@ -251,6 +251,8 @@ class RuleBook:
         """Return every matching static modifier with canonical provenance."""
 
         player = state.players[subject]
+        if not player.alive:
+            return ()
         found: list[ModifierContribution] = []
         for grant in player.skills:
             definition = self.definition(grant.skill)
@@ -435,6 +437,8 @@ class RuleBook:
         contributions: list[RecoveryContribution] = []
         players = tuple(sorted(state.players.values(), key=lambda item: item.seat))
         for player in players:
+            if not player.alive:
+                continue
             for grant in player.skills:
                 definition = self.definition(grant.skill)
                 for rule_index, spec in enumerate(definition.recovery_rules):

@@ -179,9 +179,9 @@ class ModifierOp(StrEnum):
 class ModifierSpec(NumericRuleModifier):
     """One rule correction contributed by a skill instance.
 
-    Lower layers are applied first. Inside a layer higher priority applies
-    later. Ties are broken by seat and then skill instance, never by module or
-    registration order. The same typed value may be applied dynamically as an
+    The selected rule packet defines the formula per key. Layer and priority
+    rank competing overrides within a category. Seat and instance stabilize
+    diagnostic order only. The same typed value may be applied dynamically as an
     independent persistent effect with a declared termination milestone.
     """
 

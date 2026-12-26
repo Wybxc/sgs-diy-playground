@@ -72,7 +72,7 @@ class HuangYueYing(General):
             key=TRICK_DISTANCE_LIMIT_KEY,
             layer=0,
             priority=0,
-            op=ModifierOp.SET,
+            op=ModifierOp.UNLIMITED,
             value=0,
             reason="奇才：使用锦囊牌无距离限制",
         )

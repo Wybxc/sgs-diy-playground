@@ -260,8 +260,8 @@ class RuleQuery:
         limit = self._provider.trick_distance_limit(self._state, player, name)
         if limit is None:
             return None
-        if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
-            msg = "trick distance limit provider must return a positive integer or None"
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+            msg = "trick distance limit provider must return a non-negative integer or None"
             raise RuleViolation(msg)
         return limit
 

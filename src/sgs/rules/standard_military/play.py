@@ -250,7 +250,7 @@ _NUMERIC_KEY_OPS = {
     STRIKE_LIMIT_KEY: frozenset({"add", "set", "unlimited"}),
     HAND_LIMIT_KEY: frozenset({"add", "set", "set_base"}),
     DRAW_COUNT_KEY: frozenset({"add", "set"}),
-    TRICK_DISTANCE_LIMIT_KEY: frozenset({"add", "set"}),
+    TRICK_DISTANCE_LIMIT_KEY: frozenset({"add", "set", "unlimited"}),
     PER_NAME_USE_LIMIT_KEY: frozenset({"add", "set"}),
     SLASH_EVADE_COUNT_KEY: frozenset({"add", "set"}),
     DUEL_SLASH_COUNT_KEY: frozenset({"add", "set"}),
@@ -354,6 +354,10 @@ def _resolve_numeric_rule(
         return _NumericResolution(max(0, base + adds))
 
     if key == TRICK_DISTANCE_LIMIT_KEY:
+        # Earlier authored packages used an explicit SET 0 waiver. A value
+        # reduced to zero by finite arithmetic has no such meaning.
+        if "unlimited" in ops or any(t.op == "set" and t.value == 0 for t in terms):
+            return _NumericResolution(0, unlimited=True)
         override = _override(key, terms, "set")
         if override is not None:
             return _NumericResolution(max(0, override), overridden=True)
@@ -577,8 +581,7 @@ class StandardMilitaryQueryProvider:
         if resolution.forbidden:
             msg = f"trick-distance restriction for {name!r} is prohibited by an active modifier"
             raise RuleViolation(msg)
-        value = int(resolution.value)
-        return None if value <= 0 else value
+        return None if resolution.unlimited else int(resolution.value)
 
     def draw_count(self, state: GameState, player: PlayerId) -> int:
         resolution = self._resolve(DRAW_COUNT_KEY, 2, state, player)

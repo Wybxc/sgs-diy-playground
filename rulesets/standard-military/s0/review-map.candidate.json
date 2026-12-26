@@ -1688,21 +1688,55 @@
       "id": "review.modifier-conflict",
       "obligation": "modifier:composition-and-conflict",
       "constraint": "Conflicting skill/rule effects and negative versus positive operations must compose according to the selected baseline, not merely registration order.",
-      "source_locator": "bahamut-2018.3-16 sn=112 一.1 衝突原則；sn=112 效果分類",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.1–2；sn=110 距離、攻擊範圍、手牌上限、額定摸牌數；sn=117；sn=121；sn=123–127",
       "implementation": [
         "sgs.rules.domain.ruleeffects:RuleEffectLedger",
-        "sgs.rules.sdk.registry:RuleBook"
+        "sgs.rules.sdk.registry:RuleBook",
+        "sgs.rules.sdk.registry:RuleBook.query_modifier",
+        "sgs.rules.domain.responsequery:evaluate_response_rules",
+        "sgs.rules.domain.rulequery:RuleQuery",
+        "sgs.rules.domain.rulequery:UNLIMITED_ATTACK_RANGE",
+        "sgs.rules.sdk.registry:RuleBook.modifier_contributions",
+        "sgs.rules.domain.ruleeffects:NumericModifierContribution",
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger.numeric_modifier_contributions",
+        "sgs.rules.standard_military.play:_resolve_numeric_rule",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider",
+        "sgs.rules.sdk.types:ModifierOp",
+        "sgs.rules.standard_military.play:_override",
+        "sgs.rules.sdk.registry:RuleBook.recovery_contributions"
       ],
       "evidence_tests": [
         "tests/test_standard_military_modifier_composition.py::test_paoxiao_and_crossbow_compose_without_slash_special_casing",
-        "tests/test_rule_effects.py::test_disable_armor_is_subject_scoped_and_restored_after_revoke"
+        "tests/test_rule_effects.py::test_disable_armor_is_subject_scoped_and_restored_after_revoke",
+        "tests/test_s0_modifier_composition.py::test_unbounded_slash_is_a_category_and_denial_is_still_effective",
+        "tests/test_s0_modifier_composition.py::test_zero_rated_draw_cannot_pay_a_draw_adjustment",
+        "tests/test_s0_modifier_composition.py::test_unbounded_range_is_distinct_from_a_large_finite_range_in_actual_play",
+        "tests/test_s0_modifier_composition.py::test_explicit_priority_and_category_composition_are_registration_independent",
+        "tests/test_s0_modifier_composition.py::test_ambiguous_top_rank_is_not_silently_decided_by_allocation_order",
+        "tests/test_s0_modifier_composition.py::test_eight_seat_conflicting_extension_does_not_generate_a_victory",
+        "tests/test_s0_modifier_composition.py::test_trick_waiver_is_neither_an_additive_zero_nor_a_finite_positive_limit",
+        "tests/test_s0_modifier_composition.py::test_only_living_holders_supply_static_corrections_to_other_seats",
+        "tests/test_s0_modifier_composition.py::test_selected_general_contributors_match_the_source_inventory",
+        "tests/test_s0_modifier_composition.py::test_live_rated_draw_categories_are_independent_of_grant_order",
+        "tests/test_s0_modifier_denial_evidence.py::test_production_modifier_denial_obeys_independent_precedence_oracle",
+        "tests/test_s0_modifier_denial_evidence.py::test_modifier_denial_counterfactual_mutations_fail_same_oracle",
+        "tests/test_s0_response_conflict_evidence.py::test_production_response_evaluation_matches_independent_conflict_oracle",
+        "tests/test_s0_response_conflict_evidence.py::test_counterfactual_conflict_mutations_are_rejected_by_the_same_oracle",
+        "tests/test_s0_response_conflict_evidence.py::test_denial_skips_only_blocked_responder_through_real_production_path",
+        "tests/test_s0_specification_timing.py::test_weapon_checks_its_slot_between_owner_and_later_seat",
+        "tests/test_s0_reference_sun_shangxiang_evidence.py::test_xiaoji_replacement_is_offered_before_lost_silver_lion_recovery",
+        "tests/test_s0_wushuang_clause3_evidence.py::test_target_requirement_survives_loss_but_cannot_cross_into_a_nested_duel",
+        "tests/test_s0_reference_ma_chao_evidence.py::test_two_target_entries_for_the_same_player_do_not_share_a_judgment",
+        "tests/test_s0_damage_window_evidence.py::test_guding_and_vine_effects_apply_at_caused_1_and_received_2",
+        "tests/test_s0_damage_window_evidence.py::test_silver_lion_cap_applies_at_received_3_after_guding_bonus",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_respects_live_non_distance_target_prohibition",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_production_official_modifier_key_formulas_match_source_oracle",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_counterfactual_official_modifier_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_unsupported_operator_bad_override_and_temporary_lifetime_fail_closed"
       ],
-      "status": "evidence_insufficient",
-      "note": "Current ledgers provide deterministic priority/source ordering and forbid/disable behavior, but the full historical conflict hierarchy and negative-over-positive rule have not been mapped and independently tested.",
-      "remaining": [
-        "Audit ADD/SET/PROHIBIT and negative/positive precedence against sn=112 cases.",
-        "Verify same-timing skill/equipment/card priority interaction rather than relying on numeric priorities."
-      ]
+      "status": "fixed_deviation",
+      "note": "Corrected quota and distance waivers, zero-rated draw costs and nested response leakage. The fixed pool inventory and temporal witnesses supplement the denial and response oracles. The selected deck and standard/標 roster contain no mutually inconsistent affirmative final values within the same category. New content introducing such a pair requires its own adjudication. Explicit layer/priority and a diagnostic on a tied incompatible override are development safeguards, not historical tie-breakers.",
+      "remaining": []
     },
     {
       "id": "review.modifier-denial-precedence",
@@ -1815,19 +1849,31 @@
       "id": "review.modifier-scope-full",
       "obligation": "modifier:official-keys-and-scope",
       "constraint": "All official modifier keys and their owner/global scopes must be queryable independently of fixture-specific code.",
-      "source_locator": "bahamut-2018.3-16 sn=110/sn=117/sn=118/sn=123 (only narrow distance/range/use-limit clauses re-audited here)",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.1–2；sn=110 距離、攻擊範圍、手牌上限、額定摸牌數；sn=117；sn=121；sn=123–127",
       "implementation": [
         "sgs.rules.domain.rulequery:RuleQuery",
-        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider"
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider",
+        "sgs.rules.sdk.registry:RuleBook.query_modifier",
+        "sgs.rules.domain.responsequery:evaluate_response_rules",
+        "sgs.rules.domain.rulequery:UNLIMITED_ATTACK_RANGE",
+        "sgs.rules.sdk.registry:RuleBook.modifier_contributions",
+        "sgs.rules.domain.ruleeffects:NumericModifierContribution",
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger.numeric_modifier_contributions",
+        "sgs.rules.standard_military.play:_resolve_numeric_rule",
+        "sgs.rules.sdk.types:ModifierOp",
+        "sgs.rules.standard_military.play:_override",
+        "sgs.rules.sdk.registry:RuleBook.recovery_contributions"
       ],
       "evidence_tests": [
-        "tests/test_rulequery.py::test_rule_query_base_attack_range_and_in_range"
+        "tests/test_rulequery.py::test_rule_query_base_attack_range_and_in_range",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_production_official_modifier_key_formulas_match_source_oracle",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_counterfactual_official_modifier_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_unsupported_operator_bad_override_and_temporary_lifetime_fail_closed",
+        "tests/test_s0_modifier_composition.py::test_only_living_holders_supply_static_corrections_to_other_seats"
       ],
-      "status": "implementation_missing",
-      "note": "Several supported keys exist, but the complete official-key set and global/other-subject scopes are not implemented.",
-      "remaining": [
-        "Distance/attack-range/use-count/hand-limit/damage/target-legality scopes need a single complete rule-key table before freezing S0.5."
-      ]
+      "status": "fixed_deviation",
+      "note": "Directed numeric queries, independent durations and live owner checks are verified on the selected categories. Dead holders no longer supply ongoing bonuses or modifiers.",
+      "remaining": []
     },
     {
       "id": "review.active-grant-reacquisition",
@@ -5551,7 +5597,7 @@
     "Dead owners are excluded from shared triggers and revoked grants now clear their attributed scalar marks, but stored grants/counters remain stored and additive multi-source mark ownership is not represented.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
-    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence, while modifier conflict remains source-blocked.",
+    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition and 无双③ target-after trigger lifecycle now have independent production evidence. The selected modifier inventory and conflicting effects are checked in review.modifier-conflict.",
     "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries remains open.",
     "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
     "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",
