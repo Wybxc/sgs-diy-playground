@@ -15,7 +15,7 @@ from sgs.contracts.choice import Choice
 from sgs.contracts.ids import CardId, EventId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 
-from .events import GameEvent, TriggerHandler
+from .events import ActorStep, GameEvent, TriggerHandler
 from .state import MarkSource, Placement, ZoneRef
 
 
@@ -60,6 +60,7 @@ class DispatchEffect(Effect[GameEvent]):
     parent_event: EventId | None
     invocation_id: InvocationId | None
     _dead_owner_opportunity: PlayerId | None = None
+    actor_step: ActorStep | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 

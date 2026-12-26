@@ -78,13 +78,14 @@ coverage of any complete card obligation.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from itertools import combinations
-from typing import ClassVar
+from typing import ClassVar, Self
 
 from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
+from sgs.engine.events import ActorStep, GameEvent
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
@@ -453,6 +454,7 @@ async def _resolve_slash_effect(
     nature: DamageNature,
     state: GameState,
     evade_requirement: int,
+    cixiong: CixiongSwordsEffect | None,
 ) -> BasicUseOutcome:
     """Resolve one already-opened target effect of a Slash use."""
 
@@ -462,9 +464,6 @@ async def _resolve_slash_effect(
     causal_source_card = (
         logical.materials[0] if not logical.virtual and len(logical.materials) == 1 else None
     )
-    cixiong: CixiongSwordsEffect | None = None
-    cixiong = await _resolve_cixiong_swords(rules, user=user, target=target, weapon=weapon)
-    await rules._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
     nature_changed_by: str | None = None
     if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
         accepted = await rules.context.confirm(
@@ -712,6 +711,7 @@ async def _settle_slash_target(
     nature: DamageNature,
     state: GameState,
     evade_requirement: int,
+    cixiong: CixiongSwordsEffect | None,
 ) -> BasicUseOutcome:
     user = request.user
     actor = state.players.get(user)
@@ -721,18 +721,18 @@ async def _settle_slash_target(
         else None
     )
     with settlement.effect(target=target, order=order) as effect:
-        if target not in state.players or not state.players[target].alive:
-            return BasicUseOutcome(
-                BasicUseStatus.UNAVAILABLE,
-                user,
-                (target,),
-                settlement.committed,
-                settlement.use,
-                (effect,),
-                wine_bonus=wine_bonus,
-                evade_requirement=evade_requirement,
-            )
         try:
+            if target not in state.players or not state.players[target].alive:
+                return BasicUseOutcome(
+                    BasicUseStatus.UNAVAILABLE,
+                    user,
+                    (target,),
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    wine_bonus=wine_bonus,
+                    evade_requirement=evade_requirement,
+                )
             return await _resolve_slash_effect(
                 rules,
                 request,
@@ -746,6 +746,7 @@ async def _settle_slash_target(
                 nature=nature,
                 state=state,
                 evade_requirement=evade_requirement,
+                cixiong=cixiong,
             )
         finally:
             await rules._signal_rule_event(
@@ -757,18 +758,65 @@ async def _settle_slash_target(
 
 
 @dataclass(frozen=True, slots=True)
-class SlashUsePlan:
-    """Prepared one-target Slash use sharing normal and forced resolution."""
+class _SlashPlan:
+    """Facts shared by ordinary, forced and multiple-target Slashes."""
 
     effect_per_target: ClassVar[bool] = True
 
     rules: ClosedPlayRules
     request: UseCardRequest
     face: str
-    target: PlayerId
     materials: tuple[CardId, ...]
     wine_bonus: int
     charge_commit: Callable[[], None] | None
+    sword_choices: tuple[tuple[int, CixiongSwordsEffect], ...] = field(default=(), kw_only=True)
+
+    def specification_step(
+        self, settlement: CardUseSettlement, order: int, update: Callable[[Self], None]
+    ) -> ActorStep:
+        """Run the live weapon after the user's skills, before later seats."""
+
+        rules = self.rules
+        user = self.request.user
+        target = settlement.targets[order]
+        state = rules._state
+
+        def eligible() -> bool:
+            actor, victim = state.players[user], state.players[target]
+            if not actor.alive or not victim.alive:
+                return False
+            weapon = equipped_production_weapon(state, user)
+            return weapon is not None and (
+                weapon.ignores_target_armor
+                or (
+                    weapon.sex_difference_choice
+                    and {actor.gender, victim.gender} == {"male", "female"}
+                )
+            )
+
+        async def resolve(event: GameEvent) -> None:
+            weapon = equipped_production_weapon(state, user)
+            if weapon is None:
+                return
+            if weapon.ignores_target_armor:
+                await rules._apply_slash_armor_disable(
+                    user, target, weapon, source_effect=CardEffectId(event.payload["card_effect"])
+                )
+            else:
+                result = await _resolve_cixiong_swords(
+                    rules, user=user, target=target, weapon=weapon
+                )
+                if result is not None:
+                    update(replace(self, sword_choices=(*self.sword_choices, (order, result))))
+
+        return ActorStep(rules.context.queries.turn_order(), eligible, resolve)
+
+
+@dataclass(frozen=True, slots=True)
+class SlashUsePlan(_SlashPlan):
+    """Prepared one-target Slash use sharing normal and forced resolution."""
+
+    target: PlayerId
     evade_requirement: int | None = None
 
     @property
@@ -813,6 +861,7 @@ class SlashUsePlan:
             nature=slash_nature(self.face),
             state=rules._state,
             evade_requirement=evade_requirement,
+            cixiong=dict(self.sword_choices).get(0),
         )
         if outcome.status is BasicUseStatus.INVALIDATED:
             await rules._settle_committed_materials(
@@ -853,18 +902,10 @@ class MultiTargetSlashOutcome:
 
 
 @dataclass(frozen=True, slots=True)
-class MultiTargetSlashUsePlan:
+class MultiTargetSlashUsePlan(_SlashPlan):
     """Prepared multi-target Slash use resolved target by target."""
 
-    effect_per_target: ClassVar[bool] = True
-
-    rules: ClosedPlayRules
-    request: UseCardRequest
-    face: str
     targets: tuple[PlayerId, ...]
-    materials: tuple[CardId, ...]
-    wine_bonus: int
-    charge_commit: Callable[[], None] | None
     evade_requirements: tuple[int, ...] | None = None
 
     @property
@@ -915,6 +956,7 @@ class MultiTargetSlashUsePlan:
                 nature=slash_nature(self.face),
                 state=rules._state,
                 evade_requirement=evade_requirements[order],
+                cixiong=dict(self.sword_choices).get(order),
             )
             results.append(outcome)
             resolved.append(target)

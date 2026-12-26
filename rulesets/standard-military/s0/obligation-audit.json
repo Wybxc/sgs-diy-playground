@@ -4952,6 +4952,8 @@
       "production": {
         "status": "complete",
         "paths": [
+          "sgs.rules.standard_military.basic:_SlashPlan.specification_step",
+          "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
           "sgs.rules.standard_military.geometry:equipped_production_weapon",
           "sgs.rules.standard_military.basic:_resolve_cixiong_swords",
           "sgs.rules.standard_military.basic:BasicCardRules.use_slash",
@@ -4960,6 +4962,7 @@
         "remaining": []
       },
       "full_duty_tests": [
+        "tests/test_s0_specification_timing.py::test_cixiong_discard_already_visible_to_recipient_trigger",
         "tests/test_s0_weapon_crossbow_cixiong_fangtian_evidence.py::test_cixiong_swords_matches_independent_source_oracle",
         "tests/test_s0_weapon_crossbow_cixiong_fangtian_evidence.py::test_weapon_source_oracles_reject_counterfactual_mutations"
       ],
@@ -5344,6 +5347,8 @@
       "production": {
         "status": "complete",
         "paths": [
+          "sgs.rules.standard_military.basic:_SlashPlan.specification_step",
+          "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
           "sgs.rules.standard_military.capabilities:apply_qinggang_armor_disable",
           "sgs.rules.standard_military.play:ClosedPlayRules._apply_slash_armor_disable",
           "sgs.rules.standard_military.capabilities:resolve_slash_invalidation",
@@ -5353,6 +5358,8 @@
         "remaining": []
       },
       "full_duty_tests": [
+        "tests/test_s0_specification_timing.py::test_weapon_checks_its_slot_between_owner_and_later_seat",
+        "tests/test_s0_specification_timing.py::test_disabled_lion_cannot_heal_at_recipient_window_even_after_weapon_loss",
         "tests/test_s0_reference_weapon_evidence.py::test_qinggang_sword_armor_disable_matches_source_oracle",
         "tests/test_s0_reference_weapon_evidence.py::test_qinggang_sword_oracle_rejects_counterfactual_mutations",
         "tests/test_s0_reference_weapon_evidence.py::test_qinggang_armor_disable_ends_when_slash_is_evaded",

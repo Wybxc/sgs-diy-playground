@@ -32,6 +32,20 @@ class GameEvent:
     _dead_owner_opportunity: PlayerId | None = field(default=None, repr=False, compare=False)
 
 
+@dataclass(frozen=True, slots=True)
+class ActorStep:
+    """A lower-priority rule step in the event actor's own timing block.
+
+    Recheck eligibility after granted skills, before later seats. When run,
+    this step closes higher-priority opportunities for its actor. The packet
+    supplies the seat order and the operation, the kernel only sequences it.
+    """
+
+    order: tuple[PlayerId, ...]
+    eligible: Callable[[], bool]
+    resolve: Callable[[GameEvent], Awaitable[None]]
+
+
 @dataclass(frozen=True)
 class TriggerInvocation:
     """One skill instance participating in a timing.

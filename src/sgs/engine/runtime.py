@@ -77,7 +77,7 @@ from .errors import (
     ObservationUnavailableError,
     TriggerIdentityError,
 )
-from .events import GameEvent, TriggerInvocation, TriggerSource
+from .events import ActorStep, GameEvent, TriggerInvocation, TriggerSource
 from .recording import Recorder
 from .scheduler import TurnScheduler
 from .state import (
@@ -1562,8 +1562,13 @@ class GameRuntime:
         payload: dict[str, Any] | None = None,
         during: Callable[[GameEvent], Awaitable[None]] | None = None,
         dead_owner_opportunity: PlayerId | None = None,
+        actor_step: ActorStep | None = None,
     ) -> DispatchEffect:
+        if actor_step is not None and (actor is None or actor not in actor_step.order):
+            msg = "an actor step must include its actor in the timing order"
+            raise ValueError(msg)
         return DispatchEffect(
+            actor_step=actor_step,
             timing=timing,
             actor=actor,
             targets=targets,
@@ -1637,6 +1642,7 @@ class GameRuntime:
             executed: dict[tuple[PlayerId, SkillId, int | None, str], int] = {}
             stopped: set[tuple[PlayerId, SkillId, int | None, str]] = set()
             priority_ceilings: dict[PlayerId, int] = {}
+            actor_step_done = False
             while True:
                 invocation = await self._next_unexecuted_invocation(
                     timing,
@@ -1644,7 +1650,15 @@ class GameRuntime:
                     executed,
                     stopped,
                     priority_ceilings,
+                    actor_step=request.actor_step,
+                    actor_step_done=actor_step_done,
                 )
+                if isinstance(invocation, ActorStep):
+                    actor_step_done = True
+                    await RunCallbackEffect(
+                        callback=invocation.resolve, args=(event,), _origin=self._effect_origin
+                    )
+                    continue
                 if invocation is None:
                     break
                 identity = (
@@ -1732,7 +1746,10 @@ class GameRuntime:
         executed: dict[tuple[PlayerId, SkillId, int | None, str], int],
         stopped: set[tuple[PlayerId, SkillId, int | None, str]],
         priority_ceilings: dict[PlayerId, int],
-    ) -> TriggerInvocation | None:
+        *,
+        actor_step: ActorStep | None,
+        actor_step_done: bool,
+    ) -> TriggerInvocation | ActorStep | None:
         scoped_collect = getattr(self.triggers, "collect_with_runtime", None)
         if callable(scoped_collect):
             collected = scoped_collect(timing, event, self.state, runtime=self)
@@ -1779,7 +1796,7 @@ class GameRuntime:
                 # at the executor boundary so custom TriggerSources cannot
                 # reopen any other dead opportunity.
                 continue
-            if key in stopped:
+            if key in stopped or (actor_step_done and candidate.player == event.actor):
                 continue
             used = executed.get(key, 0)
             if used >= limit:
@@ -1789,6 +1806,17 @@ class GameRuntime:
                 if ceiling is not None and candidate.priority > ceiling:
                     continue
             candidates.append((key, used, candidate))
+        if actor_step is not None and not actor_step_done and event.actor is not None:
+            order = actor_step.order
+            # The collector already orders grants by seat. Insert the
+            # actor's lower-priority step only at the end of their block.
+            earlier_or_current = order[: order.index(event.actor) + 1]
+            if (
+                (not candidates or candidates[0][2].player not in earlier_or_current)
+                and self.state.players[event.actor].alive
+                and actor_step.eligible()
+            ):
+                return actor_step
         if not candidates:
             return None
         first_actor = candidates[0][2].player

@@ -532,10 +532,21 @@ async def _dispatch_card_targets[Plan](
     if callable(capture):
         plan = capture(settlement)
 
+    def update(updated: Plan) -> None:
+        nonlocal plan
+        plan = updated
+
     for order, entry in enumerate(ledger.target_entries(use.id)):
         if entry.target not in state.players or not state.players[entry.target].alive:
             continue
-        if not (callable(checker) and checker(CARD_TARGET_SPECIFIED_EVENT, state)):
+        step_factory = getattr(plan, "specification_step", None)
+        step = None
+        if callable(step_factory) and state.players[use.user].alive:
+            step = step_factory(settlement, order, update)
+        if not (
+            (callable(checker) and checker(CARD_TARGET_SPECIFIED_EVENT, state))
+            or (step is not None and step.eligible())
+        ):
             continue
         facts = payload(entry, order)
         facts["target_entry"] = entry.id
@@ -544,6 +555,7 @@ async def _dispatch_card_targets[Plan](
         await rules.runtime.dispatch(
             CARD_TARGET_SPECIFIED_EVENT,
             actor=use.user,
+            actor_step=step,
             targets=(entry.target,),
             source_card=source_card,
             source_skill=logical.source_skill,
