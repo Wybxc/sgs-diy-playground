@@ -239,14 +239,23 @@ Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀�
 `deduction_window(DeductionTiming.AFTER)` 在实际扣减和 `HEALTH_CHANGED` 触发结束后、检查是否濒死之前。改为 `SETTLED` 可以看到救援或普通死亡之后的结果。即时终局会截断余下时机。两个时点的 `DeductionWindow.before`、`after`、`reduced` 均指本次直接扣减，`health` 和 `alive` 是进入该时点的情况。若需要结算至今的最新值，按绑定角色查询。
 
 ```python
-from sgs.rules.authoring import BoundPlayer, DeductionTiming, DeductionWindow, Skill, deduction_window
+from sgs.rules.authoring import (
+    BoundPlayer,
+    DeductionTiming,
+    DeductionWindow,
+    Skill,
+    deduction_window,
+)
 
 # 在 General 类中声明以下技能与处理函数。
 watch = Skill("观澜", id="sample.watch")
 
-@watch.trigger(deduction_window(DeductionTiming.SETTLED).where(
-    lambda owner, step: step.target == owner.id and step.cause == "loss" and step.alive
-))
+
+@watch.trigger(
+    deduction_window(DeductionTiming.SETTLED).where(
+        lambda owner, step: step.target == owner.id and step.cause == "loss" and step.alive
+    )
+)
 async def observe(self: BoundPlayer, step: DeductionWindow) -> None:
     if step.after == 0 and step.health > 0:
         await self.commit_skill()
