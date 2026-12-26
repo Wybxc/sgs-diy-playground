@@ -4,6 +4,7 @@
 
 **状态快照：2026-12-27。** 这不是实时的门禁结果；新提交后以实际 `uv run sgs-gate`、证据台账和 CI 为准。
 
+- [跨池实验程序与开发核对](../../experiments/results/equipment_pools/README.md)已复跑 64 局，8 份索引及全部原始摘要与试跑一致。每块验证初牌、随机流、背景席及分席策略。按共同决胜块选参数，留出段须先提供训练选择。已实现保留单边观测的二元差值与四格交互缺失界限。
 - 已登记[装备转化与环境对照](../../experiments/plans/equipment_pools.md)。8 个开发块按两种焦点、两种观察池与两种同场策略共跑 64 局，初牌、身份和六个背景席逐块对齐。55 局决胜、9 局触顶。这些种子只供开发，后续单独处理训练和留出评估。
 - [环境批量命令](../../docs/experiment-environments.md#批量运行和复核)支持 `lock / run / replay / analyze`。同名归档两局 411 次决定均与策略遥测对应。[从报告到 #366](../../experiments/results/trace_cases/shared_name/README.md#从同一批统计跳入回放)实测出现 396 项比较、前两项同分，整次决定的认知来源不足以解释具体选项。Chrome 可从统计链接进入原始选择。85 份回放核对 243,003 条记录。
 - [武将包与环境](../../docs/experiment-environments.md)支持依赖、互斥、共享成员、私选、分组抽样和分席策略。两种环境各两局，12,084 条记录重演一致。[同名实战](../../experiments/results/trace_cases/shared_name/README.md)实测区分 4、6 号郭嘉。84 份回放全量核对 237,392 条记录和 2,436 次跳转。
