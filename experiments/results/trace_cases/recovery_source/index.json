@@ -1,0 +1,1066 @@
+{
+  "schema": "sgs.development-source-regression/1",
+  "admitted": false,
+  "summary_sha256": {
+    "before": "326acccff0eeb5089cfbe03bd41beb91d6bcbcaeb552a5ab10dd43f8f212c91a",
+    "after": "2f941862b0ffa7eaf5804d0db8b3f088b21dc1f47899b5a74a03eb48b5d6a032"
+  },
+  "pairs": [
+    {
+      "seed": 1227301,
+      "game_id": "standard-military-development-1227301",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 26,
+          "healed": 5
+        },
+        "added_links": {
+          "source_effect": 31,
+          "source_use": 10
+        },
+        "skill_changes": [
+          {
+            "seq": 789,
+            "timing": "health.changed",
+            "before": "standard.ganglie",
+            "after": null
+          },
+          {
+            "seq": 790,
+            "timing": "healed",
+            "before": "standard.ganglie",
+            "after": null
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "8c5e0bd6bbe4ec25a7bd4ec920cc117b1de405ab02b72a88aeedd1a43267e874",
+        "archived": "before/traces/1227301.trace.json.gz"
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "8128f0bae66e52e6d771f5ab825469df542dc5f72a20b3f66b7dea6784c8e837",
+        "archived": "after/traces/1227301.trace.json.gz"
+      }
+    },
+    {
+      "seed": 1227302,
+      "game_id": "standard-military-development-1227302",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 20,
+          "healed": 2
+        },
+        "added_links": {
+          "source_effect": 22,
+          "source_use": 4
+        },
+        "skill_changes": [
+          {
+            "seq": 688,
+            "timing": "health.changed",
+            "before": "standard.ganglie",
+            "after": null
+          },
+          {
+            "seq": 689,
+            "timing": "healed",
+            "before": "standard.ganglie",
+            "after": null
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "14c0648ca248032b92f75548cb4d9f16c52e66535b267271eeacfde7bef0eb6d",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "b4c093f35568319616f30265c5c964a5abdb92450f57e406de8231af0c46934d",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227303,
+      "game_id": "standard-military-development-1227303",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 13,
+          "healed": 3
+        },
+        "added_links": {
+          "source_effect": 16,
+          "source_use": 6
+        },
+        "skill_changes": [
+          {
+            "seq": 760,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 761,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "f3e0f1f66eac51c8d0fa47fa184a1dbe6a3974232bcee8c181d5c54e09a8465f",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "9973d4945bfa6d7c1fac6d5f15ac917e395f43df168193ab7fb1fcf9331a6851",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227304,
+      "game_id": "standard-military-development-1227304",
+      "first_different_seq": 540,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 17,
+          "healed": 3
+        },
+        "added_links": {
+          "source_effect": 20,
+          "source_use": 6
+        },
+        "skill_changes": [
+          {
+            "seq": 540,
+            "timing": "health.changed",
+            "before": "diy.user_design.dong_zhuo.bao_xi",
+            "after": null
+          },
+          {
+            "seq": 541,
+            "timing": "healed",
+            "before": "diy.user_design.dong_zhuo.bao_xi",
+            "after": null
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "3483316ab87e3830891e1170f60a27f1824c2b04ba255bc14f41866984db775f",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "57702c89f67ccd7bca5c94b08114747f224e2e0c415fcb93acddf78c9556e83c",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227305,
+      "game_id": "standard-military-development-1227305",
+      "first_different_seq": 412,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 31,
+          "healed": 6
+        },
+        "added_links": {
+          "source_effect": 37,
+          "source_use": 12
+        },
+        "skill_changes": []
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "679b0839bf8eb2877238eec7a1ac7c5b3d2833d45f6882d0f0dc5436cd7575d6",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "b3e6f7e8b3748112bf002081e3c76b6ce173ab02ea24d4a0a2b252823181a9cc",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227306,
+      "game_id": "standard-military-development-1227306",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 25,
+          "healed": 4
+        },
+        "added_links": {
+          "source_effect": 29,
+          "source_use": 8
+        },
+        "skill_changes": []
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "7bc131820f643cea3980201983e968fefbc958039518c0a9b083849b27c72f68",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "56d9cf7906ffe4e5c79f1d26342c32e57becac2b60ff77bb118d76fefce8b114",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227307,
+      "game_id": "standard-military-development-1227307",
+      "first_different_seq": 238,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 39,
+          "healed": 8
+        },
+        "added_links": {
+          "source_effect": 45,
+          "source_use": 14,
+          "source_equipment": 2
+        },
+        "skill_changes": []
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "98f12a63ed6f313936c4430db18eae8d439c083e1dffee91f705f9a8479ac175",
+        "archived": "before/traces/1227307.trace.json.gz"
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "2d8682af6c6a497f3d291e7e248072c9f6e5953106de6902e805f81bfcac91ae",
+        "archived": "after/traces/1227307.trace.json.gz"
+      }
+    },
+    {
+      "seed": 1227308,
+      "game_id": "standard-military-development-1227308",
+      "first_different_seq": 282,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 40,
+          "healed": 11
+        },
+        "added_links": {
+          "source_effect": 51,
+          "source_use": 22
+        },
+        "skill_changes": []
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "7e156058c1fdef13ee8c5908b0a830e32a0a60ed7c17b20502bee6cb135f8360",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "c7f39738fcf1279122b0bddb292fbad4b22d6569acf9647a31a3a1c0945ee76c",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227309,
+      "game_id": "standard-military-development-1227309",
+      "first_different_seq": 238,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 18,
+          "healed": 8
+        },
+        "added_links": {
+          "source_effect": 26,
+          "source_use": 16
+        },
+        "skill_changes": [
+          {
+            "seq": 469,
+            "timing": "health.changed",
+            "before": "diy.user_design.dong_zhuo.bao_xi",
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 470,
+            "timing": "healed",
+            "before": "diy.user_design.dong_zhuo.bao_xi",
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 587,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 588,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 981,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 982,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1774,
+            "timing": "health.changed",
+            "before": null,
+            "after": "diy.user_design.guo_jia.sheng_lun"
+          },
+          {
+            "seq": 1782,
+            "timing": "healed",
+            "before": null,
+            "after": "diy.user_design.guo_jia.sheng_lun"
+          },
+          {
+            "seq": 1788,
+            "timing": "health.changed",
+            "before": null,
+            "after": "diy.user_design.guo_jia.sheng_lun"
+          },
+          {
+            "seq": 1789,
+            "timing": "healed",
+            "before": null,
+            "after": "diy.user_design.guo_jia.sheng_lun"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "216046f0526e90f8526d882cfc8be509e883fbe3fc17002a3e571c5fab9e9402",
+        "archived": "before/traces/1227309.trace.json.gz"
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "1817524011b12ba9b6dbe0142e978edbd99b9a152d8f64940d35057965e4024f",
+        "archived": "after/traces/1227309.trace.json.gz"
+      }
+    },
+    {
+      "seed": 1227310,
+      "game_id": "standard-military-development-1227310",
+      "first_different_seq": 238,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 42,
+          "healed": 12
+        },
+        "added_links": {
+          "source_effect": 52,
+          "source_use": 22,
+          "source_rule_effect": 2
+        },
+        "skill_changes": [
+          {
+            "seq": 364,
+            "timing": "health.changed",
+            "before": "diy.user_design.dong_zhuo.bao_xi",
+            "after": "diy.user_design.cao_cao.xian_dao"
+          },
+          {
+            "seq": 666,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 667,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "470821f60b953a6f7f4b9d4ce201c0d34ca697a16a592b3142a398556b3e22c7",
+        "archived": "before/traces/1227310.trace.json.gz"
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "cba203ee279bef0e41dbd3bae1fa5573ddc7f0c1963992c5d831c6e3e99aeed5",
+        "archived": "after/traces/1227310.trace.json.gz"
+      }
+    },
+    {
+      "seed": 1227311,
+      "game_id": "standard-military-development-1227311",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 22,
+          "healed": 3
+        },
+        "added_links": {
+          "source_effect": 25,
+          "source_use": 6
+        },
+        "skill_changes": [
+          {
+            "seq": 869,
+            "timing": "health.changed",
+            "before": "standard.ganglie",
+            "after": null
+          },
+          {
+            "seq": 870,
+            "timing": "healed",
+            "before": "standard.ganglie",
+            "after": null
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "22d1d278f33564cc226cd07bd6f42e28c06294d67a2e765b442dcec59a2f552d",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "f7188839fffff3ee858ce76d24f545ff62fdf0bcc3cb264b1feda101cd749633",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227312,
+      "game_id": "standard-military-development-1227312",
+      "first_different_seq": 293,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 24,
+          "healed": 7
+        },
+        "added_links": {
+          "source_effect": 31,
+          "source_use": 14
+        },
+        "skill_changes": [
+          {
+            "seq": 1236,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1237,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "7bcc74bfa882f8aa39d89e7b4fdddcf3ece9563f43f7e34b5a38b5988666596f",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "d04bcf249adb154d21bf550405caf5af2069ef3e8101f23ed720c66a51f6c1ac",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227313,
+      "game_id": "standard-military-development-1227313",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 41,
+          "healed": 9
+        },
+        "added_links": {
+          "source_effect": 50,
+          "source_use": 18
+        },
+        "skill_changes": [
+          {
+            "seq": 1779,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1780,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "bca1f24446830adc565ff3fdbc6cc884c6078ff379bf6013f1a4f2a19af0ad4e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "f429fe7adb500e44d84989dc3956dce8bc44117afcd3e75a732c6e9f6d1270fc",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227314,
+      "game_id": "standard-military-development-1227314",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 38,
+          "healed": 9
+        },
+        "added_links": {
+          "source_effect": 45,
+          "source_use": 16,
+          "source_equipment": 2
+        },
+        "skill_changes": [
+          {
+            "seq": 1413,
+            "timing": "health.changed",
+            "before": "diy.user_design.cao_cao.mou_ci",
+            "after": null
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "ae64684de3c31026f8bace737773faec81ca034ae41d352536d26a4bae734de5",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "77666e2131dbe4cda79d01705c53afde0c0f7e648508fe3e9a474e744c103c7d",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227315,
+      "game_id": "standard-military-development-1227315",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 29,
+          "healed": 5
+        },
+        "added_links": {
+          "source_effect": 34,
+          "source_use": 10
+        },
+        "skill_changes": [
+          {
+            "seq": 875,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 876,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "7bc02522945c7b8fd4d7385cfa39e2205bffa68d22f6c0e51a256976b33e327e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "a8ca8d9df44539f16397fcbea9f6bb2f4ab2a82a4d03a67a01eaa21dc6adca73",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227316,
+      "game_id": "standard-military-development-1227316",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 22,
+          "healed": 5
+        },
+        "added_links": {
+          "source_effect": 27,
+          "source_use": 10
+        },
+        "skill_changes": [
+          {
+            "seq": 795,
+            "timing": "health.changed",
+            "before": "standard.ganglie",
+            "after": null
+          },
+          {
+            "seq": 796,
+            "timing": "healed",
+            "before": "standard.ganglie",
+            "after": null
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "4c43172cefe596fba255575de97bfaace1c41352bb9bef85675005637e501c0e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "358c863d82c3b1e06b3fcefc093367727a0d9a671abfac7e55bce304e3e3c5b5",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227317,
+      "game_id": "standard-military-development-1227317",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 22,
+          "healed": 3
+        },
+        "added_links": {
+          "source_effect": 23,
+          "source_use": 4,
+          "source_equipment": 2
+        },
+        "skill_changes": [
+          {
+            "seq": 1042,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1043,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "f552e353aadf8b689f8f1b9a497e5f19b98dc8ba7a83018b54dea5960bdc2a87",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "97b21681cb2518e93e2b528e4bc5109eae4ffac6d53652b2e2c04ad32b20e7da",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227318,
+      "game_id": "standard-military-development-1227318",
+      "first_different_seq": 376,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 41,
+          "healed": 11
+        },
+        "added_links": {
+          "source_effect": 52,
+          "source_use": 22
+        },
+        "skill_changes": [
+          {
+            "seq": 1264,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1265,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1619,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1627,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 2529,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 2530,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "7583fe296d28d8e5811f8af74113ab8c1cc746ae0ba02bc8357fb366ffdba336",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "4b6ad1cb7c1bb7a9d89223a7146e4021dd81b89f6b3e9e0c3dfa3a637019906b",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227319,
+      "game_id": "standard-military-development-1227319",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 26,
+          "healed": 9
+        },
+        "added_links": {
+          "source_effect": 35,
+          "source_use": 18
+        },
+        "skill_changes": []
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "7d6fa620381609b447fa62b037333000a3038098e35a4408bca573efd776ad69",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "03fb2a11066e6bdffd8297efa377b01621efe3490aa520a53760d9307d383f43",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227320,
+      "game_id": "standard-military-development-1227320",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 32,
+          "healed": 9
+        },
+        "added_links": {
+          "source_effect": 41,
+          "source_use": 18
+        },
+        "skill_changes": [
+          {
+            "seq": 1437,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1438,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "42903f2914bc96a9f3c4f4deabc1c6130209ca8923bdf27a5905a81b127b750f",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "aed3e2e47b728d1331e24069180c0b5ebcbc1e8fa1ab244099277c3d535f0d94",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227321,
+      "game_id": "standard-military-development-1227321",
+      "first_different_seq": 286,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 36,
+          "healed": 8
+        },
+        "added_links": {
+          "source_effect": 42,
+          "source_use": 14,
+          "source_equipment": 2
+        },
+        "skill_changes": [
+          {
+            "seq": 2584,
+            "timing": "health.changed",
+            "before": "diy.user_design.cao_cao.mou_ci",
+            "after": null
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "d362d0773bd510277188d82413a35fdbccd6df259067c13a8faf85a5f181cbd3",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "7fe1c5b9d03f3ed5aa3b96a01f24c68fb353bb5d812e476762e9eb85d017b966",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227322,
+      "game_id": "standard-military-development-1227322",
+      "first_different_seq": 238,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 32,
+          "healed": 8
+        },
+        "added_links": {
+          "source_effect": 40,
+          "source_use": 16
+        },
+        "skill_changes": [
+          {
+            "seq": 487,
+            "timing": "health.changed",
+            "before": "diy.user_design.dong_zhuo.bao_xi",
+            "after": null
+          },
+          {
+            "seq": 488,
+            "timing": "healed",
+            "before": "diy.user_design.dong_zhuo.bao_xi",
+            "after": null
+          },
+          {
+            "seq": 600,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 601,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 656,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 657,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1510,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 1511,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "07bb1a12c089717fa56d4ac8d36b9e7c1a4cab81d467b41db907fef447850ca3",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "b49e0eeec519eeda32eec2ba5786d035d0a06e73a0a549f2e8572f93f12fa245",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227323,
+      "game_id": "standard-military-development-1227323",
+      "first_different_seq": 238,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 43,
+          "healed": 10
+        },
+        "added_links": {
+          "source_effect": 53,
+          "source_use": 20
+        },
+        "skill_changes": [
+          {
+            "seq": 720,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 721,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 2043,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 2051,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 2203,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 2211,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "e68c716fcee1663a0fb344ff0a069e2a8ecd4b2f1818ec221d2996a095fd4e61",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "0947d53ec97c74b580b389941030b8462cd072e08e8490eca346f6a3745c522c",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227324,
+      "game_id": "standard-military-development-1227324",
+      "first_different_seq": 255,
+      "same_outcome": true,
+      "same_final_state": true,
+      "source_only": {
+        "changed_events": {
+          "health.changed": 20,
+          "healed": 6
+        },
+        "added_links": {
+          "source_effect": 26,
+          "source_use": 12
+        },
+        "skill_changes": [
+          {
+            "seq": 328,
+            "timing": "health.changed",
+            "before": null,
+            "after": "standard.jijiu"
+          },
+          {
+            "seq": 329,
+            "timing": "healed",
+            "before": null,
+            "after": "standard.jijiu"
+          }
+        ]
+      },
+      "before": {
+        "status": "development-terminal",
+        "sha256": "823e3a3400871fd8554273696988c74becf544939cc726d2aca0f364260649f6",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "558929b8894286c44b8f75f0fa6e0400a7dbed86bf353c0aa7aa48559dc7e0db",
+        "archived": null
+      }
+    }
+  ],
+  "retained_seeds": [
+    1227301,
+    1227307,
+    1227309,
+    1227310
+  ]
+}

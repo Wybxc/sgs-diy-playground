@@ -120,7 +120,62 @@ def _difference(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def archive(before: Path, after: Path, output: Path) -> dict[str, Any]:
+_SOURCE_LINKS = frozenset({"source_effect", "source_use", "source_rule_effect", "source_equipment"})
+
+
+def check_source_only(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+    """Check every raw record before retaining a sample of attribution witnesses.
+
+    Only event source-skill changes and the addition of positive source links
+    are permitted. Actors, outcomes, decisions, state and event facts must match.
+    """
+
+    def same(x: object, y: object) -> bool:
+        # JSON booleans and integers must remain distinguishable.
+        return json.dumps(x, sort_keys=True, allow_nan=False) == json.dumps(
+            y, sort_keys=True, allow_nan=False
+        )
+
+    if not same(a["outcome"], b["outcome"]) or not same(a["final_state"], b["final_state"]):
+        raise ValueError("source-only comparison changed outcome or final state")
+    changed: Counter[str] = Counter()
+    added_links: Counter[str] = Counter()
+    skills = []
+    for x, y in zip(a["records"], b["records"], strict=True):
+        if same(x, y):
+            continue
+        if x["kind"] != "event" or y["kind"] != "event":
+            raise ValueError(f"non-event change at {x['seq']}")
+        payload = dict(y["payload"])
+        for field in sorted(_SOURCE_LINKS - x["payload"].keys()):
+            if field not in payload:
+                continue
+            value = payload.pop(field)
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"invalid source link at {x['seq']}")
+            added_links[field] += 1
+        if not same(x, {**y, "source_skill": x["source_skill"], "payload": payload}):
+            raise ValueError(f"changed non-source event fact at {x['seq']}")
+        changed[x["timing"]] += 1
+        if x["source_skill"] != y["source_skill"]:
+            skills.append(
+                {
+                    "seq": x["seq"],
+                    "timing": x["timing"],
+                    "before": x["source_skill"],
+                    "after": y["source_skill"],
+                }
+            )
+    return {
+        "changed_events": dict(changed),
+        "added_links": dict(added_links),
+        "skill_changes": skills,
+    }
+
+
+def archive(
+    before: Path, after: Path, output: Path, *, source_witnesses: frozenset[int] | None = None
+) -> dict[str, Any]:
     """Validate the full set before publishing the archive in a new directory."""
 
     if output.exists():
@@ -129,6 +184,10 @@ def archive(before: Path, after: Path, output: Path) -> dict[str, Any]:
     summaries = [path.read_bytes() for path in inputs]
     a, b = (json.loads(raw) for raw in summaries)
     _headers(a, b)
+    if source_witnesses is not None and (
+        not source_witnesses or not source_witnesses <= set(a["config"]["seeds"])
+    ):
+        raise ValueError("select at least one source witness from the paired seeds")
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         root = Path(temp) / "data"
@@ -146,14 +205,19 @@ def archive(before: Path, after: Path, output: Path) -> dict[str, Any]:
                 if relative.is_absolute() or not path.is_relative_to(file.parent):
                     raise ValueError("use a relative trace directory beside each summary")
                 raw.append(path.read_bytes())
-            diff = _difference(_checked(raw[0], a, x), _checked(raw[1], b, y))
+            left, right = _checked(raw[0], a, x), _checked(raw[1], b, y)
+            diff = _difference(left, right)
             changed = diff["first_different_seq"] is not None or not (
                 diff["same_outcome"] and diff["same_final_state"]
             )
             pair = {"seed": x["seed"], "game_id": x["game_id"], **diff}
+            retain = changed
+            if source_witnesses is not None:
+                pair["source_only"] = check_source_only(left, right)
+                retain = x["seed"] in source_witnesses
             for arm, data, entry in zip(ARMS, raw, (x, y), strict=True):
                 path = None
-                if changed:
+                if retain:
                     path = f"{arm}/traces/{x['seed']}.trace.json.gz"
                     (root / path).write_bytes(gzip.compress(data, mtime=0))
                 pair[arm] = {
@@ -168,6 +232,9 @@ def archive(before: Path, after: Path, output: Path) -> dict[str, Any]:
             "summary_sha256": digests,
             "pairs": pairs,
         }
+        if source_witnesses is not None:
+            result["schema"] = "sgs.development-source-regression/1"
+            result["retained_seeds"] = sorted(source_witnesses)
         (root / "index.json").write_text(
             json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
@@ -180,13 +247,24 @@ def main() -> None:
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--source-witness",
+        type=int,
+        action="append",
+        help="require source-only changes across all seeds and retain selected pairs (repeatable)",
+    )
     args = parser.parse_args()
-    result = archive(args.before, args.after, args.output)
+    result = archive(
+        args.before,
+        args.after,
+        args.output,
+        source_witnesses=frozenset(args.source_witness) if args.source_witness else None,
+    )
     print(
         len(result["pairs"]),
         "pairs,",
         sum(bool(p["after"]["archived"]) for p in result["pairs"]),
-        "changed",
+        "retained",
     )
 
 
