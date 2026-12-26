@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
-from sgs.contracts.action import ActionView
+from sgs.contracts.action import ActionView, ResponseProgress
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.observation import (
     DecisionContext,
@@ -155,6 +155,7 @@ class ResponseLikelihoodQuery:
     operation: str | None
     beneficiary: PlayerId | None = None
     response_to: str | None = None
+    response_progress: ResponseProgress | None = None
 
     def involved_players(self) -> tuple[PlayerId, ...]:
         players: list[PlayerId] = [self.responder]

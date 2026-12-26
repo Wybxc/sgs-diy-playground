@@ -17,6 +17,7 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import Observation, PlayerView, VisibleCard
 
 from .relations import RelationshipAssessment
+from .response_planning import MAX_BRANCHES, MAX_PAYMENTS
 from .versioning import strategy_config_digest
 
 HARMFUL_TRICKS = frozenset(
@@ -69,7 +70,7 @@ class PublicResourceModel:
     stable typed action semantics rather than skill names or localized labels.
     """
 
-    version: str = "2"
+    version: str = "3"
     rescue_hostility_threshold: float = 0.10
     nullify_hostility_threshold: float = 0.10
     target_pressure_weight: float = 3.0
@@ -79,8 +80,11 @@ class PublicResourceModel:
     max_health_loss_weight: float = 60.0
     critical_max_health_loss_weight: float = 60.0
     max_health_gain_weight: float = 70.0
+    plan_consecutive_responses: bool = True
 
     def __post_init__(self) -> None:
+        if not isinstance(self.plan_consecutive_responses, bool):
+            raise TypeError("plan_consecutive_responses must be a bool")
         if not isinstance(self.version, str) or not self.version.strip():
             raise ValueError("public resource model needs a non-empty version")
         for label, value in (
@@ -118,6 +122,9 @@ class PublicResourceModel:
         return {
             "model_id": "sgs.public-resources",
             "version": self.version,
+            "plan_consecutive_responses": self.plan_consecutive_responses,
+            "response_plan_max_payments": MAX_PAYMENTS,
+            "response_plan_max_branches": MAX_BRANCHES,
             "rescue_hostility_threshold": float(self.rescue_hostility_threshold),
             "nullify_hostility_threshold": float(self.nullify_hostility_threshold),
             "target_pressure_weight": float(self.target_pressure_weight),

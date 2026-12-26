@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from sgs.contracts.action import (
@@ -32,6 +32,7 @@ from ..cognition import (
     TargetValueQuery,
 )
 from ..content import StrategyBundle
+from ..response_planning import MaterialPlan, plan_response_materials
 from ..threat import target_relation_direction
 from ..valuation import (
     DEFAULT_PUBLIC_RESOURCE_MODEL,
@@ -94,9 +95,11 @@ class PolicyResponseGate:
     score: float | None
     threshold: float | None
     sources: tuple[str, ...]
+    payment_counts: tuple[tuple[str, int], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            **({"payment_counts": dict(self.payment_counts)} if self.payment_counts else {}),
             "mode": self.mode,
             "accepted": self.accepted,
             "score": self.score,
@@ -519,6 +522,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 action.beneficiary,
                 action.source_player,
                 action.response_to,
+                action.response_progress,
             )
             for action in actions
         }
@@ -533,6 +537,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             operation=first.operation,
             beneficiary=None if first.beneficiary is None else PlayerId(first.beneficiary),
             response_to=first.response_to,
+            response_progress=first.response_progress,
         )
 
     def _resource_response_preference(
@@ -551,6 +556,24 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 relationships={},
             )
         return None
+
+    def _use_material_plan(
+        self, observation: Observation, choice: ChoiceView, plan: MaterialPlan, source: str
+    ) -> Selection:
+        self._used_sources.add(source)
+        self._current_response_gate = PolicyResponseGate(
+            mode="disjoint_response_materials",
+            accepted=bool(plan.compatible),
+            score=None,
+            threshold=None,
+            sources=(source,),
+            payment_counts=tuple(plan.counts().items()),
+        )
+        if not plan.compatible:
+            return Selection("none")
+        # Keep original handles. Only the policy's ranking input changes.
+        menu = replace(choice.children[0], options=plan.compatible)
+        return Selection("some", items=(self._select_option(observation, menu),))
 
     def _select(
         self,
@@ -592,6 +615,11 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                         return Selection("none")
                     inner = self._select(observation, request, choice.children[0])
                     return Selection("some", items=(inner,))
+            model = self._resource_model
+            if model is not None and model.plan_consecutive_responses:
+                plan = plan_response_materials(observation.observer, choice)
+                if plan is not None and len(plan.compatible) < plan.offered:
+                    return self._use_material_plan(observation, choice, plan, model.source)
         return super()._select(observation, request, choice)
 
     @staticmethod
