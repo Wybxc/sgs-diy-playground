@@ -12,7 +12,16 @@ from dataclasses import dataclass, field
 from typing import Any, Literal, NoReturn
 
 from sgs.contracts.choice import Choice
-from sgs.contracts.ids import CardId, EventId, InvocationId, PlayerId, SkillId
+from sgs.contracts.ids import (
+    CardEffectId,
+    CardId,
+    CardUseId,
+    EventId,
+    InvocationId,
+    PlayerId,
+    RuleEffectId,
+    SkillId,
+)
 from sgs.effects import Effect
 
 from .events import ActorStep, GameEvent, TriggerHandler
@@ -127,10 +136,37 @@ class RunCallbackEffect(Effect[Any]):
 
 
 @dataclass(frozen=True, slots=True)
+class HealthOrigin:
+    """Immediate cause of a health change, independent of the open invocation."""
+
+    skill: SkillId | None = None
+    card_effect: CardEffectId | None = None
+    card_use: CardUseId | None = None
+    rule_effect: RuleEffectId | None = None
+    equipment: CardId | None = None
+
+    def payload(self) -> dict[str, int]:
+        links: dict[str, int] = {}
+        if self.card_use is not None:
+            links["source_use"] = int(self.card_use)
+        if self.card_effect is not None:
+            links["source_effect"] = int(self.card_effect)
+        if self.rule_effect is not None:
+            links["source_rule_effect"] = int(self.rule_effect)
+        if self.equipment is not None:
+            links["source_equipment"] = int(self.equipment)
+        return links
+
+
+UNATTRIBUTED_HEALTH = HealthOrigin()
+
+
+@dataclass(frozen=True, slots=True)
 class ChangeHealthEffect(Effect[int]):
     player: PlayerId
     delta: int
     reason: str
+    source: HealthOrigin = UNATTRIBUTED_HEALTH
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -139,6 +175,7 @@ class ChangeMaxHealthEffect(Effect[int]):
     player: PlayerId
     delta: int
     reason: str
+    source: HealthOrigin = UNATTRIBUTED_HEALTH
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -332,6 +369,7 @@ EngineEffect = (
 
 
 __all__ = [
+    "UNATTRIBUTED_HEALTH",
     "AddCounterEffect",
     "AddMarkEffect",
     "AssignGeneralEffect",
@@ -343,6 +381,7 @@ __all__ = [
     "DrawCardsEffect",
     "EngineEffect",
     "GrantSkillEffect",
+    "HealthOrigin",
     "InsertExtraTurnEffect",
     "InvokeHandlerEffect",
     "LeaveFieldEffect",

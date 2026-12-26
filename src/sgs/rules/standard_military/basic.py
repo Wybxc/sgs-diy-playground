@@ -86,6 +86,7 @@ from typing import ClassVar, Self
 from sgs.contracts.action import ResponseProgress
 from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
+from sgs.engine.effects import HealthOrigin
 from sgs.engine.events import ActorStep, GameEvent
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
@@ -1384,6 +1385,11 @@ class PeachUsePlan:
                 user,
                 1,
                 reason="standard_military.basic/Peach recovery",
+                origin=HealthOrigin(
+                    settlement.use.logical.source_skill,
+                    card_effect=effect.id,
+                    card_use=settlement.use.id,
+                ),
                 actor=user,
                 card_name=PEACH,
             )

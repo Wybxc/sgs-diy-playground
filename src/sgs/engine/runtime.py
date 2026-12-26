@@ -43,6 +43,7 @@ from sgs.effects import InvalidSelectionError, StopExecution
 from .authority import RuntimeAuthority
 from .decisions import ChanceOracle, DecisionOracle
 from .effects import (
+    UNATTRIBUTED_HEALTH,
     AddCounterEffect,
     AddMarkEffect,
     AssignGeneralEffect,
@@ -53,6 +54,7 @@ from .effects import (
     DispatchEffect,
     DrawCardsEffect,
     GrantSkillEffect,
+    HealthOrigin,
     InsertExtraTurnEffect,
     InvokeHandlerEffect,
     LeaveFieldEffect,
@@ -1130,10 +1132,15 @@ class GameRuntime:
         return self._mutate(reason, apply)
 
     def change_health_effect(
-        self, player: PlayerId, delta: int, *, reason: str
+        self,
+        player: PlayerId,
+        delta: int,
+        *,
+        reason: str,
+        source: HealthOrigin = UNATTRIBUTED_HEALTH,
     ) -> ChangeHealthEffect:
         return ChangeHealthEffect(
-            player=player, delta=delta, reason=reason, _origin=self._effect_origin
+            player=player, delta=delta, reason=reason, source=source, _origin=self._effect_origin
         )
 
     def change_max_health(self, player: PlayerId, delta: int, *, reason: str) -> int:
@@ -1149,10 +1156,15 @@ class GameRuntime:
         return self._mutate(reason, apply)
 
     def change_max_health_effect(
-        self, player: PlayerId, delta: int, *, reason: str
+        self,
+        player: PlayerId,
+        delta: int,
+        *,
+        reason: str,
+        source: HealthOrigin = UNATTRIBUTED_HEALTH,
     ) -> ChangeMaxHealthEffect:
         return ChangeMaxHealthEffect(
-            player=player, delta=delta, reason=reason, _origin=self._effect_origin
+            player=player, delta=delta, reason=reason, source=source, _origin=self._effect_origin
         )
 
     def set_alive(self, player: PlayerId, alive: bool, *, reason: str) -> None:

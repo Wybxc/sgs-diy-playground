@@ -18,6 +18,7 @@ from sgs.contracts.action import ActionView
 from sgs.contracts.choice import Options, Subset
 from sgs.contracts.ids import CardId, CardUseId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
+from sgs.engine.effects import HealthOrigin
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 
 from .cardoptions import select_card_option
@@ -639,7 +640,12 @@ class LoseHealth(Action[None]):
         current = engine.state.players[self.target].health
         reduced = min(self.amount, max(0, current))
         if reduced > 0:
-            await engine.change_health_effect(self.target, -reduced, reason=self.reason)
+            await engine.change_health_effect(
+                self.target,
+                -reduced,
+                reason=self.reason,
+                source=HealthOrigin(self._effective_skill(ctx)),
+            )
         if engine.state.players[self.target].health <= 0:
             await ctx.resolve_dying(self.target, None)
 
@@ -691,6 +697,7 @@ class ChangeMaxHealth(Action[int]):
             self.target,
             self.delta,
             reason=self.reason,
+            source=HealthOrigin(self._effective_skill(ctx)),
         )
         if ctx._engine.state.players[self.target].max_health <= 0:
             await ctx.resolve_direct_death(self.target, self.reason)
@@ -708,12 +715,17 @@ class RecoverHealth(Action["RecoveryOutcome"]):
     source_skill: SkillId | None = None
     card_name: str | None = None
     purpose: ResponsePurpose | None = None
+    origin: HealthOrigin | None = None
 
     def __post_init__(self) -> None:
+        if self.origin is not None and self.source_skill is not None:
+            raise ValueError("supply one recovery origin")
         if not isinstance(self.reason, str) or not self.reason.strip():
             raise ValueError("RecoverHealth needs a non-empty visible reason")
 
     def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.origin is not None:
+            return self.origin.skill
         if self.source_skill is not None:
             return self.source_skill
         return None if ctx is None else ctx._bound_source_skill()
@@ -742,7 +754,7 @@ class RecoverHealth(Action["RecoveryOutcome"]):
             self.target,
             self.amount,
             reason=self.reason,
-            source_skill=self._effective_skill(ctx),
+            origin=self.origin or HealthOrigin(self._effective_skill(ctx)),
             actor=self.actor,
             card_name=self.card_name,
             purpose=self.purpose,

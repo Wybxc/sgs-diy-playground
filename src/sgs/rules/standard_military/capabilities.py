@@ -24,6 +24,7 @@ from types import MappingProxyType
 from typing import ClassVar, Protocol
 
 from sgs.contracts.ids import CardEffectId, CardId, PlayerId
+from sgs.engine.effects import HealthOrigin
 from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     SLASH_TARGET_EFFECT_SETTLED,
@@ -149,7 +150,6 @@ class RecoverOnLossCapability(EquipmentCapability):
     async def on_lost(
         self, ctx: RuleContext, owner: PlayerId, card: CardId
     ) -> RecoveryOutcome | None:
-        del card
         state = ctx._engine.state
         player = state.players.get(owner)
         if player is None or not player.alive or player.health >= player.max_health:
@@ -160,6 +160,7 @@ class RecoverOnLossCapability(EquipmentCapability):
             owner,
             self.amount,
             reason=f"standard_military.capability/{self.name} lost",
+            origin=HealthOrigin(equipment=card),
             actor=owner,
         )
 

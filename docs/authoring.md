@@ -146,3 +146,11 @@ Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀�
 ### 牌面与作者事件
 
 在共享用牌路径，`CARD_USE_DECLARED` 读取声明，`CARD_USE_OPENED` 读取经过声明后处理的有效牌面。例如武圣转化的普通杀可经朱雀羽扇成为火杀，支付材料、来源技能和使用历史仍按原声明保存。用牌与体力变化的类型化模式现在会将 `CardUseOpened` 和 `HealthChange` 真正传给执行函数。若旧扩展依赖意外传入的原始 `event.payload`，改读相应字段。字符串时机保持原有低层入口。可编辑伤害窗口仍向条件提供只读快照，向执行函数提供受控编辑器。见[生产路径示例](../tests/test_s0_specification_timing.py)。
+
+### 回复和体力变化的直接来源
+
+读回放时，先用 `invocation_id` 和父事件定位仍在结算的技能，再用事件的 `source_skill` 确认直接来源。刚烈引发濒死时，救援者的实体桃没有来源技能，转化桃可归到急救。两者均可沿 `health.changed` 和 `healed` 载荷中的 `source_use`、`source_effect` 回到逻辑牌与具体目标。装备离场回复带 `source_equipment`，独立的伤害后回复带 `source_rule_effect`，即使原授予已撤销也能找到应用和消耗记录。
+
+`health.changed` 的行为者是体力变化者，`healed` 的行为者是已知的回复提供者。独立效果的原始授予人可以已离场，保留来源只用于归因。回复的前后值只描述这一次实际变动，随后由体力变化触发的独立扣血有自己的事件。两种事件不可相加计算总收益。早期记录可能缺少这些关联，或把外层技能写成回复来源，应按实现摘要区分，不能按当前版本回填。
+
+参见[嵌套救援与体力反应测试](../tests/test_health_attribution.py)、[原创曹操献刀](../tests/test_cao_cao_xian_dao.py)与[装备离场](../tests/test_rule_equipment_loss_moves.py)。

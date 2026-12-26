@@ -34,6 +34,7 @@ formal coverage evidence.
 from __future__ import annotations
 
 from sgs.contracts.ids import PlayerId
+from sgs.engine.effects import HealthOrigin
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
@@ -257,6 +258,11 @@ async def resolve_basic_dying(
                                 target,
                                 1,
                                 reason="standard_military.basic/dying rescue recovery",
+                                origin=HealthOrigin(
+                                    rescue_use.logical.source_skill,
+                                    card_effect=rescue_effect.id,
+                                    card_use=rescue_use.id,
+                                ),
                                 actor=rescuer,
                                 card_name=rescue_name,
                                 purpose=ResponsePurpose.DYING_RESCUE,

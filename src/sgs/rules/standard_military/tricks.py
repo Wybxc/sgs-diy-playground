@@ -177,6 +177,7 @@ from typing import TYPE_CHECKING
 from sgs.contracts.action import ResponseProgress
 from sgs.contracts.choice import Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
+from sgs.engine.effects import HealthOrigin
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
@@ -2479,6 +2480,11 @@ class PeachGardenUsePlan:
                         target,
                         1,
                         reason="standard_military.tricks/Peach-Garden recovery",
+                        origin=HealthOrigin(
+                            settlement.use.logical.source_skill,
+                            card_effect=effect.id,
+                            card_use=settlement.use.id,
+                        ),
                         actor=user,
                     )
                 results.append(

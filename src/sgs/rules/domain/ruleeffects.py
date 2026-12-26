@@ -428,6 +428,7 @@ class RuleEffect:
     correlation_use: CardUseId | None = None
     correlation_effect: CardEffectId | None = None
     until: tuple[RuleEffectUntil, ...] = ()
+    source_owner: PlayerId | None = None
 
     def applies_to(
         self, card_use: CardUseId | None, card_effect: CardEffectId | None = None
@@ -462,6 +463,7 @@ class RuleEffectLedger:
         self,
         *,
         source: CapabilityGrantId,
+        source_owner: PlayerId | None = None,
         subject: PlayerId,
         modifier: RuleModifier,
         correlation_use: CardUseId | None = None,
@@ -490,6 +492,7 @@ class RuleEffectLedger:
         ):
             msg = f"unsupported rule modifier {modifier!r}"
             raise ValueError(msg)
+        _validate_optional_id("rule-effect source owner", source_owner)
         _validate_optional_id("rule-effect correlation use", correlation_use)
         _validate_optional_id("rule-effect correlation effect", correlation_effect)
         if correlation_use is not None and correlation_effect is not None:
@@ -515,6 +518,7 @@ class RuleEffectLedger:
             correlation_use,
             correlation_effect,
             conditions,
+            source_owner,
         )
         self._records[effect.id] = effect
         self._active[effect.id] = effect

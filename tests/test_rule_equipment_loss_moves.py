@@ -106,6 +106,10 @@ def test_zhiheng_discarding_equipped_silver_lion_runs_loss_recovery() -> None:
         event for event in _events(recorder) if event.timing == "healed" and event.targets == (P1,)
     ]
     assert len(healed) == 1
+    [changed] = [item for item in _events(recorder) if item.timing == "health.changed"]
+    for event in (changed, healed[0]):
+        assert event.source_skill is None and event.payload["source_equipment"] == silver
+        assert event.invocation_id is not None
     assert state.invariant_violations() == []
 
 

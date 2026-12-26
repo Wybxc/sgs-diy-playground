@@ -34,6 +34,7 @@ from sgs.engine.effects import (
     DispatchEffect,
     DrawCardsEffect,
     GrantSkillEffect,
+    HealthOrigin,
     InsertExtraTurnEffect,
     InvokeHandlerEffect,
     LeaveFieldEffect,
@@ -264,6 +265,7 @@ class RuleInterpreter:
             try:
                 rule_effect_ledger(runtime).apply(
                     source=effect.source,
+                    source_owner=self._effect_owner(effect.source),
                     subject=effect.player,
                     modifier=ExpireSkillGrant(instance=instance, skill=effect.skill),
                     until=effect.until,
@@ -357,6 +359,7 @@ class RuleInterpreter:
                 return Immediate(
                     rule_effect_ledger(runtime).apply(
                         source=effect.source,
+                        source_owner=self._effect_owner(effect.source),
                         subject=effect.subject,
                         modifier=effect.modifier,
                         correlation_use=effect.correlation_use,
@@ -392,6 +395,15 @@ class RuleInterpreter:
             runtime.terminate(effect.outcome)
         msg = f"rule interpreter does not accept {type(effect).__name__}"
         raise UnhandledEffectError(msg)
+
+    def _effect_owner(self, label: str) -> PlayerId | None:
+        # Equipment and nested system effects can execute inside a skill.
+        # Bind the author only for this exact grant and invocation.
+        scope = self._runtime.current_invocation
+        if scope is None or scope.instance is None:
+            return None
+        expected = f"skill:{scope.skill}#instance:{scope.instance}@invocation:{scope.id}"
+        return scope.owner if label == expected else None
 
     async def _expire_grants(
         self, grants: tuple[tuple[PlayerId, int], ...], result: tuple[RuleEffect, ...] | None
@@ -517,6 +529,7 @@ class RuleInterpreter:
                 health_before=health_before,
                 max_before=max_before,
                 cause="health_change",
+                source=effect.source,
                 reason=effect.reason,
             )
         return value
@@ -537,6 +550,7 @@ class RuleInterpreter:
                 health_before=health_before,
                 max_before=max_before,
                 cause="max_health_change",
+                source=effect.source,
                 reason=effect.reason,
             )
         return value
@@ -548,18 +562,19 @@ class RuleInterpreter:
         health_before: int,
         max_before: int,
         cause: str,
+        source: HealthOrigin,
         reason: str,
     ) -> None:
         runtime = self._runtime
         player = runtime.state.players[target]
-        scope = runtime.current_invocation
         await runtime.dispatch(
             HEALTH_CHANGED_EVENT,
             actor=target,
             targets=(target,),
-            source_skill=None if scope is None else scope.skill,
+            source_skill=source.skill,
             summary=reason,
             payload={
+                **source.payload(),
                 "target": int(target),
                 "health_before": health_before,
                 "health_after": player.health,

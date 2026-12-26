@@ -229,6 +229,17 @@ def test_xian_dao_grants_temporary_jianxiong_separately_from_one_shot_recovery()
     assert healed[0].payload["target"] == int(P2)
     assert healed[0].payload["recovered"] == 1
     assert healed[0].source_skill == XIAN_DAO
+    assert healed[0].actor == P1 and healed[0].targets == (P2,)
+    assert healed[0].payload["source_rule_effect"] == recovery.id
+    [restored] = [
+        item
+        for item in recorder.records
+        if isinstance(item, EventRecord)
+        and item.timing == "health.changed"
+        and item.payload["health_delta"] > 0
+    ]
+    assert restored.source_skill == XIAN_DAO
+    assert restored.payload["source_rule_effect"] == recovery.id
     assert any(
         isinstance(record, InvocationRecord)
         and record.skill == JIANXIONG

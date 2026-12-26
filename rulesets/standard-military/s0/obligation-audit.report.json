@@ -3861,7 +3861,7 @@
         "oracle": "Test-local source oracle checks target/effect/result order, full-health invalidity (including no nullification decision for that target while a living holder exists), independent per-target cancellation and nested parity, bounded +1 recovery, skipped dead targets, heal-event facts and physical discard order across eight production scenarios plus P11 invalidation/cancellation and P12 window counterfactual mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -3944,7 +3944,7 @@
         "oracle": "Test-local source oracle derives every-other-target seat order, per-target nullification parity, 闪-only response facts, 1 normal damage from the user, 藤甲-before-nullify invalidation, deaths skipping later frames, commit attribution, final discard order and result status across five production scenarios, and rejects fourteen counterfactual observation mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -4049,7 +4049,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -4137,9 +4137,9 @@
         "oracle": "A test-local PeachObservation oracle derives expected active-repeat recovery, full-health/wrong-target rejection without mutation, self/other dying rescue, bounded health, real card commitments, dying CardUse/effect linkage and material discard from sn=121/sn=118/sn=110; it exercises production BasicCardRules/use_card and rejects counterfactual status, health, material, decision, rescue, discard and ledger mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/dying.py": "ee50baa66dd9164a1989134dfabfa56292069e1480a08784b984e8be33a7957d",
+            "src/sgs/rules/domain/recovery.py": "283768bbc25f20420c2d9248e9023adb03029728bb25fdba1effbecc157f7e23",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/dying.py": "1cf7c1ae10a73441e8c2d0fc7dd37c93e5bc59d9441a6d66a9d425c76033c9dc",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -4220,7 +4220,7 @@
         "oracle": "Test-local source oracle derives system reveal X from the still-living target count at the reveal point, fixed top-prefix reveal, per-target gain/cancellation, remaining-card then base-card discard, nullification parity and terminal/liveness facts, checks four real production scenarios and rejects thirteen counterfactual mutations of target snapshot, participation, results, revealed prefix, deck/hand/discard, prompts, nullification, liveness, status and ledger closure.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -4315,7 +4315,7 @@
         "oracle": "A QilinObservation oracle derived from the Slash-effect damage-causing❷ mount-discard clause checks real production single/dual mount, decline, no-mount, Duel/chained and lethal-before-HP cases for status, health/alive, actual damage, remaining/shown mounts, discard destination, decision count/order before damage.after, closure and invariants; counterfactual status, health, alive, damage, mount discard, decision and closure mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
@@ -4391,10 +4391,10 @@
         "oracle": "Test-local source constants map 赤兔 to the offensive -1 owner-outgoing modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_modifier_scope_evidence.py": "93cf5ff71d992183321088221c1765560a54a0a37cbada396864cad069abfb01",
@@ -4478,7 +4478,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/delayed.py": "fbd55a5ed9fd992372acd73f1af2545a693b374e914aac3b1677ddc729a83bc6",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_rule_delayed_revalidation.py": "d323281b6be01423167093250541b7c7c61281eba082bfbef38d9c682ec9c343",
@@ -4565,7 +4565,7 @@
         "oracle": "Test-local source oracle fixes self-only target, draw-two effect, nested nullification parity, physical card settlement order and nonterminal death behavior; real production scenarios and counterfactual observation mutations check the same invariants, while a wrong-target request is rejected before commit.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -4686,7 +4686,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -4788,7 +4788,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -4876,7 +4876,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/delayed.py": "fbd55a5ed9fd992372acd73f1af2545a693b374e914aac3b1677ddc729a83bc6",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_rule_delayed_placement_death.py": "6a8c4e2ba939d3ae2191caaeae8d336a504bbf66f211a52e04ff7f272cd83e11",
@@ -4951,10 +4951,10 @@
         "oracle": "Test-local source constants map 爪黄飞电 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_modifier_scope_evidence.py": "93cf5ff71d992183321088221c1765560a54a0a37cbada396864cad069abfb01",
@@ -5050,7 +5050,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -5124,8 +5124,8 @@
         "oracle": "A test-local CixiongObservation oracle derived from the source branches checks real production scenarios: multi/only-draw target option labels, target vs owner decision order, chosen branch, exact hand counts after discard/owner draw, target health, draw event, extra discard card, decline/no-trigger absence of prompt, all decisions accepted and invariants; counterfactual handless-option, hand-count and rejected-decision mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65"
           },
@@ -5212,7 +5212,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -5300,7 +5300,7 @@
         "oracle": "A HanbingObservation oracle derived from the optional prevention, sequential two-card discard and zone-excluding clauses checks real production runs for prevented/damaged status, health, discarded cards/order/count, decision actors, closure and invariants; counterfactual outcome, health, prevented_by, hand conservation, discard order/count, decision and closure mutations are rejected, while trace assertions require separate move events.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
@@ -5388,7 +5388,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -5462,7 +5462,7 @@
         "oracle": "A QinglongObservation oracle derived from the Evade-after follow-up clause checks real production runs for the ordered status chain, final nature/damage, health, hand material counts, weapon retention, decisions, closure and invariants; counterfactual chain/status, final damage, health, hand counts, decisions, weapon, closure and invariant mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
@@ -5538,10 +5538,10 @@
         "oracle": "Test-local source constants map 绝影 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_modifier_scope_evidence.py": "93cf5ff71d992183321088221c1765560a54a0a37cbada396864cad069abfb01",
@@ -5620,9 +5620,9 @@
         "oracle": "A QinggangObservation oracle derived from the target-armor disable and milestone clauses checks real production runs for damage/status/health/nature, armor retention, no armor-offer decisions, closure and invariants; counterfactual armor status/damage/health/retention/decision/closure mutations are rejected, and separate production runs verify end on Evade and turn/flow boundaries.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -5709,7 +5709,7 @@
         "oracle": "Test-local source oracle derives every-other-target seat order, per-target nullification parity, any Slash face response without elemental damage, 1 normal damage from the user, 藤甲-before-nullify invalidation, deaths skipping later frames, commit attribution, final discard order and result status across five production scenarios, and rejects fourteen counterfactual observation mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -5802,7 +5802,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -5906,8 +5906,8 @@
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
@@ -5983,10 +5983,10 @@
         "oracle": "Test-local source constants map 大宛 to the offensive -1 owner-outgoing modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_modifier_scope_evidence.py": "93cf5ff71d992183321088221c1765560a54a0a37cbada396864cad069abfb01",
@@ -6059,7 +6059,7 @@
         "oracle": "A test-local CrossbowObservation oracle derived from the range-1 locked unlimited-Slash wording checks real production equipment and card-use runs: attack range, owner-only unlimited query, other owner limit 1, Wine arming and second-use rejection, three successful normal/fire/thunder Slash uses, replacement after those uses restoring rejection, an unarmed two-Slash control, material conservation and invariants; counterfactual Wine, replacement and material mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
@@ -6148,7 +6148,7 @@
         "oracle": "An AxeObservation oracle derived from the optional Evade-after effect and simultaneous cost rules checks real production runs for forced damage/health, cost count/remaining cards, Evade retention, decision scope, closure and invariants; counterfactual status, health, forced_by, cost, Evade, damage, decision, closure and invariant mutations are rejected, plus explicit self-cost, atomic batch-event and participant-death production cases.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
@@ -6224,7 +6224,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526"
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515"
           },
           "test_sources": {
             "tests/test_s0_weapon_crossbow_cixiong_fangtian_evidence.py": "8ffe365750811f82055e94bd1b66f7e624929454a3dd475924916d7f2f08541e"
@@ -6297,10 +6297,10 @@
         "oracle": "Test-local source constants map 紫骍 to the offensive -1 owner-outgoing modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_modifier_scope_evidence.py": "93cf5ff71d992183321088221c1765560a54a0a37cbada396864cad069abfb01",
@@ -6372,8 +6372,8 @@
         "oracle": "An independent RenwangObservation oracle derived from black-Slash target invalidation checks status invalidated vs damaged, zero response decisions, armor and Slash conservation, health and closure across black/red and converted-black-fire production runs; counterfactual status, health, decision, card-move and closure mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -6448,10 +6448,10 @@
         "oracle": "Test-local source constants map 的卢 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_modifier_scope_evidence.py": "93cf5ff71d992183321088221c1765560a54a0a37cbada396864cad069abfb01",
@@ -6545,7 +6545,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -6642,7 +6642,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -6724,7 +6724,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -6815,7 +6815,7 @@
         "oracle": "A test-local SilverLionObservation oracle derived from the cap and delimited loss-recovery clauses checks requested vs finalized damage, health, armor retention/destination, area choice and closure across wine+Guding and Dismantle runs; counterfactual cap, recovery, movement and invariants mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -6892,9 +6892,9 @@
         "oracle": "Independent VineObservation oracles derived from the target invalidation and incoming fire clauses check real normal/fire/thunder Slash, area-trick no-response/no-Nullify, direct fire bonus and status/health/card/closure facts; counterfactual valid/invalid, canceled, fire-bonus, material and invariants mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_reference_armor_evidence.py": "ff2dd09c974e21d1fc85b57f90c7a17b215c36f70b1335c894f7868ee5f17b50",
@@ -6988,9 +6988,9 @@
         "oracle": "Test-local WineMethodOneObservation and WineMethodTwoObservation oracles independently derive method-① turn scope, next-Slash +1 base damage and consumption/expiry, method-② self-only dying rescue, real card commit/use/effect facts and actual-card-name recovery attribution from sn=121/sn=120/sn=118/sn=110; real production scenarios include a Peach-only recovery-rule counterexample and reject mutations of scope, bonus, recycling, source attribution, materials and ledger.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/dying.py": "ee50baa66dd9164a1989134dfabfa56292069e1480a08784b984e8be33a7957d"
+            "src/sgs/rules/domain/recovery.py": "283768bbc25f20420c2d9248e9023adb03029728bb25fdba1effbecc157f7e23",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/dying.py": "1cf7c1ae10a73441e8c2d0fc7dd37c93e5bc59d9441a6d66a9d425c76033c9dc"
           },
           "test_sources": {
             "tests/test_s0_basic_card_evidence.py": "3eead8b20f3cea0697acf7bc3babef0f22e8f7f092e100a2ee2539d036bfc6c0",
@@ -7071,7 +7071,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/delayed.py": "fbd55a5ed9fd992372acd73f1af2545a693b374e914aac3b1677ddc729a83bc6",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_delayed_judge_membership_evidence.py": "44307b3072d27c9a8985c26df12e6082aa465899216507ab941431c9b22d8b9f",
@@ -7156,7 +7156,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -7259,7 +7259,7 @@
         "oracle": "Test-local source oracle derives the A/B/C forced chain/reset transitions from the choice-operation precondition rather than from production, checks real production targets/effects/results with no chain-choice decisions, per-target nullification unchanged-state behavior, recast discard-then-draw without CardUse or committed-use events, and rejects counterfactual target/order/toggle/prompt/nullification/chain/material/ledger mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -7334,7 +7334,7 @@
         "oracle": "A GudingObservation oracle derived from the no-hand 造成伤害时❶ clause checks real normal/fire Slash runs for typed nature, requested/dealt damage, health, hand count, material conservation, no decisions and closure; counterfactual status/damage/nature/health/material/decision/closure mutations are rejected, and separate Duel/chained production negatives check source scope.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
@@ -7417,7 +7417,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
@@ -7494,10 +7494,10 @@
         "oracle": "Test-local source constants map 骅骝 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_modifier_scope_evidence.py": "93cf5ff71d992183321088221c1765560a54a0a37cbada396864cad069abfb01",
@@ -7654,14 +7654,14 @@
         "binding": {
           "production_sources": {
             "generals/cao_cao.py": "b2e106f8cb21dac9f05f756055e24214f4c1146185d7b34a597b2debe40a4a7d",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/damage.py": "0d4ab0f002af5129c9f32934d61cbbac20efb2a0eb180fdbc753220dd1f000eb",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
+            "src/sgs/rules/domain/damage.py": "008e2ae1ceb122953cad68c87906c814e82c3d69f7f9790014900cf93ddfc08c",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_reference_cao_cao_evidence.py": "3038517fb88165744f59ab097f0812530c18c0e2cfe6a03f2703a92064fb93c3"
@@ -7758,10 +7758,10 @@
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/sdk/types.py": "27722e00ffd7977bc5998a6817570c80b3cf4dcc3c741e663bc9f1504e075997",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -7895,12 +7895,12 @@
         "binding": {
           "production_sources": {
             "generals/si_ma_yi.py": "a002553232af194ad3d8c3ea33f3724ae045bf08e70b6bc6c054ed69caef5e8e",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/damage.py": "0d4ab0f002af5129c9f32934d61cbbac20efb2a0eb180fdbc753220dd1f000eb",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
+            "src/sgs/rules/domain/damage.py": "008e2ae1ceb122953cad68c87906c814e82c3d69f7f9790014900cf93ddfc08c",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
             "src/sgs/rules/domain/selection.py": "9d65ee73fdd046d4c24d9e81c05171c6a9f9c5520a2a7e85b0c1fa71e7bdd20a",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526"
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515"
           },
           "test_sources": {
             "tests/test_s0_reference_simayi_evidence.py": "7acba108ecb6f6472376545d96734d770cd77aa84241f5d0cefbad25b5ce8b8c"
@@ -7976,12 +7976,12 @@
         "binding": {
           "production_sources": {
             "generals/si_ma_yi.py": "a002553232af194ad3d8c3ea33f3724ae045bf08e70b6bc6c054ed69caef5e8e",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e"
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e"
           },
           "test_sources": {
             "tests/test_s0_judgment_modification_evidence.py": "4d3508079bce05bfa33b1500e209be2421a6d1c87890f60bf81bda846b88b523",
@@ -8117,11 +8117,11 @@
         "binding": {
           "production_sources": {
             "generals/xia_hou_dun.py": "ae2b6bb58b76cba76160bdbaa12ce7cff5bc2336caae88766aea1fd3c979daf4",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/context.py": "2b63ad2054f239c21fb32adaee9acd4552af041d7ae436de83b012a81dbd3d12",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
+            "src/sgs/rules/domain/context.py": "ccbac69aa581c3dc86c8fa6f5a3c48dfca4032e1338b3473e0adc56c11cd99e1",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526"
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515"
           },
           "test_sources": {
             "tests/test_s0_reference_ganglie_evidence.py": "e140b913317bf0f015a556bfa730caf63ed992a4c491d960bde1280e77be79ff",
@@ -8254,7 +8254,7 @@
         "binding": {
           "production_sources": {
             "generals/zhang_liao.py": "c015f5ff94b8d64b95162a2a49c1fbb49e4b4f2ba678c91ffad03a67ce23ff31",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
@@ -8405,11 +8405,11 @@
         "binding": {
           "production_sources": {
             "generals/xu_chu.py": "ab0111128aaa0a758a6d58fe3a71a5c4b32323014b80bc6dd28800a19b6e854f",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_reference_xuchu_evidence.py": "5fc64d9f0601d0555e4aaf5bd9ba44870d7c1eeff4da8fbbecede99e361777d3"
@@ -8556,7 +8556,7 @@
         "binding": {
           "production_sources": {
             "generals/guo_jia.py": "291768f851a6d4e5cc4736d02e3bad8d1a5f3c3ed49c9f14b67a3ce8bf2b574f",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358"
           },
@@ -8649,9 +8649,9 @@
         "binding": {
           "production_sources": {
             "generals/guo_jia.py": "291768f851a6d4e5cc4736d02e3bad8d1a5f3c3ed49c9f14b67a3ce8bf2b574f",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/session.py": "bb324b1653ea823e725b9a209ec3778cf27569076eec5f8e1012ddb33d3da754",
             "src/sgs/rules/standard_military/observation.py": "0650a77c386ec116c7a52b3d73658071b53dcd3ed9b01b2385d5c76d311d1883"
@@ -8794,8 +8794,8 @@
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -8870,7 +8870,7 @@
         "binding": {
           "production_sources": {
             "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
             "src/sgs/rules/domain/skill.py": "a874f40c6b551b1fce6791594560af4dcdf94bfd94feab82b2e03799ae997cf6"
@@ -9029,11 +9029,11 @@
         "binding": {
           "production_sources": {
             "generals/liu_bei.py": "375cb2280c75d43a8841385e490a298420adcf8b0ba7ea99e3b59cdb7600c394",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/context.py": "2b63ad2054f239c21fb32adaee9acd4552af041d7ae436de83b012a81dbd3d12",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
+            "src/sgs/rules/domain/context.py": "ccbac69aa581c3dc86c8fa6f5a3c48dfca4032e1338b3473e0adc56c11cd99e1",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
-            "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
+            "src/sgs/rules/domain/recovery.py": "283768bbc25f20420c2d9248e9023adb03029728bb25fdba1effbecc157f7e23",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
           "test_sources": {
@@ -9144,11 +9144,11 @@
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
             "src/sgs/rules/domain/skill.py": "a874f40c6b551b1fce6791594560af4dcdf94bfd94feab82b2e03799ae997cf6",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -9418,7 +9418,7 @@
           "production_sources": {
             "generals/zhang_fei.py": "2c8cdf457a007bde103c7a03897cdae283192501b7a157791a282796b5a04dd6",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -9576,9 +9576,9 @@
         "binding": {
           "production_sources": {
             "generals/zhuge_liang.py": "10947cc1c6617a647cee34d54dd3bc2ed888e3e3d254a2ee1fd54c7ce5da6dab",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/session.py": "bb324b1653ea823e725b9a209ec3778cf27569076eec5f8e1012ddb33d3da754",
             "src/sgs/rules/standard_military/observation.py": "0650a77c386ec116c7a52b3d73658071b53dcd3ed9b01b2385d5c76d311d1883"
@@ -9797,7 +9797,7 @@
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -9924,7 +9924,7 @@
           "production_sources": {
             "generals/ma_chao.py": "55d324868bb738f6901263aa671f73abfc61c22f9c5d0eb0601a00d2f6f56320",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -9998,8 +9998,8 @@
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -10144,10 +10144,10 @@
         "binding": {
           "production_sources": {
             "generals/huang_yue_ying.py": "c0d199f54faa5b55fb0a10d56a10c00e89dc035fa453c446c32ec6de847d0657",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -10222,7 +10222,7 @@
             "src/sgs/rules/domain/rulequery.py": "7f3824bfc92da2b4006edcb89a9fed19748ab4f0e83513ade8dd79c524e28fb1",
             "src/sgs/rules/standard_military/delayed.py": "fbd55a5ed9fd992372acd73f1af2545a693b374e914aac3b1677ddc729a83bc6",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_s0_reference_huang_yueying_evidence.py": "e2e0290d8e6232cee716336dac28e579dedee6285e985059bd26b0343cc9004c"
@@ -10353,7 +10353,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
@@ -10424,11 +10424,11 @@
         "binding": {
           "production_sources": {
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
-            "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
+            "src/sgs/rules/domain/recovery.py": "283768bbc25f20420c2d9248e9023adb03029728bb25fdba1effbecc157f7e23",
             "src/sgs/rules/domain/rulequery.py": "7f3824bfc92da2b4006edcb89a9fed19748ab4f0e83513ade8dd79c524e28fb1",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/dying.py": "ee50baa66dd9164a1989134dfabfa56292069e1480a08784b984e8be33a7957d",
+            "src/sgs/rules/standard_military/dying.py": "1cf7c1ae10a73441e8c2d0fc7dd37c93e5bc59d9441a6d66a9d425c76033c9dc",
             "src/sgs/rules/standard_military/identity.py": "39de9c3a460e442b97d4d5c78a6c71a3f991f3350b5bc14f91ea2fcdc6bf5627"
           },
           "test_sources": {
@@ -10574,7 +10574,7 @@
             "generals/gan_ning.py": "55d1a73ff6b10216d4e86956baa6b8d3fcdfb30a5db2958239f08adb783fb053",
             "src/sgs/rules/domain/cardplay.py": "eeaf47daa6931d927c1d261d0a7e0941801af687437a45d5023f6847216200d3",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -10731,7 +10731,7 @@
           "production_sources": {
             "generals/lv_meng.py": "f5d228effbbe9524a48b54ffe0287b555f39e49c6ac2876e37c12c8b4b6b9d37",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
@@ -10866,7 +10866,7 @@
         "binding": {
           "production_sources": {
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
@@ -11002,7 +11002,7 @@
         "binding": {
           "production_sources": {
             "generals/zhou_yu.py": "de428b0df522ae0f522a7229ae69ec67e9798c3483dba09817d18c32430729f4",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
@@ -11088,8 +11088,8 @@
         "binding": {
           "production_sources": {
             "generals/zhou_yu.py": "de428b0df522ae0f522a7229ae69ec67e9798c3483dba09817d18c32430729f4",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
@@ -11337,11 +11337,11 @@
         "binding": {
           "production_sources": {
             "generals/da_qiao.py": "307a3945ec88043305bc150d8e0437e1db5933787967ede9cdd625e2c95815eb",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -11566,7 +11566,7 @@
         "binding": {
           "production_sources": {
             "generals/lu_xun.py": "797c0c5d8089de28213bb046d883394314c85dceb7abf276506129944bd9f462",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
@@ -11702,7 +11702,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
@@ -11784,8 +11784,8 @@
         "binding": {
           "production_sources": {
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5",
@@ -11920,7 +11920,7 @@
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/dying.py": "ee50baa66dd9164a1989134dfabfa56292069e1480a08784b984e8be33a7957d",
+            "src/sgs/rules/standard_military/dying.py": "1cf7c1ae10a73441e8c2d0fc7dd37c93e5bc59d9441a6d66a9d425c76033c9dc",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -11992,7 +11992,7 @@
         "binding": {
           "production_sources": {
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/standard_military/actions.py": "ca0bf12c5893a47ddbe489f195a7f8bcd64b006cb33f49d15284c4e8b0a312c5"
           },
@@ -12187,12 +12187,12 @@
           "production_sources": {
             "generals/lv_bu.py": "480172fdac704d54a14b368845e8f8c49f3ce2b3342a9102bcec92ce341548d0",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/domain/rulequery.py": "7f3824bfc92da2b4006edcb89a9fed19748ab4f0e83513ade8dd79c524e28fb1",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -12362,13 +12362,13 @@
           "production_sources": {
             "generals/diao_chan.py": "9c4a96a21790cc1b67a599e43223eb6c316eb5994a44e68d4e48e39a8a1c1160",
             "src/sgs/rules/domain/player.py": "fa4cce8f3a3814a2e6ca2044f6be240dd378e40c06ec48a1a2afddb79a70642d",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/domain/rulequery.py": "7f3824bfc92da2b4006edcb89a9fed19748ab4f0e83513ade8dd79c524e28fb1",
             "src/sgs/rules/domain/skill.py": "a874f40c6b551b1fce6791594560af4dcdf94bfd94feab82b2e03799ae997cf6",
             "src/sgs/rules/domain/targetquery.py": "b9b3cc5ab683fdf498d8bbc7303d3a06a8a5a943c1566ab9d95632b6714eccf1",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -12439,7 +12439,7 @@
         "binding": {
           "production_sources": {
             "generals/diao_chan.py": "9c4a96a21790cc1b67a599e43223eb6c316eb5994a44e68d4e48e39a8a1c1160",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/sdk/general.py": "f10f0173464215868e09d9576cbdb6966502537f2e8c8711aebb6a6a3819edb7",
             "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e"
           },
@@ -12988,9 +12988,9 @@
             "generals/zhang_liao.py": "c015f5ff94b8d64b95162a2a49c1fbb49e4b4f2ba678c91ffad03a67ce23ff31",
             "generals/zhou_yu.py": "de428b0df522ae0f522a7229ae69ec67e9798c3483dba09817d18c32430729f4",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
           },
@@ -13125,7 +13125,7 @@
         "oracle": "Two independent test-local observation models: (1) a JudgeMembershipOracle derives the fixed phase-entry set, reverse placement order, skipped removed members and deferred newly inserted cards without calling production helpers; (2) a JudgmentWindowOracle derives the expected final card, original/intermediate discard identities, before/result event ordering, claim destination and terminal/death boundaries from source rules and explicit physical test cards. Both drive real production phase/judgment/armor/delayed-trick paths and reject counterfactual mutations of membership, ordering, final face, replacement lineage, ownership, window timing, material zones and closure.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/standard_military/delayed.py": "fbd55a5ed9fd992372acd73f1af2545a693b374e914aac3b1677ddc729a83bc6",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
@@ -13250,15 +13250,15 @@
         "oracle": "Test-local source formula for rated draw count (SET 0 override, additive sum with floor 0) checked through the real query and draw phase, plus independent conservation/order/shuffle/GameDraw event oracles for refill and repeated-supply boundaries; counterfactual mutations reject generic-priority leakage, negative counts, missing refills, combined shuffles, partial moves and invented winners.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/outcome.py": "1c0f946831d328dbaa58e71af0712bf4f0e1a99e1715faa882b09a259d49157b",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
             "src/sgs/rules/standard_military/identity.py": "39de9c3a460e442b97d4d5c78a6c71a3f991f3350b5bc14f91ea2fcdc6bf5627",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/simulation/production.py": "e4e72e8d9456cfe5a9111286ce371559a70519f491c240606438d0b319309d1f",
             "src/sgs/simulation/trace_report.py": "a62f6f046058b7e0608fab6fc50e3913f48ecf9b77635637d6ea3f086f7827f8"
           },
@@ -13440,10 +13440,10 @@
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
             "src/sgs/rules/domain/resolution.py": "2d63eaedc719b89f3392827ae909a288ffd9d937579e4987fa0c46cfd845fc23",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
             "src/sgs/rules/standard_military/delayed.py": "fbd55a5ed9fd992372acd73f1af2545a693b374e914aac3b1677ddc729a83bc6",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -13563,10 +13563,10 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/domain/damage.py": "0d4ab0f002af5129c9f32934d61cbbac20efb2a0eb180fdbc753220dd1f000eb",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/damage.py": "008e2ae1ceb122953cad68c87906c814e82c3d69f7f9790014900cf93ddfc08c",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/standard_military/identity.py": "39de9c3a460e442b97d4d5c78a6c71a3f991f3350b5bc14f91ea2fcdc6bf5627",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8"
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c"
           },
           "test_sources": {
             "tests/test_rule_multi_target_death.py": "0ba36d10ad0e0a4953f5aedd1046a5fc314531211ac65074b444ef1481ce0076",
@@ -13674,7 +13674,7 @@
         "oracle": "An independent same-timing oracle derives the expected actor-cycle blocks, non-increasing per-character priority order, tied-player choices and one-run-per-declaration rule from sn=112 and the GLTJK 3.0 cross-check; it consumes only production decision/invocation trace facts and never calls RuleBook or runtime ordering helpers. The same oracle rejects mutations that lower a priority before a higher one, ignore a recorded tie selection, cross characters, or repeat a declaration; production tests drive real RuleBook.collect_with_runtime/_run_dispatch with two-actor, optional-decline, locked-tag and newly-granted cases.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
@@ -13798,9 +13798,9 @@
         "oracle": "tests/test_s0_dynamic_membership_lifecycle_evidence.py derives same-timing grant/revoke membership, one-time turn-limit re-entry, static-versus-independent lifetime values, mark/effect provenance and dead-owner ordinary exclusion from sn=112 and sn=118 O without calling RuleBook.collect or RuleEffectLedger; it drives real dispatch/grant/revoke/damage/death/effect-signal paths and rejects counterfactual mutations. Existing independent oracle modules cover exact mark cleanup, acquired-skill membership, death-window scope and source-loss survival.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
             "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37"
           },
           "test_sources": {
@@ -13945,12 +13945,12 @@
         "oracle": "tests/test_s0_damage_window_evidence.py derives expected window order, slot numbers, stage amounts, HP-boundary observations and decision timing from sn=118 H/J, sn=120 footnote 31 and sn=123 without calling production damage helpers, then drives real producer Slash/damage paths and rejects counterfactual swaps, amount edits, early HP loss and shifted decisions; tests/test_s0_damage_finalization_evidence.py, tests/test_s0_reference_weapon_evidence.py and tests/test_s0_chain_evidence.py provide independent armor-finalization, weapon-stage and chain-floor oracles. tests/test_rule_damage_dead_participants.py separates the historical user from current source and checks three distinct death insertion points, actual reward cards and the final identity status.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "2b63ad2054f239c21fb32adaee9acd4552af041d7ae436de83b012a81dbd3d12",
-            "src/sgs/rules/domain/damage.py": "0d4ab0f002af5129c9f32934d61cbbac20efb2a0eb180fdbc753220dd1f000eb",
+            "src/sgs/rules/domain/context.py": "ccbac69aa581c3dc86c8fa6f5a3c48dfca4032e1338b3473e0adc56c11cd99e1",
+            "src/sgs/rules/domain/damage.py": "008e2ae1ceb122953cad68c87906c814e82c3d69f7f9790014900cf93ddfc08c",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
-            "src/sgs/rules/standard_military/dying.py": "ee50baa66dd9164a1989134dfabfa56292069e1480a08784b984e8be33a7957d",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
+            "src/sgs/rules/standard_military/dying.py": "1cf7c1ae10a73441e8c2d0fc7dd37c93e5bc59d9441a6d66a9d425c76033c9dc",
             "src/sgs/rules/standard_military/identity.py": "39de9c3a460e442b97d4d5c78a6c71a3f991f3350b5bc14f91ea2fcdc6bf5627",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
@@ -14109,12 +14109,12 @@
         "oracle": "tests/test_s0_dying_flow_evidence.py derives expected entry/after-entry/response-window/settled sequences and nested-caller ordering from sn=118 N/J/L/O without calling production dying helpers, then drives real damage/recovery/card-request paths and rejects counterfactual mutations; tests/test_s0_dying_window_evidence.py independently derives responder order and card-material rules from sn=118/sn=121",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
-            "src/sgs/rules/domain/damage.py": "0d4ab0f002af5129c9f32934d61cbbac20efb2a0eb180fdbc753220dd1f000eb",
+            "src/sgs/rules/domain/damage.py": "008e2ae1ceb122953cad68c87906c814e82c3d69f7f9790014900cf93ddfc08c",
             "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
-            "src/sgs/rules/standard_military/dying.py": "ee50baa66dd9164a1989134dfabfa56292069e1480a08784b984e8be33a7957d",
+            "src/sgs/rules/standard_military/dying.py": "1cf7c1ae10a73441e8c2d0fc7dd37c93e5bc59d9441a6d66a9d425c76033c9dc",
             "src/sgs/rules/standard_military/observation.py": "0650a77c386ec116c7a52b3d73658071b53dcd3ed9b01b2385d5c76d311d1883"
           },
           "test_sources": {
@@ -14283,9 +14283,9 @@
         "oracle": "tests/test_s0_death_window_evidence.py::_death_window_violations derives stage order, dead-owner event scope, nested-event noninheritance, cleanup/reward ordering and invocation statuses without calling production helpers; the terminal tests derive suppression directly from sn=118 O plus sn=112 insertion",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
             "src/sgs/rules/domain/dying.py": "e9702c13cd8ffa92f359e197a1029f976363cd753f049b2a7c3645926b9d9f98",
-            "src/sgs/rules/domain/interpreter.py": "be923a0413504e1ae816bb4e7ffc138efc4df40cf4a174db7d0ec6d9251b689e",
+            "src/sgs/rules/domain/interpreter.py": "e070d839390a31299ecd4faf3d7f8d84ed7b4aa2b42077dff1cb059f759321c3",
             "src/sgs/rules/domain/patterns.py": "1b14a17376ba985a2e65123787e0cc55025def4a90dd0e1a086dfa1249408358",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/identity.py": "39de9c3a460e442b97d4d5c78a6c71a3f991f3350b5bc14f91ea2fcdc6bf5627",
@@ -14412,12 +14412,12 @@
         "oracle": "tests/test_s0_nullification_invalidity_evidence.py independently derives target-list order, per-entry effects, Nullify prompt order, cancellation isolation, effect links, health, materials and discard from sn=112/114/117/120/122/126 without calling production settlement helpers, and rejects counterfactual mutations of each fact; tests/test_s0_ordinary_nullify_evidence.py, tests/test_s0_nullification_chain_evidence.py and tests/test_s0_area_response_tricks_evidence.py provide independent chain parity, armor-order and material oracles.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/actions.py": "b3939ea04d3f88cb61f8d9167c6b628e3d512446a6afce1e66be30505a828af9",
             "src/sgs/rules/domain/cardrequest.py": "4079ff4294b5ede1d8606f63e2dd402b4263f1a71f07125a52196b9ba8dc3aff",
             "src/sgs/rules/domain/carduse.py": "06ba361bfa991bc21bf51b98cee0ef473e3195b122be22cb7ba84a9ca3bdd473",
-            "src/sgs/rules/standard_military/basic.py": "f535667ee260000a0725f8002d6b2240821cb04286d4e35e91554f6d40ab0526",
-            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
-            "src/sgs/rules/standard_military/tricks.py": "43a66c1429c291c0c61947b64904ca9eac37e0bb9ccb7c65dad2fe9a532db6e8",
+            "src/sgs/rules/standard_military/basic.py": "2ec4371b8b92328305c3c8e2ce4e965cfa6fe31927cada3c6245964058c1a515",
+            "src/sgs/rules/standard_military/capabilities.py": "6ca45a3e31229a0f27fb2fbec18097ada0f70b1b896a402c1f0116f6bcc0de1e",
+            "src/sgs/rules/standard_military/tricks.py": "845afea577c719473840c22fa6639681a516fbeadc4d229351afae9f68bcf61c",
             "src/sgs/rules/standard_military/usage.py": "c94b1def86f4f6b2672f434497f1e8256c10cd6876140c1a87dc3c164af83ee7"
           },
           "test_sources": {
@@ -14520,8 +14520,8 @@
         "oracle": "Independent test-local derivation from seats, current-turn anchor, trigger-time chain membership, observed damage-window order, damage values and causal fields (source/nature/card/skill/source_effect). It never calls production chain helpers. It covers eligibility changes in the before-window, lethal primary deduction, captured and late-added participants, pre-deduction marks, nonrecursive actual-reduction propagation, preserved channel and absent source after nonterminal source death, fixed captured-target resolution after a later mark loss, and normal/prevented non-propagation; counterfactual observations reject each inverted ordering, stale mark, overkill value, lost causal identity, aborted follow-up, early propagation and spurious trigger.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "2b63ad2054f239c21fb32adaee9acd4552af041d7ae436de83b012a81dbd3d12",
-            "src/sgs/rules/domain/damage.py": "0d4ab0f002af5129c9f32934d61cbbac20efb2a0eb180fdbc753220dd1f000eb",
+            "src/sgs/rules/domain/context.py": "ccbac69aa581c3dc86c8fa6f5a3c48dfca4032e1338b3473e0adc56c11cd99e1",
+            "src/sgs/rules/domain/damage.py": "008e2ae1ceb122953cad68c87906c814e82c3d69f7f9790014900cf93ddfc08c",
             "src/sgs/rules/standard_military/play.py": "eb0de5702a917a4ac5591efa9fbd2a6e0067dbceab76a33bd087605f4658c54a"
           },
           "test_sources": {
@@ -14677,7 +14677,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/domain/rulequery.py": "7f3824bfc92da2b4006edcb89a9fed19748ab4f0e83513ade8dd79c524e28fb1",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/sdk/types.py": "27722e00ffd7977bc5998a6817570c80b3cf4dcc3c741e663bc9f1504e075997",
@@ -14812,7 +14812,7 @@
         "oracle": "tests/test_s0_official_modifier_keys_evidence.py derives every expected value from the literal sn=110 numeric definitions plus sn=112/sn=121/sn=123 base and denial clauses without calling the production resolver, then drives real RuleContext/RuleQuery/RuleEffectLedger queries across static skills, equipment geometry, temporary effects, expiry and counterfactual mutations; dedicated unit tests retain base/self/equipment edge checks.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/domain/rulequery.py": "7f3824bfc92da2b4006edcb89a9fed19748ab4f0e83513ade8dd79c524e28fb1",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/sdk/types.py": "27722e00ffd7977bc5998a6817570c80b3cf4dcc3c741e663bc9f1504e075997",
@@ -14932,9 +14932,9 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
             "src/sgs/rules/domain/general_cards.py": "7e9b363677d1940166a543b65b2427cd09b75de01e69f9df4430660b8614d0c1",
-            "src/sgs/rules/domain/ruleeffects.py": "fc8f363fdb6bfc0ffd71e0020d6826527ed0a7fe684c4537d3bdbf732740d8fd",
+            "src/sgs/rules/domain/ruleeffects.py": "17217146e9c654d6bf482cc5e811e45771a83bb8e18edc924379f0c78d8e5f18",
             "src/sgs/rules/sdk/registry.py": "f592b3ec76392814372b07adc994dc86be13643e15e2264ce60a269063cd2d37",
             "src/sgs/rules/standard_military/observation.py": "0650a77c386ec116c7a52b3d73658071b53dcd3ed9b01b2385d5c76d311d1883"
           },
@@ -15055,7 +15055,7 @@
         "oracle": "A test-local lifecycle model compares actual turn/phase trigger executions, ordered seats and charge/expiry boundaries across same-timing dispatch, phase changes, a new same-turn owner and a new turn; counterfactual mutations reject phase-triggered turn reset, repeated turn use, non-expiring phase use, uncharged phase release, incoming-actor-only reset, wrong seat order and duplicate new-turn executions. Separate production tests cover decline/failure charge semantics, repeated active phases and dead/revoked owner exclusion.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "dcb5268299839b0be6d30b678abeee7c8df060da0404f9a392738ddfcf77823c",
+            "src/sgs/engine/runtime.py": "b47c56f6ff6af1f57954c486721dac1c0dcfc211b85b551d55e9ae3585e44370",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
             "src/sgs/rules/sdk/types.py": "27722e00ffd7977bc5998a6817570c80b3cf4dcc3c741e663bc9f1504e075997",
             "src/sgs/rules/standard_military/loop.py": "18f1c4b60d95fa91ba86e2a09fa5820c9a6de5149d07ae63f3c579ca9f4e368e"

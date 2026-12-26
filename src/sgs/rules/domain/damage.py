@@ -20,6 +20,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.ids import CardEffectId, CardId, PlayerId, SkillId
+from sgs.engine.effects import HealthOrigin
 from sgs.engine.events import GameEvent
 from sgs.engine.state import GameState, ZoneKind
 
@@ -679,7 +680,12 @@ async def deal_damage(
             min(actual, max(0, health_before_deduction)) if engine.player(target).alive else 0
         )
         if health_reduced > 0:
-            await engine.change_health_effect(target, -health_reduced, reason="受到伤害")
+            await engine.change_health_effect(
+                target,
+                -health_reduced,
+                reason="受到伤害",
+                source=HealthOrigin(source_skill, card_effect=source_effect),
+            )
         applied["hp_reduced"] = health_reduced
         applied["hp_after_application"] = engine.player(target).health
         event.payload["health_after"] = applied["hp_after_application"]
@@ -820,5 +826,8 @@ async def _apply_after_damage_recoveries(ctx: RuleContext, damage: Damage) -> No
             damage.target,
             amount,
             reason=modifier.reason or "受到伤害后回复体力",
-            source_skill=_skill_from_rule_effect_source(str(effect.source)),
+            actor=effect.source_owner,
+            origin=HealthOrigin(
+                _skill_from_rule_effect_source(str(effect.source)), rule_effect=effect.id
+            ),
         )

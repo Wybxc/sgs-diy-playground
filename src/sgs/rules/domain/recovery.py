@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.engine.effects import UNATTRIBUTED_HEALTH, HealthOrigin
 from sgs.engine.state import ZoneKind, ZoneRef
 
 from .context_profiles import settlement_is_closed
@@ -56,7 +57,7 @@ async def recover_health(
     amount: int,
     *,
     reason: str,
-    source_skill: SkillId | None = None,
+    origin: HealthOrigin = UNATTRIBUTED_HEALTH,
     actor: PlayerId | None = None,
     card_name: str | None = None,
     purpose: ResponsePurpose | None = None,
@@ -97,16 +98,16 @@ async def recover_health(
         if recovered <= 0:
             msg = "recovery validation produced no recoverable health"
             raise RuleViolation(msg)
-        await engine.change_health_effect(target, recovered, reason=reason)
-        after = engine.state.players[target].health
+        after = await engine.change_health_effect(target, recovered, reason=reason, source=origin)
         outcome = RecoveryOutcome(target, amount, before, after, recovered)
         await engine.dispatch(
             "healed",
             actor=target if actor is None else actor,
             targets=(target,),
-            source_skill=source_skill,
+            source_skill=origin.skill,
             summary=f"{engine.state.players[target].name} 回复体力",
             payload={
+                **origin.payload(),
                 "target": int(target),
                 "before": before,
                 "after": after,
@@ -169,7 +170,6 @@ async def use_mend(
                 target,
                 1,
                 reason="【桃】回复体力",
-                source_skill=ctx._bound_source_skill(),
                 actor=user,
                 card_name="桃",
             )

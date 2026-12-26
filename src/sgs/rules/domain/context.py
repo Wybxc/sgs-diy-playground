@@ -25,7 +25,7 @@ from .cards import describe
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
-    from sgs.engine.effects import InsertExtraTurnEffect, SetCounterEffect
+    from sgs.engine.effects import HealthOrigin, InsertExtraTurnEffect, SetCounterEffect
     from sgs.engine.runtime import GameRuntime
 
     from .actions import ActionOption, BoundAction
@@ -1036,6 +1036,7 @@ class RuleContext(_DomainQueryView):
         source_skill: SkillId | None = None,
         card_name: str | None = None,
         purpose: ResponsePurpose | None = None,
+        origin: HealthOrigin | None = None,
     ) -> BoundAction[RecoveryOutcome]:
         """Return a lazy bounded recovery action; legality is rechecked on execution."""
 
@@ -1043,6 +1044,7 @@ class RuleContext(_DomainQueryView):
         from .actions import RecoverHealth
 
         return RecoverHealth(
+            origin=origin,
             target=target,
             amount=amount,
             reason=reason,

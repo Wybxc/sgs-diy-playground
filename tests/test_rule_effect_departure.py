@@ -255,6 +255,11 @@ def test_one_shot_batch_belongs_to_the_same_damage_when_healing_causes_nested_da
         if isinstance(item, EventRecord) and item.timing == "healed"
     ]
     assert [(h.source_skill, h.payload["recovered"]) for h in heals] == [(SOURCE, 1), (SOURCE, 1)]
+    assert [h.actor for h in heals] == [A, C]
+    assert [h.payload["source_rule_effect"] for h in heals] == [
+        first.rule_effect_id,
+        second.rule_effect_id,
+    ]
     assert spent_second.seq < heals[0].seq
     assert runtime.state.invariant_violations() == []
 
