@@ -17,14 +17,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from sgs.contracts.trace import StateRecord, apply_operations
+from sgs.contracts.action import CommitCardActionView, parse_action_view
+from sgs.contracts.trace import DecisionRecord, StateRecord, apply_operations
 from sgs.trace.serde import document_from_json
 
 ARMS = ("before", "after")
 RULE_KEYS = frozenset({"engine_digest", "standard_rules_digest"})
 
 
-def _headers(before: dict[str, Any], after: dict[str, Any]) -> None:
+def _headers(
+    before: dict[str, Any], after: dict[str, Any], *, judge_transition: bool = False
+) -> None:
     for batch in (before, after):
         if (
             batch["mode"] != "development-not-admitted"
@@ -58,11 +61,88 @@ def _headers(before: dict[str, Any], after: dict[str, Any]) -> None:
             raise ValueError(f"uncontrolled {field} change")
     a, b = before["provenance"], after["provenance"]
     changed = {k for k in set(a) | set(b) if a.get(k) != b.get(k)}
+    if judge_transition:
+        # This one migration introduced the empty judge-placement map at
+        # initial deal. It is never accepted by the ordinary paired protocol.
+        if a["schemas"] != {"trace": 15, "observation": "sgs.observation/4"} or b["schemas"] != {
+            "trace": 16,
+            "observation": "sgs.observation/4",
+        }:
+            raise ValueError("expected trace 15 -> 16 with observation 4")
+        changed.remove("schemas")
     if a.keys() != b.keys() or not a.keys() >= RULE_KEYS or not changed or changed - RULE_KEYS:
         raise ValueError("expected a change only in engine or rules provenance")
 
 
-def _checked(raw: bytes, batch: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
+def _response(record: DecisionRecord, state: dict[str, Any]) -> dict[str, Any]:
+    """Index one observed optional Nullify choice. No inference from prompt text."""
+    view, selected = record.view, record.selected
+    if (
+        not record.accepted
+        or selected is None
+        or view.kind != "optional"
+        or len(view.children) != 1
+        or view.children[0].kind != "options"
+        or not view.children[0].options
+    ):
+        raise ValueError(f"unresolved response at {record.seq}")
+    actions: dict[str, CommitCardActionView] = {}
+    facts = set()
+    for option in view.children[0].options:
+        action = parse_action_view(option.action) if option.action is not None else None
+        if (
+            not isinstance(action, CommitCardActionView)
+            or action.purpose != "nullify"
+            or action.response_to is None
+            or action.player != record.player
+            or option.handle in actions
+        ):
+            raise ValueError(f"invalid response facts at {record.seq}")
+        facts.add((action.response_to, action.source_player, action.beneficiary))
+        actions[option.handle] = action
+    if len(facts) != 1:
+        raise ValueError(f"mixed response contexts at {record.seq}")
+    response_to, source_player, beneficiary = facts.pop()
+    chosen = None
+    if selected.kind == "some" and len(selected.items) == 1:
+        [choice] = selected.items
+        if choice.kind != "option" or choice.items or choice.handle not in actions:
+            raise ValueError(f"invalid response handle at {record.seq}")
+        chosen = actions[choice.handle]
+    elif selected.kind != "none" or selected.items:
+        raise ValueError(f"unknown response selection at {record.seq}")
+    if selected.handle is not None:
+        raise ValueError(f"unexpected optional handle at {record.seq}")
+    return {
+        "seq": record.seq,
+        "decision_id": record.decision_id,
+        "turn": state["turn"],
+        "phase": state["current_phase"],
+        "player": record.player,
+        "response_to": response_to,
+        "source_player": source_player,
+        "beneficiary": beneficiary,
+        "option_count": len(actions),
+        "selected_materials": None if chosen is None else [m.id for m in chosen.materials],
+        **(
+            {
+                "selected_zones": [m.zone for m in chosen.materials],
+                "selected_skill": chosen.source_skill,
+                "selected_instance": chosen.source_instance,
+            }
+            if chosen is not None
+            else {}
+        ),
+    }
+
+
+def _checked(
+    raw: bytes,
+    batch: dict[str, Any],
+    run: dict[str, Any],
+    *,
+    responses: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     doc = document_from_json(raw.decode("utf-8"))
     if (
         doc.scenario.get("mode") != batch["mode"]
@@ -83,27 +163,45 @@ def _checked(raw: bytes, batch: dict[str, Any], run: dict[str, Any]) -> dict[str
         or len(doc.decisions) != run["decisions"]
     ):
         raise ValueError(f"unmatched summary entry for {run['seed']}")
+    if responses is not None:
+        token = "@" + batch["strategy"]["fingerprint"][:16] + "+"
+        if not doc.policies or any(token not in policy for policy in doc.policies.values()):
+            raise ValueError(f"strategy identity missing from response witness {doc.seed}")
     state = deepcopy(doc.initial_state)
     for seq, record in enumerate(doc.records, 1):
         if record.seq != seq:
             raise ValueError(f"trace sequence gap for {doc.seed} at {seq}")
         if isinstance(record, StateRecord):
             apply_operations(state, record.operations)
+        if (
+            responses is not None
+            and isinstance(record, DecisionRecord)
+            and record.context == "standard_military.tricks/nullify"
+        ):
+            responses.append(_response(record, state))
     if state != doc.final_state:
         raise ValueError(f"incomplete state history for {doc.seed}")
     # Compare original serialized facts, including fields a decoder may ignore.
     return json.loads(raw)
 
 
-def _difference(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
-    for field in (
-        "game_id",
-        "schema_version",
-        "seed",
-        "rules_version",
-        "initial_state",
-        "policies",
-    ):
+def _difference(
+    a: dict[str, Any], b: dict[str, Any], *, judge_transition: bool = False
+) -> dict[str, Any]:
+    fields = ["game_id", "seed", "rules_version", "policies"]
+    if judge_transition:
+        start = a["initial_state"]
+        if (
+            (a["schema_version"], b["schema_version"]) != (15, 16)
+            or "judge_placements" in start
+            or any(ids for zone, ids in start["zones"].items() if zone.startswith("judge:"))
+            or start["zones"]["processing:"]
+            or b["initial_state"] != {**start, "judge_placements": {}}
+        ):
+            raise ValueError("expected the sole addition of empty judge_placements at deal")
+    else:
+        fields.extend(("schema_version", "initial_state"))
+    for field in fields:
         if a[field] != b[field]:
             raise ValueError(f"uncontrolled trace {field} change")
     scenarios = [{k: v for k, v in d["scenario"].items() if k != "provenance"} for d in (a, b)]
@@ -174,7 +272,12 @@ def check_source_only(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
 
 
 def archive(
-    before: Path, after: Path, output: Path, *, source_witnesses: frozenset[int] | None = None
+    before: Path,
+    after: Path,
+    output: Path,
+    *,
+    source_witnesses: frozenset[int] | None = None,
+    judge_witnesses: frozenset[int] | None = None,
 ) -> dict[str, Any]:
     """Validate the full set before publishing the archive in a new directory."""
 
@@ -183,11 +286,13 @@ def archive(
     inputs = (before.resolve(), after.resolve())
     summaries = [path.read_bytes() for path in inputs]
     a, b = (json.loads(raw) for raw in summaries)
-    _headers(a, b)
-    if source_witnesses is not None and (
-        not source_witnesses or not source_witnesses <= set(a["config"]["seeds"])
-    ):
-        raise ValueError("select at least one source witness from the paired seeds")
+    if source_witnesses is not None and judge_witnesses is not None:
+        raise ValueError("choose one witness protocol")
+    transition = judge_witnesses is not None
+    witnesses = judge_witnesses if transition else source_witnesses
+    _headers(a, b, judge_transition=transition)
+    if witnesses is not None and (not witnesses or not witnesses <= set(a["config"]["seeds"])):
+        raise ValueError("select at least one witness from the paired seeds")
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         root = Path(temp) / "data"
@@ -205,8 +310,10 @@ def archive(
                 if relative.is_absolute() or not path.is_relative_to(file.parent):
                     raise ValueError("use a relative trace directory beside each summary")
                 raw.append(path.read_bytes())
-            left, right = _checked(raw[0], a, x), _checked(raw[1], b, y)
-            diff = _difference(left, right)
+            windows: dict[str, list[dict[str, Any]]] = {arm: [] for arm in ARMS}
+            left = _checked(raw[0], a, x, responses=windows["before"] if transition else None)
+            right = _checked(raw[1], b, y, responses=windows["after"] if transition else None)
+            diff = _difference(left, right, judge_transition=transition)
             changed = diff["first_different_seq"] is not None or not (
                 diff["same_outcome"] and diff["same_final_state"]
             )
@@ -214,7 +321,16 @@ def archive(
             retain = changed
             if source_witnesses is not None:
                 pair["source_only"] = check_source_only(left, right)
-                retain = x["seed"] in source_witnesses
+            if transition:
+                pair["nullify_decisions"] = windows
+                diff_outcomes = [doc["outcome"].get("victory") for doc in (left, right)]
+                pair["same_victory"] = (
+                    diff_outcomes[0] == diff_outcomes[1] if all(diff_outcomes) else None
+                )
+                # The two final state schemas are different by construction.
+                pair["same_raw_final_state"] = pair.pop("same_final_state")
+            if witnesses is not None:
+                retain = x["seed"] in witnesses
             for arm, data, entry in zip(ARMS, raw, (x, y), strict=True):
                 path = None
                 if retain:
@@ -234,7 +350,10 @@ def archive(
         }
         if source_witnesses is not None:
             result["schema"] = "sgs.development-source-regression/1"
-            result["retained_seeds"] = sorted(source_witnesses)
+        if transition:
+            result["schema"] = "sgs.development-judge-transition/1"
+        if witnesses is not None:
+            result["retained_seeds"] = sorted(witnesses)
         (root / "index.json").write_text(
             json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
@@ -247,7 +366,14 @@ def main() -> None:
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument(
+    protocols = parser.add_mutually_exclusive_group()
+    protocols.add_argument(
+        "--judge-witness",
+        type=int,
+        action="append",
+        help="verify v15 to v16 deals and index Nullify decisions (repeatable)",
+    )
+    protocols.add_argument(
         "--source-witness",
         type=int,
         action="append",
@@ -259,6 +385,7 @@ def main() -> None:
         args.after,
         args.output,
         source_witnesses=frozenset(args.source_witness) if args.source_witness else None,
+        judge_witnesses=frozenset(args.judge_witness) if args.judge_witness else None,
     )
     print(
         len(result["pairs"]),

@@ -100,6 +100,8 @@ v16 用 `judge_placements` 按实体牌 ID 记录逻辑名 `name` 和原置入 `
 
 `document_from_json` 可读取 v12–16，保留记录原版，不向历史快照补造仓廪、置入或效果 ID。执行验证仍要求当前 schema 与 provenance 匹配。历史五组 v12 对照保留原运行结果。复核旧版本请使用当次提交，研究新实现请在单独目录生成新批次。
 
+[延时锦囊与原创胜论](../experiments/results/trace_cases/delayed_placement/README.md)提供 24 对跨实现回归的决策索引、四对完整轨迹和逐条检查命令。从 1227322 的胜论实例 16 可核对，一处多余的无懈询问怎样改变后续转化材料。该归档只允许明示的 v15 到 v16 初始结构迁移，正式门禁和普通配对要求不变。
+
 [原始连续闪避样本](../experiments/results/trace_cases/partial_response/README.md)和[濒死救援样本](../experiments/results/trace_cases/pre_treasure/README.md)可直接读档。1227032 按原配置和旧策略重跑 v13，去掉唯一新增的响应进度后 2,836 条记录、终态和结果均与 v12 一致。这是语义差异检查，不代替同版本完整重放。
 
 ## 连续支付的实际代价
