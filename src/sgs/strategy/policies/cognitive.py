@@ -37,6 +37,7 @@ from ..threat import target_relation_direction
 from ..valuation import (
     DEFAULT_PUBLIC_RESOURCE_MODEL,
     DEFENSIVE_CARDS,
+    DefensiveAssistance,
     PublicResourceModel,
 )
 from .structured import KNOWN_STRUCTURED_ACTION_KINDS, StructuredDevelopmentPolicy
@@ -96,10 +97,12 @@ class PolicyResponseGate:
     threshold: float | None
     sources: tuple[str, ...]
     payment_counts: tuple[tuple[str, int], ...] = ()
+    assistance: DefensiveAssistance | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             **({"payment_counts": dict(self.payment_counts)} if self.payment_counts else {}),
+            **({"assistance": self.assistance.to_dict()} if self.assistance else {}),
             "mode": self.mode,
             "accepted": self.accepted,
             "score": self.score,
@@ -516,7 +519,6 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         identities = {
             (
                 action.player,
-                action.name,
                 action.operation,
                 action.purpose,
                 action.beneficiary,
@@ -529,11 +531,18 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         if len(identities) != 1:
             return None
         first = actions[0]
+        # Several Slash faces may be eligible for the very same defensive
+        # assistance. Never infer one common name from an arbitrary first row.
+        names = {action.name for action in actions}
+        if len(names) > 1 and not (
+            first.purpose == "slash_play" and first.beneficiary not in (None, first.player)
+        ):
+            return None
         return ResponseLikelihoodQuery(
             responder=PlayerId(first.player),
             source=None if first.source_player is None else PlayerId(first.source_player),
             purpose=first.purpose,
-            name=first.name,
+            name=first.name if len(names) == 1 else None,
             operation=first.operation,
             beneficiary=None if first.beneficiary is None else PlayerId(first.beneficiary),
             response_to=first.response_to,
@@ -544,7 +553,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         self,
         observation: Observation,
         query: ResponseLikelihoodQuery,
-    ) -> bool | None:
+    ) -> bool | DefensiveAssistance | None:
         model = self._resource_model
         if model is None:
             return None
@@ -604,14 +613,21 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 model = self._resource_model
                 if preference is not None and model is not None:
                     self._used_sources.add(model.source)
+                    assistance = preference if isinstance(preference, DefensiveAssistance) else None
+                    accepted = (
+                        preference.accepted
+                        if isinstance(preference, DefensiveAssistance)
+                        else preference
+                    )
                     self._current_response_gate = PolicyResponseGate(
-                        mode="resource_preference",
-                        accepted=bool(preference),
+                        mode="defensive_assistance" if assistance else "resource_preference",
+                        accepted=accepted,
+                        assistance=assistance,
                         score=None,
                         threshold=None,
                         sources=tuple(sorted(self._used_sources)),
                     )
-                    if not preference:
+                    if not accepted:
                         return Selection("none")
                     inner = self._select(observation, request, choice.children[0])
                     return Selection("some", items=(inner,))

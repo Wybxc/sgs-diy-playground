@@ -28,7 +28,7 @@ from ..threat import (
     PublicThreatModel,
     identity_target_relation_score,
 )
-from ..valuation import DEFAULT_PUBLIC_RESOURCE_MODEL, PublicResourceModel
+from ..valuation import DEFAULT_PUBLIC_RESOURCE_MODEL, DefensiveAssistance, PublicResourceModel
 from .cognitive import CognitiveStructuredPolicy
 
 
@@ -206,10 +206,23 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         self,
         observation: Observation,
         query: ResponseLikelihoodQuery,
-    ) -> bool | None:
+    ) -> bool | DefensiveAssistance | None:
         model = self._resource_model
         if model is None:
             return None
+        if (
+            query.purpose in ("evade", "slash_play")
+            and query.operation == "play"
+            and query.responder == observation.observer
+        ):
+            assistance = model.defensive_assistance(
+                observation,
+                beneficiary=query.beneficiary,
+                relationships=self._current_relationships,
+            )
+            if assistance is not None:
+                self._record_identity_sources()
+            return assistance
         if query.purpose == "dying_rescue":
             if query.beneficiary is None:
                 return None

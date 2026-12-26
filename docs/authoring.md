@@ -174,6 +174,14 @@ Trace v13 起，连续支付多张闪或决斗中同一方连续支付多张杀�
 
 资源模型 v3 按当前候选的实体 ID 检查能否组成互不重叠的连续支付。只在本人替自己付、没有其他公开响应路径且能完成组合检查时介入。未知、免费、协助或不透明候选沿用原策略。存在组合时，只在能接续的首选中按原策略计分。没有组合时倾向弃权。已有专属 `ResponseLikelihoodQuery` 判断优先，可读 `response_progress` 识别支付一张就有收益的情形。组合检查不了后续摸牌、装备变动和动态技能等变化，不能保证后续一定合法或获益。规则仍逐次重新询问。以 `PublicResourceModel(plan_consecutive_responses=False)` 单独消融，详见[预定对照](../experiments/plans/consecutive_responses.md)。
 
+### 给其他角色出牌
+
+资源模型 v4 在 `BeliefStructuredPolicy` 收到可选的 `CommitCardActionView` 时，先区分自己防御和替另一角色打出防御牌。`operation=play`、`purpose=evade/slash_play`、`beneficiary` 指向另一角色才进入这个判断。第三人的手牌、实际身份和后续抽牌都不可见。多种杀同时可选时，认知查询的 `name` 可以为空，不根据菜单顺序或本地化文案猜测。
+
+专属 `ResponseLikelihoodQuery` 有明确估计时仍按作者贡献判断。其余情况用身份信念中的同阵营概率减对立概率，绝对值超过现有救援阈值才据此接受或拒绝。内奸看到公开主公只剩一点体力且仍有第三人存活时有一次保主例外。该条件只是一条风险启发式，没考虑手牌边际价值、酒的额外伤害或后续救援。角色关系欠缺或不明确时回到原策略，检查 `fallback` 和 `response_gate`，不能把默认接受误标成了解技能。
+
+`response_gate.mode=defensive_assistance` 的 `assistance` 字段记录受益人、关系值、阈值和依据。身份是全知分析端的分层标签。查[八人测试](../tests/test_defensive_assistance.py)可见如何交换其他人的隐藏身份和牌面并要求策略解释不变。用 `PublicResourceModel(plan_defensive_assistance=False)` 单独消融此判断，见[预先约定的对照](../experiments/plans/defensive_assistance.md)。
+
 ## 边界与验证
 
 规则定义合法性，策略仅决定合法选项的偏好。扩展在同一进程运行，不是不可信 Python 代码的安全沙箱。

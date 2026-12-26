@@ -60,6 +60,25 @@ def _known_hand_weights(hand: tuple[VisibleCard, ...]) -> float:
 
 
 @dataclass(frozen=True, slots=True)
+class DefensiveAssistance:
+    """Explain one optional payment on behalf of another defender."""
+
+    beneficiary: PlayerId
+    accepted: bool
+    basis: str
+    alignment: float
+    threshold: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "beneficiary": int(self.beneficiary),
+            "basis": self.basis,
+            "alignment": self.alignment,
+            "threshold": self.threshold,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class PublicResourceModel:
     """Policy-side public response, retention and target-pressure estimates.
 
@@ -70,7 +89,7 @@ class PublicResourceModel:
     stable typed action semantics rather than skill names or localized labels.
     """
 
-    version: str = "3"
+    version: str = "4"
     rescue_hostility_threshold: float = 0.10
     nullify_hostility_threshold: float = 0.10
     target_pressure_weight: float = 3.0
@@ -81,10 +100,13 @@ class PublicResourceModel:
     critical_max_health_loss_weight: float = 60.0
     max_health_gain_weight: float = 70.0
     plan_consecutive_responses: bool = True
+    plan_defensive_assistance: bool = True
 
     def __post_init__(self) -> None:
         if not isinstance(self.plan_consecutive_responses, bool):
             raise TypeError("plan_consecutive_responses must be a bool")
+        if not isinstance(self.plan_defensive_assistance, bool):
+            raise TypeError("plan_defensive_assistance must be a bool")
         if not isinstance(self.version, str) or not self.version.strip():
             raise ValueError("public resource model needs a non-empty version")
         for label, value in (
@@ -123,6 +145,7 @@ class PublicResourceModel:
             "model_id": "sgs.public-resources",
             "version": self.version,
             "plan_consecutive_responses": self.plan_consecutive_responses,
+            "plan_defensive_assistance": self.plan_defensive_assistance,
             "response_plan_max_payments": MAX_PAYMENTS,
             "response_plan_max_branches": MAX_BRANCHES,
             "rescue_hostility_threshold": float(self.rescue_hostility_threshold),
@@ -241,6 +264,53 @@ class PublicResourceModel:
             cost += self.critical_max_health_loss_weight
         return -round(cost)
 
+    def defensive_assistance(
+        self,
+        observation: Observation,
+        *,
+        beneficiary: PlayerId | None,
+        relationships: Mapping[PlayerId, RelationshipAssessment],
+    ) -> DefensiveAssistance | None:
+        """Decide whether to spend a card protecting another player's health.
+
+        A renegade loses on a premature lord death, despite the lord being
+        an eventual opponent. One remaining HP is a public warning, not an
+        assertion that damage will be lethal or that rescue is unavailable.
+        """
+
+        if not self.plan_defensive_assistance or beneficiary in (None, observation.observer):
+            return None
+        relation = relationships.get(beneficiary)
+        actor = _view(observation, observation.observer)
+        target = _view(observation, beneficiary)
+        if (
+            relation is None
+            or actor is None
+            or target is None
+            or not target.alive
+            or not actor.alive
+        ):
+            return None
+        # Finite sums over hundreds of worlds can overshoot a unit endpoint.
+        alignment = max(-1.0, min(1.0, -relation.hostility_score))
+        threshold = self.rescue_hostility_threshold
+        if (
+            actor.own_role == "renegade"
+            and target.revealed_role == "lord"
+            and target.health == 1
+            and len(observation.alive) > 2
+        ):
+            return DefensiveAssistance(beneficiary, True, "preserve_lord", alignment, threshold)
+        if abs(alignment) <= threshold:
+            return None
+        return DefensiveAssistance(
+            beneficiary,
+            alignment > 0,
+            "aligned" if alignment > 0 else "opposed",
+            alignment,
+            threshold,
+        )
+
     def rescue_decision(
         self,
         *,
@@ -308,5 +378,6 @@ __all__ = [
     "DEFENSIVE_CARDS",
     "HARMFUL_TRICKS",
     "TARGET_PRESSURE_CARDS",
+    "DefensiveAssistance",
     "PublicResourceModel",
 ]

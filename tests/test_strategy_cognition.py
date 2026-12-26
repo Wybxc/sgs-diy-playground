@@ -217,7 +217,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
     assert first.version.startswith("6+8+8@")
-    assert "+resource:sgs.public-resources@3#" in first.version
+    assert "+resource:sgs.public-resources@4#" in first.version
     assert "+survival:30+response_gate:0.35+" in first.version
     assert "+behavior:" in first.version
     assert "+threat:sgs.public-threat@2#" in first.version
