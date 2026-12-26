@@ -76,6 +76,8 @@
 
 优先扩展为离线图形化八人回放。须从同一份语义轨迹还原牌桌、技能代价与去向、决策选项和嵌套结算，支持从诊断报告直达稳定记录，并用真实浏览器复核。后续由实战中发现的规则、策略理解、样本独立性和可追溯性缺口决定优先级。界面或开发局验收均不改变正式准入条件。
 
+[武将分包与可配置环境](../../docs/experiment-environments.md)作为回放之后的优先实验能力。分开锁定内容包与抽样环境，支持子集、权重、身份和阵容约束、依赖冲突检查及版本化重放。先用现有原创曹操跨多个武将池实战，分别比较固定策略环境效应、同席基准和独立重优化后的适应性，按身份、队友、对手与同场机制给出分母、区间及回放定位。目标参考池真实准入后，再根据缺失的机制和生态位扩展武将包。新内容须单独验证公开认知、生产交互和适用范围，未准入组合保持隔离。
+
 ## 证据入口
 
 - [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.modifier-denial-precedence`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-phases`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.acquired-skill-same-timing-evidence`、`review.skill-mark-departure-cleanup`、`review.qixi-converted-dismantle`、`review.qianxun-target-prohibition`、`review.lianying-atomic-hand-loss`、`review.guo-jia-yiji-evidence`、`review.zhuge-liang-guanxing-evidence`；明确各证据的窄范围。
