@@ -52,7 +52,7 @@
 
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。
 
-`BoundPlayer.card(card).kind` 暴露牌堆定义声明的印刷牌类别 `CardKind`（`BASIC`／`TRICK`／`EQUIPMENT`，未声明时为 `None`）；同一只读值也进入公开观察的 `VisibleCard.kind`，供策略按结构化类别判断，而不必按中文牌名硬编码。它表示实体牌的印刷类别，不替代逻辑牌名、花色或转换后的有效牌面。示例见 [曹操](../experiments/original_designs/cao_cao.py) 〖谋刺〗对手牌与装备区装备牌的筛选。
+`BoundPlayer.card(card).kind` 暴露牌堆定义声明的印刷牌类别 `CardKind`（`BASIC`／`TRICK`／`EQUIPMENT`，未声明时为 `None`）；同一只读值也进入公开观察的 `VisibleCard.kind`，供策略按结构化类别判断，而不必按中文牌名硬编码。它表示实体牌的印刷类别，不替代逻辑牌名、花色或转换后的有效牌面。示例见 [曹操](../experiments/original_designs/cao_cao.py) 〖谋刺〗对定量材料与装备区装备牌的筛选。
 
 若条款允许技能拥有者在本方需要某类响应牌时，令其他公开符合条件的角色选择是否提供该牌，可声明 `@skill.response_assist(names=..., operations=..., provider_operation=..., reason=...)` 并附同步纯谓词 `(self: BoundPlayer, helper: BoundPlayer, request: CardRequest) -> bool`。共享 `CardRequest` 路径按行动座序依次询问合格角色；helper 的实体牌或依法转化牌经受信提交进入处理区，材料与转化归因留在 helper，逻辑使用/打出归技能拥有者；`provider_operation` 可声明帮助者侧的操作（如帮助者“打出”【杀】，即使技能拥有者是在正式“使用”【杀】），省略时沿用请求操作。全部拒绝不伪造牌，拥有者仍可使用自己的剩余响应牌，响应协助请求本身也不会递归提供协助。响应同一时机按历史类别顺序先尝试响应协助技能，再尝试装备响应（如八卦阵），最后才到普通/转化牌；进入较低类别后不会重新开放较高类别，较高类别成功即短路后续，失败或拒绝则继续下一类别。`BoundPlayer.faction` 等公开元数据可用于纯筛选；作者不直接调用受信提交动作。标准/標曹操〖护驾〗与刘备〖激将〗是公开示例。
 
@@ -64,9 +64,9 @@
 
 受信规则扩展可通过 `ExtensionPackage.from_generals(..., card_use_rules=..., card_recast_rules=...)` 注册可执行牌规则，由当前规则集解析出的 `RuleBook` 统一选择；牌名冲突或畸形规则在提交前拒绝。普通武将作者仍只使用公开领域 Effect API，不能从技能回调注入牌规则或取得规则上下文。`ExtensionPackage.from_generals` 也可导出规则内容。阅读以下真实示例：
 
-- [曹操](../experiments/original_designs/cao_cao.py)：获得装备、手牌或装备区装备牌转化、用牌实例绑定效果、临时技能授予与独立一次性伤害后回复（需同时加载提供标准〖奸雄〗的参考包）。
+- [曹操](../experiments/original_designs/cao_cao.py)：获得装备、单张装备牌转化、用牌实例绑定效果、临时技能授予与独立一次性伤害后回复（需同时加载提供标准〖奸雄〗的参考包）。
 - [董卓](../experiments/original_designs/dong_zhuo.py)：觉醒、技能授予与撤销、体力上限与响应规则。
-- [郭嘉](../experiments/original_designs/guo_jia.py)：永久技能授予与额外回合。
+- [郭嘉](../experiments/original_designs/guo_jia.py)：双材料转化、永久技能授予与额外回合。
 
 用户原始文本及当前实现范围见[设计快照](references/user-diy-designs.md)；部分实现不应当作完整设计。最小合成机制反例置于 [tests/fixtures/diy](../tests/fixtures/diy/)。
 
@@ -100,6 +100,8 @@ def convert(self: BoundPlayer, use: str) -> tuple[VirtualCard, ...]:
 ```
 
 装备本身提供的转化由受信提供者声明数量。策略只会收到依法可见的 `UseCardActionView` 或 `CommitCardActionView`。查看候选材料的 `zone` 与实体 ID 可以辨认使用、打出和从仓廪取用的实际路径。见[六项参考技能与请求者隐私](../tests/test_reference_stored_conversions.py)。
+
+[原创技能的迁移记录](proposals/author-workflow.md#第一组迁移)保留旧候选的相对顺序。谋刺先枚举装备区再枚举 `self.view_as_hand`。胜论按花色分组后用 `itertools.combinations` 枚举二元组。转授后由接收者生成自己的材料，授予者没有代为读取的权限。
 
 ## 武将牌上与牌旁
 

@@ -32,6 +32,7 @@ Partial/unimplemented boundary:
 from __future__ import annotations
 
 from collections.abc import Iterable
+from itertools import combinations
 from typing import Any
 
 from sgs.contracts.ids import CardId, SkillId
@@ -127,7 +128,7 @@ class GuoJia(General):
             reason="胜论：出牌阶段每种牌名限使用一次",
         )
 
-    @sheng_lun.view_as()
+    @sheng_lun.view_as(material_count=2)
     def sheng_lun_conversion(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         if use != "play" or not self.alive or self.hp != self.max_hp:
             return ()
@@ -138,18 +139,14 @@ class GuoJia(General):
         elif context.operation is not CardOperation.USE:
             return ()
         by_suit: dict[str, list[CardId]] = {}
-        for card in self.hand:
+        for card in self.view_as_hand:
             by_suit.setdefault(self.card(card).suit, []).append(card)
-        offers: list[VirtualCard] = []
-        for cards in by_suit.values():
-            for first in range(len(cards)):
-                for second in range(first + 1, len(cards)):
-                    materials = (cards[first], cards[second])
-                    offers.extend(
-                        VirtualCard(name=name, materials=materials, use=use)
-                        for name in sorted(SHENG_LUN_ORDINARY_TRICKS)
-                    )
-        return tuple(offers)
+        return tuple(
+            VirtualCard(name=name, materials=materials, use=use)
+            for cards in by_suit.values()
+            for materials in combinations(cards, 2)
+            for name in sorted(SHENG_LUN_ORDINARY_TRICKS)
+        )
 
     @yi_ji.active(
         offer="遗计：令一名未拥有胜论的角色获得胜论，然后减1点体力上限",
@@ -209,7 +206,7 @@ class GuoJia(General):
 _COMPILED = GuoJia.compile()
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.guo-jia",
-    version="snapshot-2026-12-19-complete.2",
+    version="snapshot-2026-12-19-complete.3",
     skills=_COMPILED.skills,
     generals=(_COMPILED.definition,),
 )

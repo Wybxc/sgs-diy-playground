@@ -9,7 +9,8 @@ Implemented from the snapshot:
 * 〖谋刺〗 has two independent capabilities. At the start of the owner's play
   phase, the owner may explicitly confirm and obtain one currently face-up
   equipment-zone card from any living character into their hand. Separately,
-  equipment-kind cards in the owner's hand or equipment zone can be offered as
+  eligible equipment cards (equipment zone and fixed-size hand candidates,
+  including authorized storage) can be offered as
   Slash uses with typed no-range/no-use-limit permission and a rule effect
   bound to that exact CardUseId forbidding responses. The conversion does not
   require the Slash material to be the card obtained by the play-start trigger.
@@ -146,7 +147,7 @@ class CaoCao(General):
             message="谋刺：获得一名角色装备区的牌",
         )
 
-    @mou_ci.view_as()
+    @mou_ci.view_as(material_count=1)
     def equipment_as_slash(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         if use != "play" or not self.is_play_phase():
             return ()
@@ -175,7 +176,7 @@ class CaoCao(General):
                 permission=permission,
                 rule_effects=effects,
             )
-            for card in (*self.equipment, *self.hand)
+            for card in (*self.equipment, *self.view_as_hand)
             if self.card(card).kind == CardKind.EQUIPMENT
         )
 
@@ -212,7 +213,7 @@ class CaoCao(General):
 
 SGS_EXTENSION = ExtensionPackage.from_generals(
     name="diy.user-design.cao-cao",
-    version="snapshot-2026-12-19-complete.1",
+    version="snapshot-2026-12-19-complete.2",
     generals=(CaoCao,),
 )
 
