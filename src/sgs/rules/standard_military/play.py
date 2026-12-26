@@ -262,12 +262,23 @@ def _op_string(op: object) -> str:
     return str(getattr(op, "value", op))
 
 
-def _last_override(terms: tuple[_NumericTerm, ...], op: str) -> int | None:
-    chosen: int | None = None
-    for term in terms:
-        if term.op == op:
-            chosen = term.value
-    return chosen
+class ModifierConflict(Exception):
+    """Incompatible rules must escape action filtering, which catches RuleViolation."""
+
+
+def _override(key: str, terms: tuple[_NumericTerm, ...], op: str) -> int | None:
+    """Respect declared ranks, never use a seat or an allocation ID to invent a ruling."""
+
+    candidates = [term for term in terms if term.op == op]
+    if not candidates:
+        return None
+    rank = max(term.order_key[:2] for term in candidates)
+    winners = [term for term in candidates if term.order_key[:2] == rank]
+    if len({term.value for term in winners}) > 1:
+        detail = ", ".join(f"{term.source}={term.value}" for term in winners)
+        msg = f"ambiguous {key} {op} at layer/priority {rank}: {detail}"
+        raise ModifierConflict(msg)
+    return winners[0].value
 
 
 def _resolve_numeric_rule(
@@ -305,7 +316,7 @@ def _resolve_numeric_rule(
     adds = sum(term.value for term in terms if term.op == "add")
 
     if key == DISTANCE_KEY:
-        override = _last_override(terms, "set")
+        override = _override(key, terms, "set")
         if override is not None:
             return _NumericResolution(max(0, override), overridden=True)
         return _NumericResolution(max(1, base + adds))
@@ -316,10 +327,10 @@ def _resolve_numeric_rule(
         return _NumericResolution(max(1, base + adds))
 
     if key == HAND_LIMIT_KEY:
-        final_override = _last_override(terms, "set")
+        final_override = _override(key, terms, "set")
         if final_override is not None:
             return _NumericResolution(max(0, final_override), overridden=True)
-        base_override = _last_override(terms, "set_base")
+        base_override = _override(key, terms, "set_base")
         initial = base if base_override is None else base_override
         return _NumericResolution(max(0, initial + adds))
 
@@ -337,19 +348,19 @@ def _resolve_numeric_rule(
     if key == STRIKE_LIMIT_KEY:
         if "unlimited" in ops:
             return _NumericResolution(0, unlimited=True)
-        override = _last_override(terms, "set")
+        override = _override(key, terms, "set")
         if override is not None:
             return _NumericResolution(max(0, override), overridden=True)
         return _NumericResolution(max(0, base + adds))
 
     if key == TRICK_DISTANCE_LIMIT_KEY:
-        override = _last_override(terms, "set")
+        override = _override(key, terms, "set")
         if override is not None:
             return _NumericResolution(max(0, override), overridden=True)
         return _NumericResolution(max(0, base + adds))
 
     if key == PER_NAME_USE_LIMIT_KEY:
-        override = _last_override(terms, "set")
+        override = _override(key, terms, "set")
         if override is not None:
             return _NumericResolution(max(0, override), overridden=True)
         return _NumericResolution(max(0, base + adds))
@@ -359,7 +370,7 @@ def _resolve_numeric_rule(
         DUEL_SLASH_COUNT_KEY,
         DUEL_TARGET_SLASH_COUNT_KEY,
     }:
-        override = _last_override(terms, "set")
+        override = _override(key, terms, "set")
         if override is not None:
             return _NumericResolution(max(1, override), overridden=True)
         return _NumericResolution(max(1, base + adds))
@@ -399,7 +410,7 @@ class StandardMilitaryQueryProvider:
                         (item.layer, item.priority, seat, item.instance, str(item.skill)),
                         _op_string(item.op),
                         int(item.value),
-                        str(item.skill),
+                        f"skill:{item.skill}#instance:{item.instance}",
                         item.reason,
                     )
                 )
@@ -415,7 +426,7 @@ class StandardMilitaryQueryProvider:
                             (item.layer, item.priority, seat, item.instance, str(item.skill)),
                             _op_string(item.op),
                             int(item.value),
-                            str(item.skill),
+                            f"skill:{item.skill}#instance:{item.instance}",
                             getattr(item, "reason", ""),
                         )
                     )
@@ -502,15 +513,21 @@ class StandardMilitaryQueryProvider:
             raise RuleViolation(msg)
         return int(resolution.value)
 
-    def attack_range(self, state: GameState, player: PlayerId) -> int:
+    def _range(self, state: GameState, player: PlayerId) -> _NumericResolution:
         try:
             base = candidate_attack_range(state, player).attack_range
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
-        resolution = self._resolve(ATTACK_RANGE_KEY, base, state, player)
-        if resolution.forbidden:
-            return 0
-        return max(1, int(resolution.value))
+        return self._resolve(ATTACK_RANGE_KEY, base, state, player)
+
+    def attack_range(self, state: GameState, player: PlayerId) -> int:
+        return self._range(state, player).value
+
+    def covers_distance(self, state: GameState, player: PlayerId, distance: int) -> bool:
+        # The integer projection alone cannot distinguish infinity from a large
+        # finite range, and a DIY distance override can exceed that projection.
+        result = self._range(state, player)
+        return not result.forbidden and (result.unlimited or distance <= result.value)
 
     def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None:
         if name == "酒":

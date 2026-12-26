@@ -74,6 +74,8 @@ class RuleQueryProvider(Protocol):
 
     def attack_range(self, state: GameState, player: PlayerId) -> int: ...
 
+    def covers_distance(self, state: GameState, player: PlayerId, distance: int) -> bool: ...
+
     def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None: ...
 
     def per_name_use_limit(self, state: GameState, player: PlayerId) -> int | None: ...
@@ -189,10 +191,10 @@ class RuleQuery:
         return BASE_ATTACK_RANGE
 
     def use_limit(self, player: PlayerId, name: str) -> int | None:
-        """Return one player's per-turn use limit for a card name, or ``None``.
+        """Return one player's use limit for a card name, or ``None``.
 
         Without an installed provider the base slice limits 【杀】 and 【酒】 to
-        once per turn and reports no limit for other names. A rule set may
+        once per applicable scope and reports no limit for other names. A rule set may
         override this through its provider (for example removing the Slash
         limit while an appropriate weapon is equipped).
         """
@@ -347,7 +349,10 @@ class RuleQuery:
 
         if source == target:
             return False
-        return self.distance(source, target) <= self.attack_range(source)
+        distance = self.distance(source, target)
+        if self._provider is not None:
+            return self._provider.covers_distance(self._state, source, distance)
+        return distance <= self.attack_range(source)
 
     def can_respond(self, query: ResponseQuery) -> ResponseQueryResult:
         """Evaluate typed response permissions from explicit rule contributions.

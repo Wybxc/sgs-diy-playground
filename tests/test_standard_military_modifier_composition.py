@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from generals.guan_yu import WUSHENG, GuanYu
-from generals.zhang_fei import PAOXIAO, UNLIMITED_STRIKES, ZhangFei
+from generals.zhang_fei import PAOXIAO, ZhangFei
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
@@ -49,7 +49,7 @@ def _table(*, crossbow: bool = False) -> tuple[GameRuntime, BasicCardRules, tupl
 
 def test_paoxiao_modifier_raises_slash_limit_in_production_slice() -> None:
     runtime, rules, slashes = _table()
-    assert rules.context.queries.use_limit(P1, "杀") == UNLIMITED_STRIKES
+    assert rules.context.queries.use_limit(P1, "杀") is None
     assert rules.context.queries.use_limit(P2, "杀") == 1
     enter_play(runtime, 1, 1)
 

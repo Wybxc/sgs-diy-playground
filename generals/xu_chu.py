@@ -21,7 +21,9 @@ _SLASH_OR_DUEL = frozenset({"杀", "火杀", "雷杀", "决斗"})
 
 
 def _is_owner_draw_phase(owner: BoundPlayer, event: Any) -> bool:
-    return bool(event.actor == owner.id and event.payload.get("phase") == "draw")
+    return bool(
+        event.actor == owner.id and event.payload.get("phase") == "draw" and owner.draw_count > 0
+    )
 
 
 def _is_owner_slash_or_duel_damage(query: DamageQuery, owner_id: int) -> bool:

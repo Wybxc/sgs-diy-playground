@@ -152,6 +152,13 @@ class BoundPlayer:
         self._context._ensure_open()
         return bool(self._context.in_attack_range(self.id, _target_id(target)))
 
+    @property
+    def draw_count(self) -> int:
+        """Live rated draw count, including zero overrides, for cost checks."""
+
+        self._context._ensure_open()
+        return self._context.queries.draw_count(self.id)
+
     def use_limit(self, name: str) -> int | None:
         """Read-only current use limit for one logical card name."""
 

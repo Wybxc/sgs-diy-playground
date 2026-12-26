@@ -1166,14 +1166,15 @@ class SlashCardRule:
             if target == user:
                 msg = "Slash target must be another living player with positive health"
                 raise rules.violation(msg)
-            if not request.permission.waives(UseWaiver.TARGET_RANGE):
+            if not request.permission.waives(
+                UseWaiver.TARGET_RANGE
+            ) and not rules.context.queries.in_attack_range(user, target):
                 attack_range = rules.context.queries.attack_range(user)
-                if rules.context.queries.distance(user, target) > attack_range:
-                    if attack_range == 1:
-                        msg = "target is outside the base attack range one of this slice"
-                    else:
-                        msg = f"target is outside the attack range {attack_range} of this slice"
-                    raise rules.violation(msg)
+                if attack_range == 1:
+                    msg = "target is outside the base attack range one of this slice"
+                else:
+                    msg = f"target is outside the attack range {attack_range} of this slice"
+                raise rules.violation(msg)
         if len(request.targets) > 1:
             selected = set(request.targets)
             action_order = tuple(

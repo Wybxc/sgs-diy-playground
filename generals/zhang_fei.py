@@ -7,6 +7,7 @@ from sgs.rules.sdk import General, ModifierOp, ModifierSpec, Skill, SkillTag
 
 PAOXIAO = SkillId("standard.paoxiao")
 STRIKE_LIMIT_KEY = "strike_limit"
+# Legacy integer projection for fixture consumers. Production uses the operation category.
 UNLIMITED_STRIKES = 1_000_000_000
 
 
@@ -25,7 +26,7 @@ class ZhangFei(General):
             key=STRIKE_LIMIT_KEY,
             layer=0,
             priority=0,
-            op=ModifierOp.SET,
+            op=ModifierOp.UNLIMITED,
             value=UNLIMITED_STRIKES,
             reason="咆哮：使用【杀】无次数限制",
         )

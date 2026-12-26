@@ -2189,8 +2189,7 @@ class BorrowSwordUsePlan:
                         and victim_state.alive
                         and victim_state.health > 0
                         and victim != target
-                        and rules.context.queries.distance(target, victim)
-                        <= rules.context.queries.attack_range(target)
+                        and rules.context.queries.in_attack_range(target, victim)
                     )
                     response = None
                     if victim_in_range:
@@ -2291,15 +2290,11 @@ class BorrowSwordCardRule:
             for target in living:
                 if self._target_weapon(rules, player, target) is None:
                     continue
-                try:
-                    attack_range = rules.context.queries.attack_range(target)
-                except RuleViolation:
-                    continue
                 for victim in living:
                     if victim == target:
                         continue
                     try:
-                        if rules.context.queries.distance(target, victim) > attack_range:
+                        if not rules.context.queries.in_attack_range(target, victim):
                             continue
                     except RuleViolation:
                         continue
@@ -2361,8 +2356,7 @@ class BorrowSwordCardRule:
         ):
             msg = "Borrow Sword victim must be another living player with positive health"
             raise rules.violation(msg)
-        attack_range = rules.context.queries.attack_range(target)
-        if rules.context.queries.distance(target, victim) > attack_range:
+        if not rules.context.queries.in_attack_range(target, victim):
             msg = "Borrow Sword victim must be within the target's attack range"
             raise rules.violation(msg)
         return BorrowSwordUsePlan(rules, request, card, target, victim, weapon_card)
@@ -3295,8 +3289,7 @@ class TrickCardRules(ClosedPlayRules):
         ):
             msg = "Borrow Sword victim must be another living player with positive health"
             raise TrickRuleViolation(msg)
-        attack_range = self.context.queries.attack_range(target)
-        if self.context.queries.distance(target, victim) > attack_range:
+        if not self.context.queries.in_attack_range(target, victim):
             msg = "Borrow Sword victim must be within the target's attack range"
             raise TrickRuleViolation(msg)
         execution = await use_card(

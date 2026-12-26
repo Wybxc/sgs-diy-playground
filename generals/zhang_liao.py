@@ -40,6 +40,7 @@ def _can_tuxi(owner: BoundPlayer, event: Any) -> bool:
         and event.actor == owner.id
         and isinstance(payload, dict)
         and payload.get("phase") == "draw"
+        and owner.draw_count > 0
         and _tuxi_candidates(owner)
     )
 
