@@ -144,6 +144,7 @@ READY_IDS = {
     "timing:death-and-terminal",
     "timing:dying-interruption",
     "timing:nullification-and-invalidity",
+    "timing:card-use-windows",
     "timing:turn-phases",
     "timing:dynamic-skill-membership",
     "timing:trigger-order",

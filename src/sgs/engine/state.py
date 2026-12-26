@@ -132,6 +132,16 @@ class PlayerState:
     """Immutable content assignment exposed publicly; omitted from state diffs."""
 
 
+@dataclass(frozen=True, slots=True)
+class CardTransfer:
+    """One ordered destination in a simultaneous movement."""
+
+    cards: tuple[CardId, ...]
+    to: ZoneRef
+    placement: Placement = "append"
+    general: GeneralPlacement | None = None
+
+
 @dataclass(frozen=True)
 class CardMove:
     card: CardId
@@ -246,6 +256,24 @@ class GameState:
 
     # -- card movement ---------------------------------------------------
 
+    def _validate_destination(self, transfer: CardTransfer) -> None:
+        to, general = transfer.to, transfer.general
+        if to not in self.zones:
+            raise IllegalMoveError(f"unknown destination zone {to}")
+        if transfer.placement not in {"top", "bottom", "append"}:
+            raise IllegalMoveError(f"unknown card placement {transfer.placement}")
+        if to.kind in GENERAL_ZONES:
+            if not isinstance(general, GeneralPlacement):
+                raise IllegalMoveError("moving to a general zone requires a placement")
+            source = general.source
+            if source.actor not in self.players:
+                raise IllegalMoveError("general placement source grant is absent")
+            grant = self.grant_of(source.actor, source.instance)
+            if grant is None or grant.skill != source.skill:
+                raise IllegalMoveError("general placement source grant is absent")
+        elif general is not None:
+            raise IllegalMoveError("placement metadata outside a general zone")
+
     def move_cards(
         self,
         cards: tuple[CardId, ...],
@@ -253,79 +281,68 @@ class GameState:
         *,
         placement: Placement = "append",
         general: GeneralPlacement | None = None,
+        simultaneous: tuple[CardTransfer, ...] = (),
     ) -> tuple[CardMove, ...]:
-        """Atomically move a batch of cards.
+        """Validate all legs against the same initial state and publish one result.
 
-        Nothing is mutated until every card and both endpoints are checked.
-        The resulting moves refer to indices before removal and after insertion.
+        Each destination takes one explicitly ordered group. Indices refer to
+        the original and final zones, including when a destination is a source.
         """
 
-        if not cards:
+        transfers = (CardTransfer(cards, to, placement, general), *simultaneous)
+        if not cards and not simultaneous:
             return ()
-        if len(set(cards)) != len(cards):
-            msg = "a card cannot appear twice in one batch"
-            raise IllegalMoveError(msg)
-        if to not in self.zones:
-            msg = f"unknown destination zone {to}"
-            raise IllegalMoveError(msg)
+        destinations: set[ZoneRef] = set()
+        removed: set[CardId] = set()
+        sources: list[tuple[CardId, ZoneRef, int, CardTransfer]] = []
+        for group in transfers:
+            if not group.cards:
+                raise IllegalMoveError("simultaneous transfers cannot be empty")
+            self._validate_destination(group)
+            if group.to in destinations:
+                raise IllegalMoveError("multiple groups for one destination")
+            destinations.add(group.to)
+            for card in group.cards:
+                if card in removed:
+                    raise IllegalMoveError("a card cannot appear twice in one batch")
+                if card not in self.cards:
+                    raise IllegalMoveError(f"unknown card {card}")
+                source = self.locations.get(card)
+                if source is None or source not in self.zones:
+                    raise IllegalMoveError(f"card {card} is not in exactly one zone")
+                if source == group.to:
+                    raise IllegalMoveError(f"card {card} is already in destination zone {source}")
+                removed.add(card)
+                sources.append((card, source, self.zones[source].index(card), group))
 
-        if to.kind in GENERAL_ZONES:
-            if not isinstance(general, GeneralPlacement):
-                raise IllegalMoveError("moving to a general zone requires a placement")
-            source_grant = general.source
-            member = self.players.get(source_grant.actor)
-            grant = None if member is None else self.grant_of(member.id, source_grant.instance)
-            if grant is None or grant.skill != source_grant.skill:
-                raise IllegalMoveError("general placement source grant is absent")
-        elif general is not None:
-            raise IllegalMoveError("placement metadata outside a general zone")
-
-        sources: list[tuple[CardId, ZoneRef, int]] = []
-        for card in cards:
-            if card not in self.cards:
-                msg = f"unknown card {card}"
-                raise IllegalMoveError(msg)
-            source = self.locations.get(card)
-            if source is None or source not in self.zones:
-                msg = f"card {card} is not in exactly one zone"
-                raise IllegalMoveError(msg)
-            if source == to:
-                msg = f"card {card} is already in destination zone {to}"
-                raise IllegalMoveError(msg)
-            sources.append((card, source, self.zones[source].index(card)))
-
-        # Simulate removals on copies. Using sets per zone keeps repeated indices honest.
-        remaining = {zone: list(contents) for zone, contents in self.zones.items()}
-        removed_sets = set(cards)
-        for zone in {source for _, source, _ in sources}:
-            remaining[zone] = [card for card in remaining[zone] if card not in removed_sets]
-
-        destination = remaining[to]
-        if placement == "top":
-            destination[0:0] = list(cards)
-        else:
-            destination.extend(cards)
-
-        # Commit. Index records come from the simulated final state.
+        # Remove everything first so opposing transfers never see incoming cards.
+        remaining = self.zones.copy()
+        for zone in {source for _, source, _, _ in sources} | destinations:
+            remaining[zone] = [card for card in self.zones[zone] if card not in removed]
+        for group in transfers:
+            if group.placement == "top":
+                remaining[group.to][0:0] = group.cards
+            else:
+                remaining[group.to].extend(group.cards)
         moves = tuple(
             CardMove(
                 card=card,
                 from_zone=source,
-                to_zone=to,
+                to_zone=group.to,
                 from_index=index,
-                to_index=destination.index(card),
+                to_index=remaining[group.to].index(card),
                 from_general=self.general_placements.get(card),
-                to_general=general,
+                to_general=group.general,
             )
-            for card, source, index in sources
+            for card, source, index, group in sources
         )
         self.zones = remaining
-        for card in cards:
-            self.locations[card] = to
-            if general is not None:
-                self.general_placements[card] = general
+        for move in moves:
+            self.locations[move.card] = move.to_zone
+            if move.to_general is not None:
+                self.general_placements[move.card] = move.to_general
             else:
-                self.general_placements.pop(card, None)
+                self.general_placements.pop(move.card, None)
         return moves
 
     # -- invariants and snapshots ---------------------------------------

@@ -1,23 +1,9 @@
-"""Production play-phase equipment use slice for supported equipment faces.
+"""Production equipment use for the faces in ``PRODUCTION_EQUIPMENT_KINDS``.
 
-This module is rule-layer production code on the target deck, not the
-simulation prototype and not an admission claim. It implements only the
-supported equipment faces listed by ``PRODUCTION_EQUIPMENT_KINDS`` (the
-candidate armors 八卦阵/仁王盾/藤甲/白银狮子, candidate weapons
-古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀/雌雄双股剑/方天画戟,
-and the seven candidate
-offensive/defensive mounts): in
-their own entered ``play`` phase a living player may use a physical supported
-card into its slot. The card is committed through the shared ``CommitCard``
-kernel into processing, recorded with a ``CardUse`` and nested
-``card_use``/``card_effect`` resolution frames, then moved from processing
-into the user's equipment zone. If the user already has equipment in that
-slot, the previous physical card is discarded first and reported as
-``EquipUseOutcome.replaced``; losing 白银狮子 this way lets a wounded owner
-recover one health through the domain recovery operation (``recovery``).
-Other equipment faces, other equipment loss triggers, trigger windows and all
-formal equipment contracts are outside this slice and rejected before
-commitment.
+An occupied slot is replaced in a single movement with two destinations.
+The new equipment enters from processing while the old one leaves for
+discard. Loss reactions see both destinations already populated. The use
+outcome distinguishes departure and a later reaction moving the new card.
 """
 
 from __future__ import annotations
@@ -26,7 +12,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from sgs.contracts.ids import CardId, PlayerId
-from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.engine.state import CardTransfer, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
     CardOperation,
@@ -88,6 +74,7 @@ class EquipmentRuleViolation(RuleViolation):
 
 class EquipUseStatus(StrEnum):
     EQUIPPED = "equipped"
+    MOVED_AFTER_PLACEMENT = "moved_after_placement"
     ABORTED_BY_DEPARTURE = "aborted_by_departure"
 
 
@@ -97,10 +84,9 @@ class EquipUseOutcome:
 
     ``committed`` is the card's shared commitment into processing, ``use`` and
     ``effects`` its domain identities, ``equipped`` the physical card now in
-    the user's equipment zone (``None`` when the user's departure stopped
-    before or during placement), and ``replaced`` the
-    physical card moved from that slot to discard when replacing an occupied
-    slot (otherwise ``None``).
+    the user's equipment zone (``None`` on departure or subsequent displacement).
+    ``replaced`` is the physical card moved from that slot to discard when
+    replacing an occupied slot (otherwise ``None``).
     ``recovery`` is the bounded domain recovery triggered when that replaced
     card was 白银狮子 and the owner was wounded (otherwise ``None``).
     """
@@ -143,34 +129,16 @@ class EquipUsePlan:
             msg = "equipment card is no longer in processing"
             raise rules.violation(msg)
         with settlement.effect(target=user) as effect:
-            replaced: CardId | None = None
+            slot = ZoneRef(ZoneKind.EQUIPMENT, user)
+            occupied = tuple(
+                held
+                for held in state.cards_in(slot)
+                if PRODUCTION_EQUIPMENT_KINDS.get(state.cards[held].name) == self.slot
+            )
+            if len(occupied) > 1:
+                raise rules.violation("equipment slot already holds multiple cards")
+            replaced = occupied[0] if occupied else None
             recovery: RecoveryOutcome | None = None
-            seen_replaced: set[CardId] = set()
-            while True:
-                current = next(
-                    (
-                        held
-                        for held in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))
-                        if held != card
-                        and PRODUCTION_EQUIPMENT_KINDS.get(state.cards[held].name) == self.slot
-                    ),
-                    None,
-                )
-                if current is None:
-                    break
-                if current in seen_replaced:
-                    msg = "equipment replacement did not clear the occupied slot"
-                    raise rules.violation(msg)
-                seen_replaced.add(current)
-                replaced = current
-                recoveries = await rules._move_cards(
-                    (current,),
-                    ZoneRef(ZoneKind.DISCARD),
-                    reason=f"standard_military.equipment/replaced-{self.slot}",
-                    actor=user,
-                )
-                if recoveries:
-                    recovery = recoveries[-1]
             user_state = state.players.get(user)
             if user_state is None or not user_state.alive or user_state.health <= 0:
                 if state.locations.get(card) == ZoneRef(ZoneKind.PROCESSING):
@@ -189,36 +157,42 @@ class EquipUsePlan:
                     settlement.use,
                     (effect,),
                     None,
+                )
+            if replaced is None:
+                await rules._move_cards(
+                    (card,),
+                    slot,
+                    reason=f"standard_military.equipment/{self.reason_name} equipped",
+                    actor=user,
+                )
+            else:
+                # sn=117 equipment pre-settlement starts one movement with
+                # two destinations. No loss observer may see a vacant slot.
+                recoveries = await rules._move_cards(
+                    (replaced,),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason=f"standard_military.equipment/replaced-{self.slot}",
+                    actor=user,
+                    simultaneous=(CardTransfer((card,), slot),),
+                )
+                if recoveries:
+                    recovery = recoveries[-1]
+            equipped = card if state.locations.get(card) == slot else None
+            if equipped is None:
+                user_state = state.players.get(user)
+                departed = user_state is None or not user_state.alive or user_state.health <= 0
+                return EquipUseOutcome(
+                    EquipUseStatus.ABORTED_BY_DEPARTURE
+                    if departed
+                    else EquipUseStatus.MOVED_AFTER_PLACEMENT,
+                    user,
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    None,
                     replaced,
                     recovery,
                 )
-            if state.locations.get(card) != ZoneRef(ZoneKind.PROCESSING):
-                msg = "equipment card is no longer in processing"
-                raise rules.violation(msg)
-            await rules._move_cards(
-                (card,),
-                ZoneRef(ZoneKind.EQUIPMENT, user),
-                reason=f"standard_military.equipment/{self.reason_name} equipped",
-                actor=user,
-            )
-            equipped = (
-                card if state.locations.get(card) == ZoneRef(ZoneKind.EQUIPMENT, user) else None
-            )
-            if equipped is None:
-                user_state = state.players.get(user)
-                if user_state is None or not user_state.alive or user_state.health <= 0:
-                    return EquipUseOutcome(
-                        EquipUseStatus.ABORTED_BY_DEPARTURE,
-                        user,
-                        settlement.committed,
-                        settlement.use,
-                        (effect,),
-                        None,
-                        replaced,
-                        recovery,
-                    )
-                msg = "equipment use did not place the card into its equipment slot"
-                raise rules.violation(msg)
             same_slot = tuple(
                 held
                 for held in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))

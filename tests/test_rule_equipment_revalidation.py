@@ -85,7 +85,7 @@ class MoveCardOnCommit(TriggerSource):
 
 
 def _events(recorder: MemoryRecorder) -> list[EventRecord]:
-    return [record for record in recorder.records if isinstance(record, EventRecord)]
+    return [record for record in recorder.ordered() if isinstance(record, EventRecord)]
 
 
 def _silver_lion(state: GameState) -> CardId:
@@ -102,7 +102,7 @@ def _assert_no_event_after_victory(recorder: MemoryRecorder) -> None:
     assert not [event for event in events if event.seq > victory.seq]
 
 
-def test_terminal_victory_during_replaced_armor_move_reports_aborted() -> None:
+def test_terminal_during_replacement_preserves_both_destinations_before_absorption() -> None:
     runtime, _rules, recorder, ids = _identity_runtime({1: (BAGUA,)})
     state = runtime.state
     bagua = ids[1][0]
@@ -125,9 +125,12 @@ def test_terminal_victory_during_replaced_armor_move_reports_aborted() -> None:
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
-    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (bagua,)
+    # sn=117 replacement finishes both destinations before the first loss
+    # reaction. Terminal absorption then prevents departure and healing.
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (bagua,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (silver,)
+    assert not [event for event in _events(recorder) if event.timing == "healed"]
     assert identity_victory(runtime) == Victory(
         WinningSide.REBELS,
         REBELS,
@@ -137,8 +140,8 @@ def test_terminal_victory_during_replaced_armor_move_reports_aborted() -> None:
     assert state.invariant_violations() == []
 
 
-def test_departure_during_replacement_move_discards_committed_equipment_without_equipping() -> None:
-    runtime, _rules, _recorder, ids = _identity_runtime({4: (BAGUA,)})
+def test_departure_after_replacement_discards_new_equipment_during_cleanup() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({4: (BAGUA,)})
     state = runtime.state
     bagua = ids[4][0]
     silver = _silver_lion(state)
@@ -162,6 +165,13 @@ def test_departure_during_replacement_move_discards_committed_equipment_without_
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert bagua in state.cards_in(ZoneRef(ZoneKind.DISCARD))
     assert silver in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert [
+        (move["from_kind"], move["to_kind"])
+        for event in _events(recorder)
+        if event.timing == "cards_moved"
+        for move in event.payload["moves"]
+        if move["card"] == bagua
+    ] == [("hand", "processing"), ("processing", "equipment"), ("equipment", "discard")]
     assert state.invariant_violations() == []
 
 
@@ -264,4 +274,56 @@ def test_terminal_victory_on_equip_commit_does_not_open_effect_or_claim_equipped
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
     _assert_no_event_after_victory(recorder)
+    assert state.invariant_violations() == []
+
+
+def test_loss_listener_can_displace_the_already_installed_equipment_once() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({1: (BAGUA,)})
+    state = runtime.state
+    bagua = ids[1][0]
+    lion = _silver_lion(state)
+    slot = ZoneRef(ZoneKind.EQUIPMENT, P1)
+    state.move_cards((lion,), slot)
+    seen: list[tuple[CardId, ...]] = []
+
+    class OnReplace(TriggerSource):
+        def collect(
+            self, timing: str, event: GameEvent, state: GameState
+        ) -> tuple[TriggerInvocation, ...]:
+            if (
+                timing != "cards_moved"
+                or seen
+                or not any(move["card"] == lion for move in event.payload["moves"])
+            ):
+                return ()
+
+            async def handle(
+                engine: GameRuntime, event: GameEvent, player: PlayerId, instance: int | None
+            ) -> None:
+                seen.append(engine.state.cards_in(slot))
+                await engine.move_cards(
+                    (bagua,), ZoneRef(ZoneKind.HAND, P2), reason="reaction takes replacement"
+                )
+
+            return (
+                TriggerInvocation(
+                    skill=SkillId("test.equipment/on-replace"),
+                    player=P2,
+                    instance=None,
+                    order=(0, 0, 0),
+                    handler=handle,
+                    declaration_id="test.equipment/on-replace",
+                ),
+            )
+
+    runtime.triggers = OnReplace()
+    enter_play(runtime, P1, 1)
+    outcome = drive(runtime, EquipmentCardRules(runtime).use_equip(P1, bagua))
+
+    assert seen == [(bagua,)]
+    assert outcome.status is EquipUseStatus.MOVED_AFTER_PLACEMENT
+    assert outcome.equipped is None and outcome.replaced == lion
+    assert state.cards_in(slot) == () and bagua in state.hand(P2)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (lion,)
+    assert all(event.status == "completed" for event in _events(recorder))
     assert state.invariant_violations() == []

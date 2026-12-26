@@ -84,6 +84,7 @@ from .recording import Recorder
 from .scheduler import TurnScheduler
 from .state import (
     CardMove,
+    CardTransfer,
     GameState,
     GeneralPlacement,
     GrantSource,
@@ -895,6 +896,7 @@ class GameRuntime:
         reason: str,
         placement: Placement = "append",
         general: GeneralPlacement | None = None,
+        simultaneous: tuple[CardTransfer, ...] = (),
     ) -> tuple[CardMove, ...]:
         """Apply one atomic card move and record its state diff without events.
 
@@ -906,7 +908,10 @@ class GameRuntime:
 
         self.require_mutation("apply_card_move")
         return self._mutate(
-            reason, lambda: self.state.move_cards(cards, to, placement=placement, general=general)
+            reason,
+            lambda: self.state.move_cards(
+                cards, to, placement=placement, general=general, simultaneous=simultaneous
+            ),
         )
 
     def dispatch_card_move(
@@ -934,11 +939,14 @@ class GameRuntime:
     async def _run_dispatch_card_move(self, effect: DispatchCardMoveEffect) -> GameEvent:
         to = effect.to
         reason = effect.reason
-        recipient = to.owner
+        destinations = tuple(dict.fromkeys(move.to_zone for move in effect.moves)) or (to,)
+        recipients = tuple(
+            dict.fromkeys(zone.owner for zone in destinations if zone.owner is not None)
+        )
         event = await self.dispatch(
             MOVE_EVENT,
             actor=effect.actor,
-            targets=(recipient,) if recipient is not None else (),
+            targets=recipients,
             source_skill=effect.source_skill,
             summary=reason,
             payload={
@@ -948,11 +956,13 @@ class GameRuntime:
         )
         if effect.run_hooks:
             for hook in tuple(self._post_move_hooks):
-                await RunCallbackEffect(
-                    callback=hook,
-                    args=(effect.moves, to),
-                    _origin=self._effect_origin,
-                )
+                for zone in destinations:
+                    group = tuple(move for move in effect.moves if move.to_zone == zone)
+                    await RunCallbackEffect(
+                        callback=hook,
+                        args=(group, zone),
+                        _origin=self._effect_origin,
+                    )
         return event
 
     def move_cards(
@@ -966,6 +976,7 @@ class GameRuntime:
         placement: Placement = "append",
         run_hooks: bool = True,
         general: GeneralPlacement | None = None,
+        simultaneous: tuple[CardTransfer, ...] = (),
     ) -> MoveCardsEffect:
         return MoveCardsEffect(
             cards=cards,
@@ -975,6 +986,7 @@ class GameRuntime:
             source_skill=source_skill,
             placement=placement,
             general=general,
+            simultaneous=simultaneous,
             run_hooks=run_hooks,
             _origin=self._effect_origin,
         )
@@ -986,6 +998,7 @@ class GameRuntime:
             reason=effect.reason,
             placement=effect.placement,
             general=effect.general,
+            simultaneous=effect.simultaneous,
         )
         await self.dispatch_card_move(
             moves,

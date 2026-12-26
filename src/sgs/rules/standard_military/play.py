@@ -23,7 +23,7 @@ from sgs.contracts.action import ResponseProgress
 from sgs.contracts.choice import Options, Subset
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
-from sgs.engine.state import CardMove, GameState, Placement, ZoneKind, ZoneRef
+from sgs.engine.state import CardMove, CardTransfer, GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     PER_NAME_USE_LIMIT_KEY,
     TRICK_DISTANCE_LIMIT_KEY,
@@ -1193,32 +1193,24 @@ async def _move_cards_with_loss_outcomes(
     actor: PlayerId | None = None,
     source_skill: SkillId | None = None,
     placement: Placement = "append",
+    simultaneous: tuple[CardTransfer, ...] = (),
 ) -> tuple[RecoveryOutcome, ...]:
     """Move cards with shared equipment-loss hook semantics and typed outcomes."""
 
-    state = ctx._engine.state
-    leaving: list[tuple[PlayerId, CardId]] = []
-    for card in cards:
-        location = state.locations.get(card)
-        if (
-            location is not None
-            and location.kind is ZoneKind.EQUIPMENT
-            and location.owner is not None
-            and location != to
-        ):
-            leaving.append((location.owner, card))
-    await ctx._engine.move_cards(
+    moves = await ctx._engine.move_cards(
         cards,
         to,
         reason=reason,
         actor=actor,
         source_skill=source_skill,
         placement=placement,
+        simultaneous=simultaneous,
         run_hooks=False,
     )
     recoveries: list[RecoveryOutcome] = []
-    for owner, card in leaving:
-        recoveries.extend(await resolve_equipment_loss(ctx, owner, card))
+    for move in moves:
+        if move.from_zone.kind is ZoneKind.EQUIPMENT and move.from_zone.owner is not None:
+            recoveries.extend(await resolve_equipment_loss(ctx, move.from_zone.owner, move.card))
     return tuple(recoveries)
 
 
@@ -1767,6 +1759,7 @@ class ClosedPlayRules:
         actor: PlayerId | None = None,
         source_skill: SkillId | None = None,
         placement: Placement = "append",
+        simultaneous: tuple[CardTransfer, ...] = (),
     ) -> tuple[RecoveryOutcome, ...]:
         """Move cards and run registered equipment-loss capabilities centrally.
 
@@ -1784,6 +1777,7 @@ class ClosedPlayRules:
             actor=actor,
             source_skill=source_skill,
             placement=placement,
+            simultaneous=simultaneous,
         )
 
     async def _discard_cards(

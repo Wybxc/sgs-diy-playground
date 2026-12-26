@@ -6,7 +6,14 @@ from hypothesis import strategies as st
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.scheduler import TurnScheduler
-from sgs.engine.state import GameState, IllegalMoveError, PlayerState, ZoneKind, ZoneRef
+from sgs.engine.state import (
+    CardTransfer,
+    GameState,
+    IllegalMoveError,
+    PlayerState,
+    ZoneKind,
+    ZoneRef,
+)
 from sgs.rules.fixture.cards import fixture_deck
 
 DECK = ZoneRef(ZoneKind.DECK)
@@ -314,3 +321,32 @@ def test_scheduler_rejects_duplicate_turn_order_and_unknown_round_leader() -> No
             lambda _player: True,
             round_leader=PlayerId(2),
         )
+
+
+def test_simultaneous_transfer_uses_pre_and_post_indices_and_rejects_bad_second_leg() -> None:
+    state = fresh_state(6)
+    c1, c2, c3, c4, c5, c6 = state.cards_in(DECK)
+    state.move_cards((c2, c4, c6), HAND1)
+    before = state.snapshot()
+    for bad in (
+        CardTransfer((c1,), DECK),
+        CardTransfer((c2,), ZoneRef(ZoneKind.HAND, PlayerId(99))),
+        CardTransfer((c2, CardId(999)), DECK),
+        CardTransfer((c3,), HAND1),
+        CardTransfer((), DISCARD),
+    ):
+        with pytest.raises(IllegalMoveError):
+            state.move_cards((c1,), HAND1, simultaneous=(bad,))
+        assert state.snapshot() == before
+        assert state.invariant_violations() == []
+
+    moved = state.move_cards((c5, c1), HAND1, simultaneous=(CardTransfer((c6, c2), DECK, "top"),))
+    assert state.cards_in(HAND1) == (c4, c5, c1)
+    assert state.cards_in(DECK) == (c6, c2, c3)
+    assert [(m.card, m.from_index, m.to_index) for m in moved] == [
+        (c5, 2, 1),
+        (c1, 0, 2),
+        (c6, 2, 0),
+        (c2, 0, 1),
+    ]
+    assert state.invariant_violations() == []

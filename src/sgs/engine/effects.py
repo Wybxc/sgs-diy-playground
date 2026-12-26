@@ -25,7 +25,7 @@ from sgs.contracts.ids import (
 from sgs.effects import Effect
 
 from .events import ActorStep, GameEvent, TriggerHandler
-from .state import GeneralPlacement, MarkSource, Placement, ZoneRef
+from .state import CardTransfer, GeneralPlacement, MarkSource, Placement, ZoneRef
 
 
 def _new_origin() -> object:
@@ -91,6 +91,7 @@ class MoveCardsEffect(Effect[tuple[Any, ...]]):
     placement: Placement
     run_hooks: bool
     general: GeneralPlacement | None = None
+    simultaneous: tuple[CardTransfer, ...] = ()
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 

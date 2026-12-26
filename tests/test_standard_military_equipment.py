@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from sgs.contracts.ids import CardId, PlayerId, ResolutionId
-from sgs.contracts.trace import EventRecord
+from sgs.contracts.trace import EventRecord, StateRecord, apply_operations
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import CardOperation, Resolution
@@ -168,6 +168,8 @@ def test_use_equip_replaces_weapon_in_occupied_slot_and_discards_old_card() -> N
     state.move_cards((gudingdao,), ZoneRef(ZoneKind.EQUIPMENT, P1))
     enter_play(runtime, 1, 1)
 
+    snapshot = state.snapshot()
+    start = len(recorder.records)
     outcome = drive(runtime, rules.use_equip(P1, crossbow))
 
     assert outcome.status is EquipUseStatus.EQUIPPED
@@ -184,8 +186,19 @@ def test_use_equip_replaces_weapon_in_occupied_slot_and_discards_old_card() -> N
         "card_use.opened",
         "card.target",
         "cards_moved",
-        "cards_moved",
     ]
+    [old, new] = events[-1].payload["moves"]
+    assert (old["card"], old["from_kind"], old["to_kind"]) == (gudingdao, "equipment", "discard")
+    assert (new["card"], new["from_kind"], new["to_kind"]) == (crossbow, "processing", "equipment")
+    assert events[-1].targets == (P1,)
+    # sn=117: two destinations in one movement, no replay state with an empty slot.
+    for record in sorted(recorder.records[start:], key=lambda r: r.seq):
+        if isinstance(record, StateRecord):
+            apply_operations(snapshot, record.operations)
+            zones = snapshot["zones"]
+            assert zones["equipment:1"] in ([gudingdao], [crossbow])
+            assert (gudingdao in zones["discard:"]) == (crossbow in zones["equipment:1"])
+    assert snapshot == state.snapshot()
 
 
 def test_use_equip_replacement_preserves_other_equipment_slots() -> None:
