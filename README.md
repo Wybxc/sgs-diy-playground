@@ -98,6 +98,7 @@ uv run sgs-gate
 - [项目目标与 MVP 验收](docs/goals.md)
 - [当前进度与剩余工作](rulesets/standard-military/ROADMAP.md)
 - [实验使用指南](docs/experiments.md)
+- [从连续响应的配对结果回到原始八人局](experiments/results/consecutive_responses/README.md)
 - [规则与策略作者指南](docs/authoring.md)
 - [规则符合性与正式准入](docs/coverage-gate.md)
 - [规则义务审阅台账](rulesets/standard-military/s0/obligation-audit.md)

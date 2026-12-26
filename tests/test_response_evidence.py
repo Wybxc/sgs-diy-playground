@@ -14,6 +14,7 @@ import pytest
 from experiments.run_consecutive_responses import (
     DEVELOPMENT,
     EVALUATION,
+    PLAN,
     _compare,
     _first_difference,
     build_report,
@@ -23,35 +24,94 @@ from sgs.simulation.development_cli import main
 from sgs.simulation.response_evidence import response_payment_report
 from sgs.trace.serde import document_from_json
 
-
-@pytest.fixture(scope="module")
-def pilot(tmp_path_factory: pytest.TempPathFactory) -> tuple[dict[str, Any], Path]:
-    directory = tmp_path_factory.mktemp("responses")
-    return build_report(seeds=(1227032, 1227036), output_dir=directory), directory
+ARCHIVE = Path(__file__).resolve().parents[1] / "experiments/results/consecutive_responses"
 
 
-def _trace(
-    pilot: tuple[dict[str, Any], Path], index: int = 0, arm: str = "baseline"
-) -> TraceDocument:
-    report, directory = pilot
-    entry = report["pairs"][index][arm]
-    raw = (directory / entry["trace_path"]).read_bytes()
+def _trace(directory: Path, pair: dict[str, Any], arm: str = "baseline") -> TraceDocument:
+    entry = pair[arm]
+    path = directory / entry["trace_path"]
+    raw = (
+        gzip.decompress(path.with_suffix(".json.gz").read_bytes())
+        if not path.exists()
+        else path.read_bytes()
+    )
     assert sha256(raw).hexdigest() == entry["sha256"]
     return document_from_json(raw.decode())
 
 
-def test_pilot_distinguishes_payment_damage_and_replacement_costs(
-    pilot: tuple[dict[str, Any], Path],
-) -> None:
-    report, _ = pilot
+@pytest.fixture(scope="module")
+def pilot() -> tuple[dict[str, Any], dict[str, Any]]:
+    original = json.loads((ARCHIVE / "development/summary.json").read_bytes())
+    pair, ice = [p for p in original["pairs"] if p["seed"] in (1227032, 1227036)]
+    return pair, ice
+
+
+def test_production_pair_has_shared_initial_state_and_replays(tmp_path: Path) -> None:
+    report = build_report(seeds=(1227032,), output_dir=tmp_path)
     assert not set(DEVELOPMENT).intersection(EVALUATION)
     assert len(EVALUATION) == len(set(EVALUATION)) == 64
     assert not report["admitted"] and report["stage"] == "development"
     assert all(item["consistent"] for item in report["replay_verification"]["variants"].values())
-    assert report["comparison"]["included_pairs"] == 2
-    pair, ice = report["pairs"]
-    before = _trace(pilot)
-    after = _trace(pilot, arm="planned")
+    assert report["comparison"]["included_pairs"] == 1
+    (pair,) = report["pairs"]
+    before, after = (_trace(tmp_path, pair, arm) for arm in ("baseline", "planned"))
+    assert _first_difference(before, after) == pair["first_difference"]
+    for doc, arm in [(before, "baseline"), (after, "planned")]:
+        assert response_payment_report(doc)["metrics"] == pair[arm]["metrics"]
+
+
+@pytest.mark.parametrize(
+    ("stage", "digest", "seeds", "samples", "included"),
+    [
+        (
+            "development",
+            "1943da6b62259b613bf42dc17bf3082aefa8f56c27b927f41b18b3266cc14cdd",
+            DEVELOPMENT,
+            {1227032, 1227036},
+            24,
+        ),
+        (
+            "evaluation",
+            "07fa6bebd2d1480bd07feb2279cea97e4618a205d6b334bf3bc7680de91f204a",
+            EVALUATION,
+            {1227207, 1227223, 1227231},
+            63,
+        ),
+    ],
+)
+def test_archived_estimates_and_evidence(
+    stage: str, digest: str, seeds: tuple[int, ...], samples: set[int], included: int
+) -> None:
+    directory = ARCHIVE / stage
+    raw = (directory / "summary.json").read_bytes()
+    assert sha256(raw).hexdigest() == digest
+    report = json.loads(raw)
+    assert report["plan_sha256"] == sha256(PLAN.read_bytes()).hexdigest()
+    assert tuple(p["seed"] for p in report["pairs"]) == seeds
+    assert report["comparison"] == _compare(report["pairs"])
+    assert report["comparison"]["included_pairs"] == included
+    for pair in report["pairs"]:
+        assert pair["included"] == (pair["seed"] != 1227207)
+        if pair["seed"] not in samples:
+            continue
+        docs = []
+        for arm in ("baseline", "planned"):
+            doc = _trace(directory, pair, arm)
+            assert doc.schema_version == 13 and doc.scenario["provenance"] == report["provenance"]
+            assert len(doc.records) == pair[arm]["records"]
+            assert len(doc.decisions) == pair[arm]["decisions"]
+            observed = response_payment_report(doc)
+            assert observed == {k: pair[arm][k] for k in observed}
+            docs.append(doc)
+        assert _first_difference(docs[0], docs[1]) == pair["first_difference"]
+
+
+def test_pilot_distinguishes_payment_damage_and_replacement_costs(
+    pilot: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    pair, ice = pilot
+    before = _trace(ARCHIVE / "development", pair)
+    after = _trace(ARCHIVE / "development", pair, "planned")
     offset = pair["first_difference"] - 1
     assert before.records[:offset] == after.records[:offset]
     base = pair["baseline"]["windows"][0]
@@ -76,9 +136,9 @@ def test_pilot_distinguishes_payment_damage_and_replacement_costs(
 
 
 def test_truncation_rejected_decisions_or_inconsistent_materials_never_become_zero_costs(
-    pilot: tuple[dict[str, Any], Path],
+    pilot: tuple[dict[str, Any], dict[str, Any]],
 ) -> None:
-    doc = _trace(pilot)
+    doc = _trace(ARCHIVE / "development", pilot[0])
     row = response_payment_report(doc)["windows"][0]
     i = row["commitments"][0] - 1
     receipt = doc.records[i]
@@ -106,7 +166,7 @@ def test_truncation_rejected_decisions_or_inconsistent_materials_never_become_ze
         _first_difference(
             doc, replace(doc, records=(*doc.records[:i], forged, *doc.records[i + 1 :]))
         )
-    included = pilot[0]["pairs"][0]
+    included = pilot[0]
     comparison = _compare([included, {"included": False}])
     assert comparison["planned_pairs"] == 2 and comparison["included_pairs"] == 1
     assert comparison["estimates"]["partial_then_loss"]["mean_difference"] == -1
@@ -114,10 +174,9 @@ def test_truncation_rejected_decisions_or_inconsistent_materials_never_become_ze
 
 
 def test_cli_can_read_progress_or_report_missing_old_schema_without_resimulation(
-    pilot: tuple[dict[str, Any], Path], tmp_path: Path
+    pilot: tuple[dict[str, Any], dict[str, Any]], tmp_path: Path
 ) -> None:
-    report, directory = pilot
-    path = directory / report["pairs"][0]["baseline"]["trace_path"]
+    path = ARCHIVE / "development" / (pilot[0]["baseline"]["trace_path"] + ".gz")
     old = Path("experiments/results/trace_cases/partial_response/match.trace.json.gz")
     target = tmp_path / "evidence.json"
     md = tmp_path / "evidence.md"

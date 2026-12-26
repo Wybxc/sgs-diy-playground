@@ -100,6 +100,8 @@ uv run python -m experiments.run_candidate_substitution_experiment
 
 ## 连续支付的实际代价
 
+可直接复核[已归档的八人对照和十份轨迹](../experiments/results/consecutive_responses/README.md)。种子 1227223 演示了为什么少一次询问不一定代表少一次受伤。
+
 研究部分支付后是否仍直接受伤，先读[对照设计](../experiments/plans/consecutive_responses.md)。开发种子与独立评估分目录运行。以下命令从仓库根目录执行。
 
 ```sh
