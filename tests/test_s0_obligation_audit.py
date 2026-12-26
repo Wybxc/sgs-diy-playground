@@ -55,7 +55,6 @@ READY_IDS = {
     "card-rule:八卦阵",
     "card-rule:仁王盾",
     "card-rule:藤甲",
-    "card-rule:白银狮子",
     "card-rule:古锭刀",
     "card-rule:寒冰剑",
     "card-rule:贯石斧",
@@ -140,7 +139,6 @@ READY_IDS = {
     "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
     "timing:inserted-and-multi-target",
-    "timing:card-use-windows",
     "timing:damage-windows",
     "timing:delayed-trick-judgment",
     "timing:death-and-terminal",
@@ -175,7 +173,7 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> None:
+def test_audit_expands_all_131_obligations_and_keeps_formal_gate_blocked() -> None:
     report = build_obligation_audit_report(S0)
     catalog = load_candidate_catalog(S0 / "manifest")
     catalog_ids = {item.id for item in catalog.requirements}
@@ -183,11 +181,11 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
 
     assert report["schema"] == AUDIT_REPORT_SCHEMA
     assert report["baseline"] == "bahamut-2018.3-16"
-    assert len(catalog_ids) == 130
-    assert len(entries) == 130
+    assert len(catalog_ids) == 131
+    assert len(entries) == 131
     assert {entry["obligation_id"] for entry in entries} == catalog_ids
-    assert len({entry["obligation_id"] for entry in entries}) == 130
-    assert sum(group["total"] for group in report["by_group"].values()) == 130
+    assert len({entry["obligation_id"] for entry in entries}) == 131
+    assert sum(group["total"] for group in report["by_group"].values()) == 131
     assert set(report["summary"]["readiness"]) <= {
         "blocked_implementation",
         "blocked_source",
@@ -227,7 +225,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert formal == {
         "status": "blocked",
         "ruleset_version": gate.ruleset_version,
-        "required": 130,
+        "required": 131,
         "covered": 0,
         "issue_codes": [
             "MISSING_COVERAGE",
@@ -240,10 +238,10 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
         "frozen_obligations": 0,
         "note": formal["note"],
     }
-    assert gate.status == "blocked" and gate.required == 130 and gate.covered == 0
+    assert gate.status == "blocked" and gate.required == 131 and gate.covered == 0
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
-    assert report["summary"]["total"] == 130
+    assert report["summary"]["total"] == 131
     assert report["summary"]["candidate_reviews_total"] == 95
 
 
@@ -364,7 +362,7 @@ def test_checked_in_reports_are_current_and_check_detects_tampering(
     assert generated_md == (S0 / "obligation-audit.md").read_text(encoding="utf-8")
     capsys.readouterr()
     assert main(["--s0-dir", str(s0), "--check"]) == 0
-    assert "total=130" in capsys.readouterr().out
+    assert "total=131" in capsys.readouterr().out
 
     payload = _read(s0 / "obligation-audit.report.json")
     payload["formal_admission"]["status"] = "admitted"
@@ -494,7 +492,7 @@ def test_removing_full_duty_evidence_downgrades_readiness_without_changing_gate(
     }
     assert report["formal_admission"]["status"] == "blocked"
     assert report["formal_admission"]["covered"] == 0
-    assert report["formal_admission"]["required"] == 130
+    assert report["formal_admission"]["required"] == 131
 
 
 def test_ready_requires_confirmed_source_interpretation_separate_from_implementation(
@@ -641,8 +639,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
     assert report["sources"]["fallwaterhouse-2012-04-27"]["role"] == (
         "independent-historical-cross-check"
     )
-    assert report["summary"]["interpretation_records"] == {"confirmed": 77}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 77
+    assert report["summary"]["interpretation_records"] == {"confirmed": 78}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 78
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 13
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
@@ -652,6 +650,10 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
             assert details["distinguishing_cases"], interpretation_id
         assert all(item["kind"] != "implementation_trace" for item in details["cross_checks"])
 
+    treasure = report["interpretations"]["interp.wooden-ox-storage-permission"]
+    assert treasure["status"] == "confirmed"
+    assert treasure["source_fidelity_anchor_count"] == 3
+    assert len(treasure["distinguishing_cases"]) == 3
     placements = report["interpretations"]["interp.named-general-placements"]
     assert placements["status"] == "confirmed" and len(placements["cross_checks"]) == 2
     assert len(placements["distinguishing_cases"]) >= 2
@@ -665,7 +667,7 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
     assert not active["open_questions"]
     assert active["conformance_checks"] and not active["competing_interpretations"]
     assert report["formal_admission"]["status"] == "blocked"
-    assert report["formal_admission"]["required"] == 130
+    assert report["formal_admission"]["required"] == 131
     assert report["formal_admission"]["covered"] == 0
 
 

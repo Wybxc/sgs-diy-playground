@@ -351,7 +351,7 @@ def test_category_evidence_is_linked_and_gate_stays_blocked() -> None:
     assert ledger.entries == ()
     assert catalog.status == "candidate-not-locked"
     assert report.status == "blocked"
-    assert (report.required, report.covered) == (130, 0)
+    assert (report.required, report.covered) == (131, 0)
 
 
 def _test_nodes() -> set[str]:

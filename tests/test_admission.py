@@ -73,13 +73,13 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
     catalog = load_candidate_catalog(S0 / "manifest")
     assert catalog.name == "standard-military"
     assert catalog.status == "candidate-not-locked"
-    assert len(catalog.requirements) == 130
+    assert len(catalog.requirements) == 131
     by_kind = {
         kind: [item for item in catalog.requirements if item.kind == kind]
         for kind in ("card", "general", "skill", "mode", "timing", "modifier", "counter")
     }
     assert {kind: len(items) for kind, items in by_kind.items()} == {
-        "card": 43,
+        "card": 44,
         "general": 25,
         "skill": 40,
         "mode": 6,
@@ -96,7 +96,7 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
         "modifier",
         "counter",
     }
-    assert len({item.id for item in catalog.requirements}) == 130
+    assert len({item.id for item in catalog.requirements}) == 131
     assert [gap.id for gap in catalog.scope_gaps] == [
         "scope:card:木牛流马",
     ]
@@ -106,6 +106,11 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
     assert len(by_id["card-rule:杀"].sources) == 30
     assert by_id["card-rule:雷杀"].title == "雷杀（9 张实体牌）"
     assert "card-rule:酒" in by_id
+    assert by_id["card-rule:木牛流马"].sources == ("cards.target.json#hist-i001",)
+    sources = [source for item in by_kind["card"] for source in item.sources]
+    target = json.loads((S0 / "manifest/cards.target.json").read_bytes())
+    assert len(set(sources)) == len(sources) == 161
+    assert set(sources) == {f"cards.target.json#{card['id']}" for card in target["cards"]}
     assert by_id["general:std-general-09"].title == "关羽"
     assert by_id["skill:std-general-09:武圣"].title == "关羽·武圣"
     assert "skill:std-general-10:咆哮" in by_id
@@ -138,10 +143,10 @@ def test_checked_in_candidate_ledger_is_well_formed_but_blocks_formal_experiment
     report = evaluate_admission(catalog, ledger)
     assert report.status == "blocked"
     assert not report.admitted
-    assert report.required == 130 and report.covered == 0
-    assert len(report.missing) == 130
+    assert report.required == 131 and report.covered == 0
+    assert len(report.missing) == 131
     found = codes(report)
-    assert found.count("MISSING_COVERAGE") == 130
+    assert found.count("MISSING_COVERAGE") == 131
     assert found.count("RULESET_NOT_FROZEN") == 1
     assert found.count("UNRESOLVED_SCOPE_GAP") == 1
     assert "REQUIRED_FACET_MISSING" not in found
@@ -322,7 +327,7 @@ def test_ledger_loader_validates_schema_and_cli_reports_blocked(tmp_path: Path, 
     payload = json.loads(captured.out)
     assert payload["schema"] == REPORT_SCHEMA
     assert payload["status"] == "blocked"
-    assert payload["required"] == 130 and payload["covered"] == 0
+    assert payload["required"] == 131 and payload["covered"] == 0
     assert "RULESET_NOT_FROZEN" in [issue["code"] for issue in payload["issues"]]
 
     assert main(["--s0-dir", str(tmp_path / "absent")]) == 2
@@ -333,7 +338,7 @@ def test_workspace_evaluator_uses_candidate_ledger_and_exposes_counts() -> None:
     report = evaluate_s0_workspace(S0)
     assert not report.admitted
     assert report.ruleset == "standard-military"
-    assert report.ruleset_version == "s0-candidate-2026-12-17"
+    assert report.ruleset_version == "s0-candidate-2026-12-27"
     assert report.covered == 0
     assert "card-rule:杀" in report.missing
     assert "skill:std-general-09:武圣" in report.missing
@@ -404,11 +409,11 @@ def test_frozen_workspace_requires_exact_candidate_scope_and_admits_complete_led
 
     report = evaluate_s0_workspace(s0)
     assert report.admitted and report.status == "admitted"
-    assert report.required == report.covered == 130
+    assert report.required == report.covered == 131
     assert report.issues == ()
     assert main(["--s0-dir", str(s0)]) == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["status"] == "admitted" and payload["covered"] == 130
+    assert payload["status"] == "admitted" and payload["covered"] == 131
 
     ledger_path = s0 / FROZEN_LEDGER_FILENAME
     ledger_doc = json.loads(ledger_path.read_text(encoding="utf-8"))
@@ -460,3 +465,28 @@ def test_admission_module_does_not_import_runtime_or_fixture_implementations() -
     assert "sgs.rules" not in source
     assert "sgs.engine" not in source
     assert "sgs.strategy" not in source
+
+
+@pytest.mark.parametrize("corruption", ["omit", "relabel", "face", "duplicate", "base", "version"])
+def test_physical_identity_deck_cannot_shrink_or_drift_from_reviewed_sources(
+    tmp_path: Path, corruption: str
+) -> None:
+    manifest = tmp_path / "manifest"
+    shutil.copytree(S0 / "manifest", manifest)
+    path = manifest / ("cards.candidate.json" if corruption == "base" else "cards.target.json")
+    doc = json.loads(path.read_bytes())
+    cards = doc["cards"]
+    if corruption == "omit":
+        cards.pop()
+        doc["counts"]["total"] -= 1
+    elif corruption == "version":
+        doc["baseline"] = "another edition"
+    elif corruption == "relabel":
+        cards[-1]["name"] = cards[-2]["name"]
+    elif corruption == "duplicate":
+        cards[-1]["id"] = cards[0]["id"]
+    else:
+        cards[-1]["rank"] = 4
+    path.write_text(json.dumps(doc))
+    with pytest.raises(AdmissionInputError, match="card"):
+        load_candidate_catalog(manifest)

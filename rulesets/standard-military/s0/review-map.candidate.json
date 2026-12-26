@@ -5,7 +5,7 @@
   "ruleset": "standard-military",
   "formal_admission": false,
   "coverage_gate_effect": "none",
-  "scope_note": "This file records narrow source checks, concrete fixes and remaining gaps for shared settlement paths. It is not a coverage ledger entry, does not freeze any manifest, and does not change the 0/130 candidate coverage count. A pass_narrow or fixed_deviation item proves only the listed constraint, never the whole candidate obligation.",
+  "scope_note": "This records narrow source checks, fixes and remaining gaps. Admission counts in individual historical reviews refer to their original 130-item snapshot. The 131-item candidate catalog now includes 木牛流马. Only the live admission report establishes current counts. No narrow review freezes a manifest or grants formal credit.",
   "status_definitions": {
     "pass_narrow": "The listed narrow constraint is supported by the cited historical-baseline distillation and passing production-path tests; unspecified parts remain open.",
     "fixed_deviation": "A concrete mismatch was reproduced, fixed in the shared production/domain path, and covered by a regression test.",

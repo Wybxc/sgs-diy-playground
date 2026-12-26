@@ -687,5 +687,5 @@ def test_turn_phase_evidence_is_linked_and_formal_admission_stays_blocked() -> N
     report = evaluate_admission(catalog, ledger)
     assert catalog.status == "candidate-not-locked"
     assert report.status == "blocked"
-    assert (report.required, report.covered) == (130, 0)
+    assert (report.required, report.covered) == (131, 0)
     assert {"RULESET_NOT_FROZEN", "MISSING_COVERAGE"} <= {issue.code for issue in report.issues}

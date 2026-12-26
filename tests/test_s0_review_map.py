@@ -68,7 +68,7 @@ def test_review_map_is_candidate_only_and_does_not_change_admission_gate() -> No
     report = evaluate_admission(catalog, ledger)
     assert catalog.status == "candidate-not-locked"
     assert report.status == "blocked"
-    assert (report.required, report.covered) == (130, 0)
+    assert (report.required, report.covered) == (131, 0)
     assert "RULESET_NOT_FROZEN" in {issue.code for issue in report.issues}
 
 

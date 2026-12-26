@@ -2,12 +2,12 @@
   "schema": "sgs.s0.scope-gaps.candidate/1",
   "status": "candidate-not-locked",
   "ruleset": "standard-military",
-  "note": "Known unresolved scope gaps outside the current 130 candidate requirements. The admission gate must remain blocked while any entry here is unresolved.",
+  "note": "Outstanding scope decisions for the 131 candidate requirements. The admission gate must remain blocked while any entry here is unresolved.",
   "gaps": [
     {
       "id": "scope:card:木牛流马",
       "kind": "card",
-      "title": "历史身份目标牌堆含方块5【木牛流马】（161 张），160 张候选牌表尚未建立其完整效果、适用版本与生产义务",
+      "title": "已按身份牌堆增加 card-rule:木牛流马，仍须冻结方块5的版本适用、仓廪权限、转移与失去装备的完整交互",
       "sources": [
         "manifest/cards.target.json#hist-i001",
         "manifest/treasure-effects.target.json#木牛流马",

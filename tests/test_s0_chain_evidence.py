@@ -744,7 +744,7 @@ def test_chain_evidence_is_linked_and_admission_stays_blocked() -> None:
     assert ledger.entries == ()
     assert catalog.status == "candidate-not-locked"
     assert report.status == "blocked"
-    assert (report.required, report.covered) == (130, 0)
+    assert (report.required, report.covered) == (131, 0)
     assert verification["admission"] == {
         "status": "blocked",
         "formal_covered": False,

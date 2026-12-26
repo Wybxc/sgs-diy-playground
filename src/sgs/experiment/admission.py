@@ -25,6 +25,9 @@ from typing import Any, Literal
 LEDGER_SCHEMA = "sgs.coverage-ledger/1"
 REPORT_SCHEMA = "sgs.experiment.admission-report/1"
 CARDS_SCHEMA = "sgs.s0.card-manifest.candidate/1"
+# Ordered physical ids, faces, packs and EX flags from the selected identity
+# structure. The printed-skill review and its separate gate remain independent.
+_TARGET_ROWS_SHA256 = "d391065c93fc63f10ea6af334095cbf7375025f49881cb8691c775f7dfa50457"
 GENERALS_SCHEMA = "sgs.s0.general-roster.candidate/1"
 IDENTITY_SCHEMA = "sgs.s0.identity-mode.candidate/1"
 SETTLEMENT_SCHEMA = "sgs.s0.settlement-contract.candidate/1"
@@ -35,8 +38,7 @@ FROZEN_CATALOG_SCHEMA = "sgs.s0.frozen-catalog/1"
 FROZEN_CATALOG_FILENAME = "requirements.frozen.json"
 FROZEN_LEDGER_FILENAME = "coverage.frozen.json"
 
-# Formal runs need all of these; candidate manifests currently supply only the
-# first three. Mode/timing contracts remain separate S0 work.
+# Listing all facets does not by itself establish admission.
 REQUIRED_FACETS = frozenset({"card", "general", "skill", "mode", "timing", "modifier", "counter"})
 SETTLEMENT_KINDS = frozenset({"timing", "modifier", "counter"})
 ReportStatus = Literal["admitted", "blocked"]
@@ -235,14 +237,32 @@ def load_candidate_catalog(
     ):
         msg = "scope-gaps.candidate.json is not the expected candidate scope-gap manifest"
         raise AdmissionInputError(msg)
-    raw_cards = cards_doc.get("cards")
+    target = _read_object(manifest_dir / "cards.target.json")
+    raw_cards = target.get("cards")
+    if (
+        target.get("schema") != "sgs.s0.target-card-manifest/1"
+        or target.get("status") != "structure-locked-effects-pending"
+        or target.get("ruleset") != ruleset
+        or target.get("baseline") != "bahamut-2018.3-16"
+        or not isinstance(raw_cards, list)
+        or len(raw_cards) != 161
+        or not isinstance(target.get("counts"), dict)
+        or target["counts"].get("total") != len(raw_cards)
+    ):
+        raise AdmissionInputError("expected the selected 161-card identity structure")
+    canonical = json.dumps(raw_cards, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    if hashlib.sha256(canonical.encode()).hexdigest() != _TARGET_ROWS_SHA256:
+        raise AdmissionInputError("target physical card identities or faces changed")
+    # Preserve the original 160-row transcription as a cross-check. It must
+    # not silently set the scope of the historical identity ruleset.
+    if cards_doc.get("cards") != raw_cards[:160]:
+        raise AdmissionInputError("candidate and target card sources disagree")
     raw_generals = generals_doc.get("generals")
     raw_mode_requirements = identity_doc.get("requirements")
     raw_settlement_requirements = timing_doc.get("requirements")
     raw_scope_gaps = scope_gaps_doc.get("gaps")
     if (
-        not isinstance(raw_cards, list)
-        or not isinstance(raw_generals, list)
+        not isinstance(raw_generals, list)
         or not isinstance(raw_mode_requirements, list)
         or not isinstance(raw_settlement_requirements, list)
         or not isinstance(raw_scope_gaps, list)
@@ -267,7 +287,7 @@ def load_candidate_catalog(
                 id=f"card-rule:{card_name}",
                 kind="card",
                 title=f"{card_name}（{len(physical_ids)} 张实体牌）",
-                sources=tuple(f"cards.candidate.json#{card_id}" for card_id in physical_ids),
+                sources=tuple(f"cards.target.json#{card_id}" for card_id in physical_ids),
             )
         )
 
@@ -380,7 +400,7 @@ def load_candidate_catalog(
     }
     return RequirementCatalog(
         name=ruleset,
-        version="s0-candidate-2026-12-17",
+        version="s0-candidate-2026-12-27",
         status=CANDIDATE_STATUS,
         requirements=tuple(requirements),
         facets=facets,
@@ -391,7 +411,7 @@ def load_candidate_catalog(
 def load_frozen_catalog(manifest_dir: Path) -> RequirementCatalog:
     """Load a strict frozen catalog derived from the current candidate scope.
 
-    A frozen catalog cannot silently shrink the 130 candidate requirements or
+    A frozen catalog cannot silently shrink the candidate requirements or
     drop a known scope gap. It must match the current candidate requirement
     identities, kinds, titles and sources exactly and record a non-empty
     resolution with sources for every declared scope gap. The candidate source
