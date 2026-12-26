@@ -1,0 +1,826 @@
+{
+  "schema": "sgs.development-rule-regression/1",
+  "admitted": false,
+  "summary_sha256": {
+    "before": "26f11bd6e4bc6493064d4dd2b9020d93481493c35c7d6a85d153d8a01cff9c7e",
+    "after": "1a5a7bb4b416ca527e4100a60680f5290728acd6d37d72638632a5a2d5de66e5"
+  },
+  "pairs": [
+    {
+      "seed": 1227061,
+      "game_id": "standard-military-development-1227061",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "36a0acb49c63838c2e87b5d1981cfda4bf8c203bcc649625c0ca0bad768598b9",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "50614ee5ffceb64cc293637892fb5a9aa12999a18c33ca5c1af3fe537d85fdbe",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227062,
+      "game_id": "standard-military-development-1227062",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "6dbb12031263f9bb14cf41c37bc2efc9140b4b82d8a3846a98210db18a7d5b73",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "918b538b911daefb94bd265ee7a6170ef609f91c5572c6e96772277f991ee16b",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227063,
+      "game_id": "standard-military-development-1227063",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "bd0a61ec8e4631311e2b167a7f1b9ba4a89ce1a7d4685cddeb2cca10eccc5f34",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "b5961d2589cbba430cd1263a19b2108fe3b72bfcb46790919e767e07f16aa7bc",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227064,
+      "game_id": "standard-military-development-1227064",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "e2d8aa233387fe8e75e3607b7ed589f30ae200895aa71277d21776ac73d940b0",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "a200f1bcfefd1c817f7f08a3b53bdcee445e458f10f679ecbf27c0d20a45b3c4",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227065,
+      "game_id": "standard-military-development-1227065",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "5b694b76f077a37cd546d2fed42afc0d062208a2a5ba46838e3dfa7557c1ffc5",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "4c4dd24c1ad32c019013f2d9b036404b544f8b66d37ce12440748aa1f13d665c",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227066,
+      "game_id": "standard-military-development-1227066",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "5ea9a40642928cbcd92f99cf457a5d095db608253168a791693b4062c3421755",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "38a3a84990d22a786ee8c9ee544014049dcd32aa2f4548211eda28a4ec870ae8",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227067,
+      "game_id": "standard-military-development-1227067",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "31d20df82e82bc14b85957ec90ab56c38fb2084c595e1d3a0a514e2697f7b779",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "af60eeaeeec1947799ba0efd92efbbe0aab5025f9eadc76ccc002b5cf070aeb4",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227068,
+      "game_id": "standard-military-development-1227068",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "aedebc169cd43e993eb57cc502b3744fca180f88522272baad83307773871dd6",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "164d4979498096fca987e6e3069f993775f931805b333173921d25703ba78fa8",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227069,
+      "game_id": "standard-military-development-1227069",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "87b3bcf9118f2150990da89b32965968be848d67879d6343059a9597cc5a6519",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "00ed9e36aee4d17ec3d635d6c99e2591bff7f2ba46f278f763379890490e847d",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227070,
+      "game_id": "standard-military-development-1227070",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "61ef4cfa7dda9befe7165a8390d368443f0ad3ac8f4a2cdb0481cdac48b05d80",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "d8fa0c151b6cd78a6afbd7223ace9dffd86456ab4165bffa8cd09122a543d3a2",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227071,
+      "game_id": "standard-military-development-1227071",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "e01f70ccab99de1c83bd9a7af61015355031246fd5852bbbcc725a683540db5f",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "446455ffb2e6db60d076ff93fa63932f90efc1c3293889b93761662f388b32a5",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227072,
+      "game_id": "standard-military-development-1227072",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "9a1f8b84dfdd8503574d03cd9aaaa3932dab9418f5bae1fbe69b48abbe8b8a7e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "c9936850cddf59e9b21955bf3acb3f09a69d4f7902af2c0036cb7f5f1c62b307",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227073,
+      "game_id": "standard-military-development-1227073",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "3f5d8c6d9c4d1b3619d682a8876a38dc088dcab27fb23b7f19b4e5e6127ca6ae",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "eec2db22eb993a8a66e7d8234b4f4c935f946ee9797b32496f2b52747bfb7c92",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227074,
+      "game_id": "standard-military-development-1227074",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "59c67dc5a62a0337018ecc0bbcb203cea8b0eb637d585d67983b467ad59451f9",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "fe26bd153608d533a8650fda4cad79bb28ecffc2bfe033e3fe717febcd9bb0d9",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227075,
+      "game_id": "standard-military-development-1227075",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "9349f5de184a7d3108e160095b11299190d0ab30a595b20988c2865e0358ecf7",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "c23caa6edd68f216637eb648cd0ed83eb26bbe84b5bddde7bc38eca526bdf5b2",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227076,
+      "game_id": "standard-military-development-1227076",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "92e318035063decd2fce8b70de13600137da59c3f5bb1367bfd32c04e38dd7ea",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "30a67b02fca5d814fb4a9d0a895cf588d9ab06afb9117e42cd5f8e2c9580169b",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227077,
+      "game_id": "standard-military-development-1227077",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "8ff251f05a9acd80681fd00a2c6d6c167c3b4a24c599a0b8a23a92b6f9910d2c",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "99706fa363d8c6608fa0a9ce9b3e2680fac862d52334c86fc7c84df85fab50ee",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227078,
+      "game_id": "standard-military-development-1227078",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "fb597eea3a22bf6d422211820bf6dcb09535c0f462b1867a3f2f233f707ce47a",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "e6515a3d2cdd5d0aea135fe89ffbea7b5c50928de6878a59c2757f76dd2abe69",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227079,
+      "game_id": "standard-military-development-1227079",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "capped",
+        "sha256": "b6a03297f5391852b2694fc1e7e363c912eb13efc4c8040233ecdf0a08a3cea7",
+        "archived": null
+      },
+      "after": {
+        "status": "capped",
+        "sha256": "45e76963adfaead9d7d5d2ca5fb7dcb1e07f389b2477e0d05e1d5fbe053f735d",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227080,
+      "game_id": "standard-military-development-1227080",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "capped",
+        "sha256": "711a2e122a2d49659dcefed3da6979bd90e1ee3fd2b70e025b77f4fdb1999205",
+        "archived": null
+      },
+      "after": {
+        "status": "capped",
+        "sha256": "ac852506b6546f39790400b21bd04e51d4617793f1edd06e3fe46d6e81742b46",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227081,
+      "game_id": "standard-military-development-1227081",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "3089c8b2feda1adeb1e950524e85e56575ff2bd8c8af7e256a42419da36f7fb5",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "61f03da9112d060d3c8b7f0db93c25157763c46d929fc5315f9049e201d67361",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227082,
+      "game_id": "standard-military-development-1227082",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "cf2276748ea417e7837750ce273dd659251c01f9b9074511b22488ff5bd981c7",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "224cf0906fe3c5bbd09083f9d55890111a489546de7a70a8081f68a6ce2d82c1",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227083,
+      "game_id": "standard-military-development-1227083",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "c6f098d60e49e5b669da9756f4adc5c2f7a18272edf48e61fd73490fb092bcab",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "44831620b6ed6009b964559629960a99cfa43ea65494680dfa2dac96381b6408",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227084,
+      "game_id": "standard-military-development-1227084",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "69546c7eb330e74b97a8e537df075500ce10746e088bacb30fe13057a29a3120",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "a665c304fe7a1cae7908fe6dfa0aff5d56b10744324163694b91052f15eb2f57",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227085,
+      "game_id": "standard-military-development-1227085",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "7aaac12445a7d83398a49d3ef1240ce79d73b7a566126d122396bc97fa18758b",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "4f22d6f5c0eeae637e5f16e3241774db474790398e786752a734ba9085e81aeb",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227086,
+      "game_id": "standard-military-development-1227086",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "b0ae65704a6fff2d67396f486e1143a035661b189952c7271275a6ae0d3905af",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "e3a9c346f0fa198d66cf797c28e20350ea92a2a67172a5bcb68515030dca600d",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227087,
+      "game_id": "standard-military-development-1227087",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "ce876a5439671c09541b9df5fe2d3347017bee4d0189cd609f0400f2ebb75a76",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "d14cdeba0e79c23acaf858b40eed76e37f1de30d2c41cb1bd919ad502477a673",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227088,
+      "game_id": "standard-military-development-1227088",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "capped",
+        "sha256": "072af25558ea28a7fc56ef6a929d27a1d704bfe00fbf1c0f3a85ce98a6ebf331",
+        "archived": null
+      },
+      "after": {
+        "status": "capped",
+        "sha256": "fe2e8f09b3dee6ffbbfb96a240e09cebf8b621a9e1c785dfaf10caada6e06811",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227089,
+      "game_id": "standard-military-development-1227089",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "e2e8eb5a29ded9a5d1bd35e76267513f174aec33c4cf79bf1ed2666710318e34",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "94786b8e44e2d4554d3aac08d732ea5f26674caa4726998d43510fdaa7f0674e",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227090,
+      "game_id": "standard-military-development-1227090",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "08c3363fff4d61611b15638ed13fab62037aa399b5bf5f36ba70126949465e9e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "e342bb74ce27cab3c049ad6a78cd021667bf9f7e852ba60d6cc57f8c00c95a07",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227091,
+      "game_id": "standard-military-development-1227091",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "500d02131e220948df619220ddc06cbb7af130c64075070f0287591f0e18aff6",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "5fd96f4f4501e4e4aa8b8fa6453e9e88fbb16752779017cec38e1995df30a67e",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227092,
+      "game_id": "standard-military-development-1227092",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "314df9b7304cdeff54df351e3cbe420d7b0fb0176ab345b4efc4cb61325980c0",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "a95bb293ec2c090d4e468a54de62930c41756287490729bbec42e24f66c6626c",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227093,
+      "game_id": "standard-military-development-1227093",
+      "first_different_seq": 912,
+      "same_outcome": false,
+      "same_final_state": false,
+      "before": {
+        "status": "rule-violation",
+        "sha256": "0e9e91558a1ad51d12bb13ff3d50a26fe69172e0f77cd1a21fc4000b901b3014",
+        "archived": "before/traces/1227093.trace.json.gz"
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "53f616fbf77de8f307f28f24cf7554928b05c27313b67749c02618d81d1f81c0",
+        "archived": "after/traces/1227093.trace.json.gz"
+      }
+    },
+    {
+      "seed": 1227094,
+      "game_id": "standard-military-development-1227094",
+      "first_different_seq": 2202,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "bbfbb538823ea31be72b46928fa1c6199ddb374b64f1dcdef9a82d60058b1c3d",
+        "archived": "before/traces/1227094.trace.json.gz"
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "f9be3de4cf0cff3308f2aa1625c5f4bb710c35ffd38c0e2dab09399b0d7f1660",
+        "archived": "after/traces/1227094.trace.json.gz"
+      }
+    },
+    {
+      "seed": 1227095,
+      "game_id": "standard-military-development-1227095",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "3930f97c3d190ad18da396f540dffeac721f1a8ab8295bacf09aac6c2ae33459",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "a69bd5e922f5e550967e06beb3dd7e98c5fa3e5f22671ff332fee417433c8aa0",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227096,
+      "game_id": "standard-military-development-1227096",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "8772352f076d91e804569b489affd2867ca29b4aaf4e7a05f0ef7563367ff137",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "c9523d18872af472bd688e44b6b170de8c847ab1f22cc89675421de6b2f920f8",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227097,
+      "game_id": "standard-military-development-1227097",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "e50c8867a7b880a750d6eb10e8dac3a0eed28b00fc877ca97ec2b77b02a27b7e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "cf7f638ea46683c7034e6aacbabaf97cfbd41a706759ac226cf4997fbf3edfa6",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227098,
+      "game_id": "standard-military-development-1227098",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "1e818479d9a13e508172022817a0ce11abc4a824d83643403557051e74c50ac4",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "bcbd9ca5e9a83403e5ac14f77b482be11ce355b3cc1f55be96461d63708020c7",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227099,
+      "game_id": "standard-military-development-1227099",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "50601c258dce514688f179ffc3471983678a338ae75ccaf171b8cfdb517a2426",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "2880b5467c002df7be9f740b215aeab934965a494c533bbee37910c9ef4c50a1",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227100,
+      "game_id": "standard-military-development-1227100",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "f149b9c94ab29058a78cc22bff4ad7c299feba34e5c0581d138b28ebb4e3b9be",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "ad292665a35a1860dfd5674fdc33e3741d844599e8baf34f1ba376ad63cad470",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227101,
+      "game_id": "standard-military-development-1227101",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "91b952d146d450e0f053a4ead8306249f1204c0e177af507aee900dad814746e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "11763f12ee8604be8340f8d001da6bc6eadd9e4511d320efb24c8c4a55e1700b",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227102,
+      "game_id": "standard-military-development-1227102",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "c953088a8fcb17ebafd1635c4fdadc597d7988e1af4f98f029a11ac2e85c2e46",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "55a4308f5055ab19f04be10eff767a91c622b352557f167afe4ba0d285c4cfb2",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227103,
+      "game_id": "standard-military-development-1227103",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "af701aa547bb982f1e143297d9d6c0f037307a128510fb24d2244abc4435b8e8",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "0d5c7ab043c68ec682aeb51aec3f5aac4092e16ed5923483b6a9fea674a9c925",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227104,
+      "game_id": "standard-military-development-1227104",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "f9687faefe2eb3321e0ae2beea93888b6f9be9db40f9456d72a8c363f8405328",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "db7da674e35c546696d108fa08c679c3d6b2c11bac47693c0343e096377aff53",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227105,
+      "game_id": "standard-military-development-1227105",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "3be231cf00da03b2eac025f2fd0317a7708ba96fbc8e0522c2be7013582037fe",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "bc43844643427d04bd3d46658b0f95e5e63fa7003f1ab7a931e118f0727985a8",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227106,
+      "game_id": "standard-military-development-1227106",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "186ac626cc17aaa103f325beeeb73ca4ceee82d9c75587967615e97bc204acdf",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "4342e151193eaf83225d834018c7c0f200d6ba758d584fe58de3c578e3ce4681",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227107,
+      "game_id": "standard-military-development-1227107",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "afb236cfd3bbcdfba4cf894aa920058329526c3f9bb6b7c21597a3c7131a509b",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "c2e47bebf58fa3063df82ed6bc41b93483af0161bb9f2025746d33ba50779b25",
+        "archived": null
+      }
+    },
+    {
+      "seed": 1227108,
+      "game_id": "standard-military-development-1227108",
+      "first_different_seq": null,
+      "same_outcome": true,
+      "same_final_state": true,
+      "before": {
+        "status": "development-terminal",
+        "sha256": "543af3ccd4a272f3e8f689cca4867c4b6950ffaa09a7f8d58cc2a587cab0329e",
+        "archived": null
+      },
+      "after": {
+        "status": "development-terminal",
+        "sha256": "73816e399a5599a4cfcf941576aa703d0cbe28c3e827b2db9c74e830794b1572",
+        "archived": null
+      }
+    }
+  ]
+}

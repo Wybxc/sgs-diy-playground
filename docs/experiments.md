@@ -116,3 +116,9 @@ uv run python -m experiments.run_consecutive_responses --stage evaluation --outp
 核对支付时，程序进入具体目标的结算帧，匹配选择和真实提交的逻辑牌、实体材料及角色。同一帧直接子伤害事件下的体力变更、伤害防止与手牌或装备入弃牌堆分别记录。失去体力、连环传导、嵌套用牌或后续触发造成的其他损失不能都记作该次未完成响应的代价。输出中 `locator.seq` 为首次决策，`choices`、`commitments`、`health_seq`、`prevented_seq` 和 `direct_discards` 给出后续记录。完整支付也不意味着最终必然免伤。
 
 `summary.json` 保存所有计划种子及两臂状态、轨迹相对路径和 SHA-256、具体策略参数、首次分歧、逐局观测、分层原始计数与按整局重抽的配对区间。首次分歧之前的所有记录（含身份分配、洗牌、发牌）必须相同，分歧本身必须是完全相同决策菜单中的不同选择。每一阶段对指定种子两臂逐条重执行。两侧都正常终局且可核对的种子才进入估计，不能把缺项当作零支付。
+
+## 跨提交的规则回归
+
+[郭嘉与董卓的两个反例](../experiments/results/trace_cases/dead_source/README.md)给出从干净提交生成两套输入的完整命令。用 `uv run python -m experiments.archive_rule_regression before/summary.json after/summary.json output` 在新目录归档。两批都须使用显式策略清单，轨迹使用各摘要旁的相对路径。工具检查配对内的相同初态、身份和策略配置，只允许引擎或规则实现指纹改变。它拒绝内容、牌堆、目标 manifest、策略包、协议或场景混杂，逐份应用状态差分再比较原始记录。
+
+索引中的 `first_different_seq` 是最早不同的记录位置，事件的最终状态也可能使较早开启的记录发生差异。分歧后不能假定同序号仍指向同一动作。索引同时保存所有种子两侧的状态及未压缩哈希。只为记录、终态或结果发生变化的配对附带两份完整轨迹。它不计算强弱，不改变 `compare` 或正式实验的兼容性约束。
