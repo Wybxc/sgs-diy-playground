@@ -1,0 +1,43 @@
+# Trusted local source map, relative to this file. No source is located by player name.
+schema = "sgs.pack-catalog/1"
+
+[extensions]
+standard = "../../generals"
+cao = "../original_designs/cao_cao.py"
+dong = "../original_designs/dong_zhuo.py"
+guo = "../original_designs/guo_jia.py"
+
+[strategies]
+cao = "../original_designs/cao_cao_strategy.py"
+dong = "../original_designs/dong_zhuo_strategy.py"
+guo = "../original_designs/guo_jia_strategy.py"
+
+[packs.reference]
+version = "1"
+sources = ["standard"]
+
+# Overlapping subsets reuse one installed definition for each general and skill.
+[packs.defense]
+version = "1"
+sources = ["standard"]
+members = ["standard.da_qiao", "standard.zhen_ji", "standard.zhao_yun"]
+
+[packs.equipment]
+version = "1"
+sources = ["standard"]
+members = ["standard.da_qiao", "standard.gan_ning", "standard.sun_shang_xiang"]
+
+[packs.cao]
+version = "1"
+sources = ["cao"]
+# Provide standard.jianxiong for the complete authored skill interaction.
+# This dependency does not nominate any background general on its own.
+requires = ["reference"]
+
+[packs.dong]
+version = "1"
+sources = ["dong"]
+
+[packs.guo]
+version = "1"
+sources = ["guo"]

@@ -161,7 +161,7 @@ export async function openTrace(bytes) {
   const doc = readJson(raw);
   checkHeader(doc);
   const catalog = await catalogs(doc.scenario ?? {}, doc.schema_version);
-  return new Replay(doc, await sha256(raw), catalog);
+  return new Replay(doc, await sha256(raw), catalog, await environmentOf(doc));
 }
 
 export function effectIds(rec) {
@@ -173,7 +173,8 @@ export function effectIds(rec) {
 const interval = 96;
 
 class Replay {
-  constructor(doc, hash, {cards, skills}) {
+  constructor(doc, hash, {cards, skills}, environment) {
+    this.environment = environment;
     this.doc = doc;
     this.hash = hash;
     this.cards = cards;
@@ -193,6 +194,12 @@ class Replay {
     this.problem = null;
     this.limit = 0;
     this.index();
+    this.identities = identitiesOf(this);
+  }
+
+  general(id,seq) {
+    const entry=this.identities.get(id);
+    return entry && entry.seq<=seq ? entry.id : null;
   }
 
   index() {
@@ -417,4 +424,69 @@ export function locateHash(replay, hash) {
   requireData(query.getAll("seq").length === 1 && /^(0|[1-9][0-9]*)$/.test(seq) &&
     Number(seq) <= replay.limit, "链接指向当前轨迹的有效范围之外");
   return Number(seq);
+}
+
+// Hash just the portable experiment manifest. It contains no import paths.
+// Sorting here also handles numeric-looking JSON keys without JS enumeration rules.
+function canonicalJson(value) {
+  if (Array.isArray(value)) return "["+value.map(canonicalJson).join(",")+"]";
+  if (mapping(value)) return "{"+Object.keys(value).sort().map(key=>
+    JSON.stringify(key)+":"+canonicalJson(value[key])).join(",")+"}";
+  return JSON.stringify(value);
+}
+
+async function environmentOf(doc) {
+  const sc = doc.scenario, env = sc?.environment;
+  if (env == null) return null;
+  const lock = env.lock, manifest = lock?.manifest, allocation = env.allocation;
+  requireData(lock?.schema === "sgs.environment-lock/1" && mapping(manifest) &&
+    manifest.settings?.schema === "sgs.identity-environment/1" &&
+    allocation?.schema === "sgs.identity-allocation/1", "不支持的环境清单版本");
+  const hash = await sha256(new TextEncoder().encode(canonicalJson(manifest)));
+  requireData(hash === lock.digest, "环境清单摘要不符");
+  const plan = manifest.settings;
+  const roles = allocation.roles?.map((role,i)=>[String(i+1),role]);
+  requireData(manifest.scope === "development-not-admitted" && sc.mode === manifest.scope &&
+    manifest.allocation_schema === allocation.schema && Number.isSafeInteger(allocation.index) &&
+    plan.seeds?.[allocation.index] === doc.seed && allocation.seed === doc.seed &&
+    equalJson(roles ? Object.fromEntries(roles) : null,sc.roles) &&
+    equalJson(allocation.generals,sc.general_ids) && equalJson(sc.provenance,manifest.provenance) &&
+    equalJson(sc.content?.packages,manifest.catalog?.extensions) &&
+    sc.ruleset === plan.target?.ruleset && sc.candidate_baseline === plan.target?.baseline &&
+    sc.max_phases === plan.budget?.phases && sc.max_actions === plan.budget?.actions &&
+    sc.max_effects === plan.budget?.effects, "环境与本局分配或实现来源不一致");
+  return {hash, plan, design:manifest.design, focus:allocation.focus_seat, allocation};
+}
+
+// An offer is private. Even here in analyst mode it is not a seat assignment.
+// Attribute IDs only when an accepted selection and the typed write agree.
+function identitiesOf(t) {
+  const sc = t.doc.scenario ?? {}, entries = new Map();
+  if (sc.select_generals !== true) {
+    if (Array.isArray(sc.general_ids)) sc.general_ids.forEach((id,i)=>{
+      if (typeof id === "string" && id) entries.set(i+1,{id,seq:0});
+    });
+    return entries;
+  }
+  const choices = new Map();
+  for (let i=0;i<t.limit;i++) {
+    const r = t.doc.records[i];
+    if (r.kind==="decision" && r.context==="standard_military.identity/select-general" &&
+        r.accepted && r.selected?.kind==="option") {
+      const candidates=optionsOf(r.view).filter(({option:o})=>o.handle===r.selected.handle);
+      if (candidates.length!==1) continue;
+      const props=candidates[0].option.properties?.filter(p=>p.name==="general_id");
+      if (props?.length===1) choices.set(r.player,props[0].value);
+    }
+    if (r.kind!=="state" || r.reason!=="standard_military.identity/assign-general") continue;
+    const seat=Number(r.operations[0]?.path[1]), id=choices.get(seat);
+    if (typeof id!=="string" || entries.has(seat) || !r.operations.every(op=>
+      op.path[0]==="players" && op.path[1]===String(seat))) continue;
+    const defs=sc.draft_pool?.filter(g=>g.id===id);
+    if (defs?.length!==1) continue;
+    const p=t.at(r.seq).players[seat];
+    if (p && ["name","faction","gender","max_health"].every(k=>p[k]===defs[0][k]) &&
+        equalJson(p.skills.map(pair=>pair[1]),defs[0].skills)) entries.set(seat,{id,seq:r.seq});
+  }
+  return entries;
 }

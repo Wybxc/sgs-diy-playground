@@ -180,3 +180,21 @@ test("analyst HTML escapes untrusted source strings and decision labels",async()
     assert.match(html,/&lt;img/);
   }
 });
+
+test("stable IDs disambiguate names and a private offer does not assign a seat",async()=>{
+  const t=await openTrace(saved("trace_cases/shared_name/1228501.trace"));
+  const list=describe(t);
+  assert.equal(t.environment.focus,5);
+  assert.equal(t.general(4,371),"diy.user_design.guo_jia");
+  assert.equal(t.general(6,371),"standard.guo_jia");
+  assert.match(list[371].text,/郭嘉〔4〕/);
+  assert.ok(matches(list[371],"all",4,"diy.user_design.guo_jia"));
+  assert.ok(!matches(list[371],"all",6,"郭嘉"));
+  const d=structuredClone(t.doc);
+  d.scenario.environment.lock.manifest.settings.seeds.push(123);
+  await assert.rejects(openTrace(bytes(d)),/环境清单摘要/);
+  const draft=await openTrace(saved("reference_draft/evaluation/uniform/1228358.trace"));
+  assert.equal(draft.general(1,21),null);
+  assert.equal(draft.general(1,22),"standard.huang_gai");
+  assert.equal(draft.identities.size,8);
+});

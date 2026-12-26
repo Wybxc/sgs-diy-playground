@@ -27,7 +27,7 @@ from sgs.rules.identity import Role, Victory
 from sgs.rules.outcome import GameDraw
 from sgs.rules.sdk import ContentBundle, ContentRegistry, GeneralDef, RuleBook
 from sgs.rules.standard_military import BASELINE, build_target_deck
-from sgs.rules.standard_military.identity import setup_identity_game
+from sgs.rules.standard_military.identity import _general_selection_pool, setup_identity_game
 from sgs.rules.standard_military.loop import GameLoopResult, run_game
 from sgs.rules.standard_military.observation import build_production_observation
 from sgs.rules.standard_military.play import ModifierConflict, install_standard_military_session
@@ -120,6 +120,8 @@ class DevelopmentConfig:
         """Rebuild the recorded development config for deterministic replay."""
 
         scenario = document.scenario
+        if "environment" in scenario:
+            raise ReplayMismatch("a pinned development environment requires sgs-env replay")
         if (
             scenario.get("mode") != "development-not-admitted"
             or scenario.get("ruleset") != "standard-military"
@@ -273,7 +275,7 @@ def _scenario_for(
 
 
 def _recorded_scenario_matches(recorded: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
-    if expected.get("select_generals") is True:
+    if expected.get("select_generals") is True or "environment" in expected:
         return recorded == expected
     # Early fixed-assignment archives have only a placeholder or no content block.
     comparable = dict(recorded)
@@ -383,6 +385,17 @@ async def _execute(runtime: GameRuntime, config: DevelopmentConfig) -> GameLoopR
     )
 
 
+def validate_draft_content(content: ContentBundle) -> None:
+    """Use production setup's own pool validator without dealing or choosing."""
+    config = DevelopmentConfig(select_generals=True)
+    policies = {
+        PlayerId(seat): belief_policy_factory(config.game_id, PlayerId(seat), config.seed)
+        for seat in range(1, 9)
+    }
+    runtime, *_ = _runtime(config, policies, None, content, None, build_target_deck())
+    _general_selection_pool(runtime)
+
+
 def run_development_game(
     config: DevelopmentConfig,
     policy_factory: PolicyFactory | None = None,
@@ -411,6 +424,7 @@ def _run_identity_game(
     content: ContentBundle | None,
     replay: TraceDocument | None,
     reference: dict[str, Any] | None,
+    environment: dict[str, Any] | None = None,
 ) -> DevelopmentRun:
     """Shared executor. Only the gated reference runner supplies a release manifest."""
     if content is not None and not isinstance(content, ContentBundle):
@@ -442,6 +456,10 @@ def _run_identity_game(
     scenario = _scenario_for(config, general_defs, cards, bundle)
     scenario["content"] = _content_manifest(bundle)
     version = "development-not-admitted"
+    if environment is not None:
+        if reference is not None:
+            raise ValueError("development environments cannot override the reference release")
+        scenario["environment"] = deepcopy(environment)
     if reference is not None:
         if not config.select_generals or config.roles is not None or config.policy != "belief":
             raise ValueError("reference runs require the full private draft and random identities")

@@ -406,3 +406,6 @@ dialog form button { font-size:25px; width:35px; color:#636d61 }
   .card .virtual,.card .id { display:none }
   .center-link { font-size:11px }
 }
+
+.seat.focus-seat .seat-number { color:#142521; border-color:#ffd986; background:#eacd91 }
+.seat.focus-seat .who>strong:after { content:" ◇"; color:#ecc47d; font-size:.68em }

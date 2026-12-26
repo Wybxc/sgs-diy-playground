@@ -213,7 +213,8 @@ export function playerView(t,s,id,seq) {
   const onEquipment = dict => Object.fromEntries(Object.entries(dict ?? {})
     .filter(([key])=>equipped.includes(Number(key))));
   return `<span class="eyebrow">第 ${esc(p.seat)} 席 · #${seq} · 全知信息</span><h2>${esc(p.name)}</h2>` +
-    fields([["身份",lookup(roles,p.role) ?? "未分配"],["势力",p.faction],
+    fields([["武将 ID",t.general(id,seq) ?? "未记录或尚未完成分配"],
+      ["身份",lookup(roles,p.role) ?? "未分配"],["势力",p.faction],
       ["体力",p.health + " / " + p.max_health],["状态",status + (chained(s,id) ? " · 连环" : "")]]) +
     `<button class="paper-btn" data-filter-person="${id}">筛选相关记录</button>` +
     blockTitle("当前技能",skills || hint("未记录技能实例。")) + zones +
@@ -240,7 +241,8 @@ export function provenance(t,policy,report) {
   const d = t.doc, o = d.outcome ?? {}, sc = d.scenario ?? {};
   return hint("本页按原始状态差分重建。摘要用于匹配文件，不能代替规则复核、签名或正式准入。") +
     fields([
-      ["对局",d.game_id], ["种子",d.seed], ["版本","trace v" + d.schema_version],
+      ["对局",d.game_id], ["环境",t.environment?.plan.name ?? "未记录"],
+      ["环境摘要",t.environment?.hash], ["种子",d.seed], ["版本","trace v" + d.schema_version],
       ["规则集",sc.ruleset], ["模式",sc.mode], ["记录",t.limit + " / " + d.records.length],
       ["末帧",t.finalMatches ? "与所附终态一致" : "无法核对"], ["终局",stateLabel(t)],
       ["原始状态",o.status], ["停止原因",o.stop_reason], ["异常",o.error],
@@ -275,12 +277,18 @@ export function reportView(t,rows,policy,report) {
   const groups = [...linked].map(([name,seqs])=>
     `<div class="metric"><h4>${esc(name)}</h4>${[...seqs].map(n=>jump(n,rows[n].text)).join("")}</div>`);
   const samples = policy ? [...policy.samples.keys()] : [];
+  const env=t.environment;
   return `<span class="eyebrow">种子 ${t.doc.seed} · v${t.doc.schema_version}</span>
     <h2>${esc(stateLabel(t))}</h2>` +
     fields([["对局",t.doc.game_id],["状态",outcome.status],["原始异常",outcome.error],
       ["已读记录",t.limit],["决策记录",t.decisions.size],
       ["关联估值决定",policy?.costs.size],["关联解释样本",policy?.samples.size]]) +
     '<button class="paper-btn" data-info="source">查看版本与摘要</button>' +
+    (env ? blockTitle("实验环境",fields([
+      ["环境",env.plan.name+" · "+env.plan.version],["设计",env.design],
+      ["焦点席",env.focus],["焦点",env.plan.selection.focus],
+      ["抽样序号",env.allocation.index+1],["环境摘要",env.hash],
+    ])+dump("实际分配与抽样票号",env.allocation)+dump("配置与种子",env.plan)) : "") +
     blockTitle("报告证据" + (report ? " · " + report.links.length + " 条定位" : ""),
       report ? hint(report.mode + " · 共 " + report.count + " 局。只列出报告抽取且与本局记录相符的定位，重复位置按栏目合并。") +
         (groups.join("") || hint("此报告未抽取本局的具体记录。")) :

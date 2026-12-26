@@ -1,0 +1,15 @@
+schema = "sgs.identity-environment/1"
+name = "mixed-private"
+version = "1"
+packs = ["reference", "cao", "dong", "guo"]
+seeds = [1228501, 1228502]
+
+[selection]
+method = "draft"
+stream = 17
+roles = "dealt"
+
+[policy]
+packages = ["cao", "dong", "guo"]
+draft = "uniform"
+field = { kind = "belief" }

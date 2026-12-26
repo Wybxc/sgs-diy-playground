@@ -1725,6 +1725,7 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     general_groups: dict[str, list[str]] = defaultdict(list)
     general_id_groups: dict[str, list[str]] = defaultdict(list)
     role_groups: dict[str, list[str]] = defaultdict(list)
+    environment_groups: dict[str, list[str]] = defaultdict(list)
     provenance_counts: dict[str, Counter[str]] = {
         "engine_digests": Counter(),
         "standard_rules_digests": Counter(),
@@ -1736,6 +1737,11 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     }
     for document in documents:
         scenario = document.scenario
+        declared = scenario.get("environment")
+        lock = declared.get("lock") if isinstance(declared, dict) else None
+        environment_groups[json.dumps(lock, ensure_ascii=False, sort_keys=True)].append(
+            document.game_id
+        )
         phases = _nonnegative_int(scenario.get("max_phases"))
         actions = _nonnegative_int(scenario.get("max_actions"))
         effects = _nonnegative_int(scenario.get("max_effects"))
@@ -1822,6 +1828,11 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         "general_assignments": grouped_payload(general_groups, "generals"),
         "general_id_assignments": grouped_payload(general_id_groups, "general_ids"),
         "role_assignments": grouped_payload(role_groups, "roles"),
+        **(
+            {"declared_environments": grouped_payload(environment_groups, "lock")}
+            if environment_groups.keys() - {"null"}
+            else {}
+        ),
         "implementation_provenance": {
             key: dict(sorted(counts.items())) for key, counts in provenance_counts.items()
         },

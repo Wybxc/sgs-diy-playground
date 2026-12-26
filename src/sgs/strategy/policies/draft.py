@@ -8,6 +8,7 @@ from typing import Literal
 
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.observation import DecisionRequest, Observation
+from sgs.strategy.content import StrategyBundle
 
 from .belief import BeliefStructuredPolicy
 
@@ -22,8 +23,15 @@ class DraftBeliefPolicy(BeliefStructuredPolicy):
     The dedicated RNG is never used for play, deck order or identity draws.
     """
 
-    def __init__(self, mode: DraftMode, *, draft_rng: Random) -> None:
-        super().__init__()
+    def __init__(
+        self,
+        mode: DraftMode,
+        *,
+        draft_rng: Random,
+        bundle: StrategyBundle | None = None,
+        identity_weight: float = 18,
+    ) -> None:
+        super().__init__(bundle, identity_weight=identity_weight)
         if mode not in ("first", "uniform"):
             raise ValueError("invalid general selection policy")
         self._draft_mode = mode

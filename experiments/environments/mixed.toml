@@ -1,0 +1,28 @@
+# Small controlled replay exercise, not a strength sample.
+schema = "sgs.identity-environment/1"
+name = "mixed"
+version = "1"
+packs = ["reference", "cao", "dong", "guo"]
+seeds = [1228501, 1228502]
+
+[target]
+mode = "identity8"
+ruleset = "standard-military"
+baseline = "bahamut-2018.3-16"
+deck = "target"
+
+[selection]
+method = "sample"
+focus = "diy.user_design.cao_cao"
+seat = 5
+stream = 0
+roles = "dealt"
+
+[policy]
+packages = ["cao", "dong", "guo"]
+field = { kind = "belief" }
+
+[budget]
+phases = 384
+actions = 1000
+effects = 50000

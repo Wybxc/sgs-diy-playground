@@ -258,6 +258,16 @@ async function verify(client) {
   await seek(346);
   assert.match(await content("#inspect"),/所在发动/);
   assert.doesNotMatch(await content("#inspect"),/技能 ID/);
+  await load(join(result,"trace_cases/shared_name/1228501.trace.json.gz"));
+  await seek(371);
+  assert.match(await content("#center"),/郭嘉〔4〕/);
+  await click('[data-player="4"]');
+  assert.match(await content("#inspect"),/diy.user_design.guo_jia/);
+  await click('[data-player="6"]');
+  assert.match(await content("#inspect"),/standard.guo_jia/);
+  await click('#tabs [data-tab="report"]');
+  assert.match(await content("#inspect"),/controlled-allocation/);
+  await screenshot("environment");
   await load(failure);
   assert.match(await content("#status"),/规则异常/);
   await click("#tabs [data-tab=report]");

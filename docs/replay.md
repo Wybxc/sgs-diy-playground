@@ -27,6 +27,8 @@ uv run sgs-replay --demo -o /tmp/guanyi.html
 
 旧局 [1227032](../experiments/results/trace_cases/partial_response/README.md) 搜 `x69` 可联查目标、规则修正 f10、伤害和修正撤销。#1996 选中的材料 75 在该选项里有牌面信息。没有完整的实体目录就不把这个局部事实应用到其他帧。记录未提供给策略的连续响应进度也不会补写到候选中。
 
+[同名郭嘉的混合环境](../experiments/results/trace_cases/shared_name/README.md)可用来检查版本归属。重名时牌桌用座次区分，点座位查看稳定 ID。私选候选不等于实际分配。缺少可核对的分配时不从姓名猜版本。环境轨迹还显示抽样方式、焦点席位与锁摘要。
+
 ## 播放和检索
 
 - 空格控制播放，方向键逐条前后，Shift 加方向键跳回合，Home / End 到头尾。使用输入框或下拉框时保留浏览器自己的按键行为。点记录定位，点右箭头查看结算。

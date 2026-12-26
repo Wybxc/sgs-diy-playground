@@ -144,6 +144,17 @@ class ScenarioBlock:
         }
 
 
+def rotated_identity_roles(layer: int) -> dict[PlayerId, Role]:
+    """The existing legal block rotation, independent of general sampling."""
+    if type(layer) is not int or layer < 0:
+        raise ValueError("rotation layer must be a non-negative integer")
+    shift = layer % len(_NON_LORD_ROLES)
+    roles = {PlayerId(1): Role.LORD}
+    for seat, role in enumerate(_NON_LORD_ROLES[shift:] + _NON_LORD_ROLES[:shift], start=2):
+        roles[PlayerId(seat)] = role
+    return roles
+
+
 def balanced_identity_blocks(
     seeds: Sequence[int],
     reference_generals: tuple[str, ...],
@@ -181,11 +192,7 @@ def balanced_identity_blocks(
     for index, seed in enumerate(raw_seeds):
         layer = index // 8
         focus_seat = PlayerId((index % 8) + 1)
-        role_shift = layer % len(_NON_LORD_ROLES)
-        rotated_roles = _NON_LORD_ROLES[role_shift:] + _NON_LORD_ROLES[:role_shift]
-        roles: dict[PlayerId, Role] = {PlayerId(1): Role.LORD}
-        for seat, role in enumerate(rotated_roles, start=2):
-            roles[PlayerId(seat)] = role
+        roles = rotated_identity_roles(layer)
         roster = reference_generals
         if rotate_rosters:
             roster_shift = layer % 8

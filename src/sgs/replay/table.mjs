@@ -60,13 +60,13 @@ function seatPanel(t, s, row, id, selected) {
   const gear = (zone(s,"equipment",id) ?? []).map(c=>faceName(t,c));
   const judging = (zone(s,"judge",id) ?? []).map(c=>s.judge_placements?.[c]?.name ?? faceName(t,c));
   const marks = playerMarks(s,id).length;
-  const cls = ["seat",!p.alive && "dead",actor && "active",target && "target",
+  const cls = ["seat",t.environment?.focus===id && "focus-seat",!p.alive && "dead",actor && "active",target && "target",
     selected && "selected", current && "turn-owner"].filter(Boolean);
   const description = `${seat} 号 ${p.name} · ${role} · ${status} · ${hand} 张手牌`;
   const signal = row.provider === id && !actor ? "提供牌" : row.changedSeat === id ? row.tag : target ? "目标" : actor ? (row.kind === "decision" ? "决策" : "行动") :
     current ? (s.turn_scope_active === true ? "回合中" : "回合记录") : "";
   return `<button class="${cls.join(" ")}" data-seat="${esc(seat)}" data-player="${id}"
-      aria-label="${esc(description)}" title="${esc(description)} · 查看角色">
+      aria-label="${esc(description)}" title="${esc(description)} · ${esc(t.general(id,row.seq))} · 查看角色">
     <span class="seat-top">${crest((seat-1)%8)}<span class="seat-number">${esc(seat)}</span>
       <span class="who"><strong>${esc(p.name)}</strong>
         <span class="healthline">

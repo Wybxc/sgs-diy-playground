@@ -31,7 +31,13 @@ const mainEvents = new Set(["identity.setup","phase.start","cards_drawn","card_u
 const critical = new Set(["identity.victory","game.draw","dying.enter","death","phase.skipped",
   "card.target_transferred","damage.after","healed"]);
 export const lookup = (dict, key) => Object.hasOwn(dict, key) ? dict[key] : key;
-export const seatName = (s, id) => id == null ? "" : s.players?.[id]?.name ?? `座${id}`;
+export function seatName(s,id) {
+  if (id==null) return "";
+  const p=s.players?.[id];
+  if (!p) return `座${id}`;
+  const ambiguous=Object.values(s.players).some(other=>other!==p && other.name===p.name);
+  return ambiguous ? `${p.name}〔${p.seat}〕` : p.name;
+}
 export const skillName = (t, id) => id ? t.skills.get(id) || id.split(".").at(-1) : "";
 export const faceName = (t, id) => t.cards.get(id)?.name || `实体 #${id}`;
 const suits = {spade:"♠", heart:"♥", club:"♣", diamond:"♦"};
@@ -223,7 +229,7 @@ function rowOf(t, s, r, changes) {
   const tags = identifiers(r);
   const search = [text, detail, tag, title, r.kind,r.context,r.timing,skill,label,grant,logic,...tags,
     enclosing,skillName(t,enclosing),p.assisting_skill,skillName(t,p.assisting_skill),
-    ...cards.map(id=>face(t,id)), ...seats.map(id=>seatName(s,id)),
+    ...cards.map(id=>face(t,id)), ...seats.map(id=>seatName(s,id)), ...seats.map(id=>t.general(id,r.seq)),
     ...(decision?.opts.map(o=>o.option.label) ?? [])].join(" ").toLowerCase();
   return {seq:r.seq, localFaces, kind:r.kind, who, actor, target, ids, seats, tags, tag, text, detail, scene,
     key, death, grant, changedSeat, skill, skillOwner, enclosing, provider, providerName, label,
